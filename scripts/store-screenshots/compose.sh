@@ -136,7 +136,9 @@ make_slide() {
 
 # 見出し・補足の改行は、文字列の中の \n（読み込みのとき、本物の改行に直す）。見出しは、読点で、2行に折る。
 typeset -A headline subhead background
-headline[01-home]='iPhoneとAndroidの\n組み合わせでも使える。'
+# **App Storeでは、他のプラットフォーム名を出さない**（2026-11-28に、ガイドライン 2.3.10 で却下された。Appleに質問したが、定型の返事で、答えは無かった。
+# 2026-12-01）。連携は機能なので、名前を出さずに伝える。昔の見出しは、'iPhoneとAndroidの\n組み合わせでも使える。'（Playでは、iOSの公開後に戻す。下の `headline_play_01`）。
+headline[01-home]='機種が違っても、\n2人で同じグループ。'
 subhead[01-home]='同じアプリで、記録も精算もいっしょに。'
 headline[02-shares]='家賃は7:3、\n食費は半分ずつ。'
 subhead[02-shares]='費目ごとに、負担割合を決めておけます。'
@@ -154,8 +156,8 @@ background=(
   [01-home]="$bg_red" [02-shares]="$bg_pink" [03-cap]="$bg_red" [04-expense]="$bg_pink"
   [05-breakdown]="$bg_red" [06-settle]="$bg_pink" [07-recurring]="$bg_red"
 )
-# Google Play だけ、1枚目の見出しを、プラットフォームに触れない文にする（2026-11-28）。iOSの完成品は、「iPhoneとAndroidの組み合わせでも使える」のまま。
-# Androidだけが先に公開されると、「iPhoneとも使える」が、公開前の訴求になる（先走る）。Playの審査で指摘されうるので、外した。
+# Google Play だけ、1枚目の見出しを、プラットフォームに触れない文にする（2026-11-28）。Androidだけが先に公開されると、「iPhoneとも使える」が、
+# 公開前の訴求になる（先走る）ので外した（iOSの完成品も、2026-12-01から、プラットフォーム名を出さない。上の `headline[01-home]`）。
 # **iOSが公開されたら、必ず戻す**（利用者の決定。ここが一番のアピールポイント。docs/wbs.md の6.5）。戻すときの見出しは、
 # 'AndroidとiPhoneの\n組み合わせでも使える。'。補足（同じアプリで、記録も精算もいっしょに。）は、プラットフォームに触れないので、共通のまま。
 headline_play_01='共同の生活費を、\n月ごとにかんたん精算。'

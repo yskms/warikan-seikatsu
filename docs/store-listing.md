@@ -35,7 +35,7 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
 
 - **名前**（6）: `わりかん生活`
 - **サブタイトル**（20）: `同棲・夫婦の生活費を、割合で月ごとに精算`
-- **プロモーション用テキスト**（89）: `家賃は7:3、食費は半分ずつ。費目ごとに負担割合を決めておけば、支出を記録するだけで、月末に「誰が誰にいくら」が分かります。iPhoneとAndroidの組み合わせでも使えます。`
+- **プロモーション用テキスト**（86。2026-12-01に、プラットフォーム名を外した）: `家賃は7:3、食費は半分ずつ。費目ごとに負担割合を決めておけば、支出を記録するだけで、月末に「誰が誰にいくら」が分かります。スマホの機種が違っても、同じグループで使えます。`
 - **キーワード**（55）: `折半,割り勘,カップル,ルームシェア,家計簿,家計,共有,共同,ふたり,固定費,繰越,支出,記録,負担,シェア`
   - 名前・サブタイトルにある語（わりかん・生活・同棲・夫婦・生活費・割合・精算）は、重ねない。
   - 「家計簿」は、検索される語として入れる。説明では、個人の家計簿ではないことを書く（誤解させないため）。
@@ -54,7 +54,7 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
 • 電卓つきのキーパッドで、金額を計算しながら入力
 • 月ごとに集計して、月を締めると、送金の一覧（誰が誰にいくら）が確定します
 • 送金ごとに「精算する」か「次の月に繰り越す」かを選べます。今月の分を、来月にまとめて精算することもできます
-• 3人以上でも使えます（5人まで）。iPhoneとAndroidの組み合わせでも使えます
+• 3人以上でも使えます（5人まで）。スマホの機種が違っても、同じグループを使えます
 • 通貨は、グループごとに選べます（日本円、米ドルなど）
 • ライトモード・ダークモードに対応
 
@@ -93,18 +93,20 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
 
 ### App Review のメモ
 
-App Store Connect の「App Review に関する情報」の「メモ」（4,000文字まで）に、次の英文を入れる。**審査用のデモアカウントは渡さない**（iOS 1.0。2026-11-27に決めた。AppleまたはGoogleのアカウントでサインインする方式で、パスワードを持たず、審査する人が、自分のAppleアカウントでサインインできる）。「サインインが必要です」は**オフ**にして、ユーザー名・パスワードの欄は空にする（メモに、自分のアカウントでサインインすることを書いてある）。
+App Store Connect の「App Review に関する情報」の「メモ」（4,000文字まで）に、次の英文を入れる。**2026-11-29に、デモアカウントを渡す形に変えた**（1.0.0の最初の提出は、デモアカウントなしで出し、2026-11-28に、5.1.1(v)・2.3.10 で却下された。審査員が、「1人で使う簿記メモ」と受け取ったため、共有のグループを確認してもらう）。「サインインが必要です」を**オン**にして、**ユーザー名・パスワードの欄には、Aだけ**を入れる（欄が1つずつなので、Bは、メモに書く）。IDとパスワードは、**この欄とメモだけ**に入れる（リポジトリには書かない）。下の英文の `<B's ID>`・`<B's password>` は、`<` `>` ごと消して、Bの実際の値に置き換える。審査が済んだら、A・Bを、アプリの「アカウントを削除」で消す。
 
 ```text
 Warikan Seikatsu is an app for people who share living costs (couples, spouses, roommates). Members record shared expenses, set how each expense category is split (for example 70:30 for rent), close the month, and see who should pay whom. The app only calculates amounts. It does not move money, link bank accounts, or take payments. The screens are in Japanese only.
 
-Sign-in is required. There is no username or password: the app uses Sign in with Apple (or Google), so please sign in with your own Apple Account. The server stores only an opaque account identifier; it stores no name or email address.
+Sign-in is required. Please sign in with Google using the demo account in the Sign-in Information: tap "Googleでログイン" (Sign in with Google) on the first screen and pick the account (if it is not on the device, choose "Add another account"). The accounts have no 2-step verification.
 
-How to try it:
-1. Sign in, then enter a group name and your display name. The group is created with default categories (rent, food, daily goods, utilities, dining out, communication, other).
-2. Tap "+" in the bottom bar to add expenses. Tap a category in the Home breakdown to change its split.
-3. A new group has one member, so a two-person settlement needs a second account: open Settings > "メンバーと招待" (Members and invites), issue an invite URL, and open it on another device signed in with another account. Opening the URL alone does not join the group; the person taps "参加する" (Join) on a confirmation screen.
-4. On Home, tap "この月を締める" (Close this month) in the settlement card to fix the month's totals. Each transfer can then be marked "精算完了" (settled) or "繰越" (carried over to the next month).
+A second demo account is the other member of the same group, so you can also view the shared expenses from the other member's side: ID <B's ID> / Password <B's password>.
+
+Alternatively, you can sign in with your own Apple Account (Sign in with Apple); there is no username or password in the app. The server stores only an opaque account identifier; it stores no name or email address.
+
+How to try it with the demo accounts: the group "ふたりの生活費" already exists with two members, shared expenses entered by both members, and a closed month (2026年11月). On Home, use the month selector at the top to switch to 2026年11月, open the settlement card, and, if a transfer is still unsettled, mark it "精算完了" (settled) or "繰越" (carried over to the next month). Tap "+" in the bottom bar to add an expense, and tap a category in the Home breakdown to change its split.
+
+How to try it with your own account: sign in, then enter a group name and your display name. The group is created with default categories (rent, food, daily goods, utilities, dining out, communication, other). A new group has one member, so a two-person settlement needs a second account: open Settings > "メンバーと招待" (Members and invites), issue an invite URL, and open it on another device signed in with another account. Opening the URL alone does not join the group; the person taps "参加する" (Join) on a confirmation screen. On Home, tap "この月を締める" (Close this month) in the settlement card to fix the month's totals.
 
 A short screen recording of a two-person settlement (closing the month, then marking the transfer as settled) is attached. It was recorded on the iOS Simulator with sample data, using the same screens as the submitted build.
 
@@ -115,7 +117,9 @@ Account deletion: Settings > "アカウントを削除" (Delete account). It ask
 The app has no ads, no in-app purchases, and no tracking. Privacy policy: https://warikan-seikatsu.app/privacy-policy
 ```
 
-**審査の通りやすさ**: ログインが必要なアプリは、ふつうに審査を通る。このアプリで引っかかりうるのは、1人では精算（誰が誰にいくら）の画面まで試せないこと（ガイドライン 2.1）。**iOS 1.0 では、審査用のアカウントを渡さずに出す**（2026-11-27に決めた。Googleアカウントの新規作成に、電話番号の確認が要り、審査員のログインが止まるリスクもあるため。Appleの審査では、デモアカウントは必須ではない）。指摘されたら、審査用のアカウントを作って、再提出する（下の「審査用アカウント」）。ログインなしのお試し（未実装）の前倒しは、しない（[wbs.md](wbs.md) の6.7）。
+**5.1.1(v)・2.3.10 への返信**（2026-11-29に送った。Appleの返事は、「必要な調整をして、再提出を」という定型文で、質問への答えは無かった。2026-12-01）の要点: 全機能が、共有のグループに依る（データはサーバー。他のメンバーが記録した支出を、アカウント無しでは見せられない）。単独・オフラインのモードは無い。サインインは、AppleまたはGoogleだけで、メール・名前の入力は求めない（サーバーは、識別子だけを保存）。2.3.10 は、例外に当たるかと、プラットフォーム名を出さない書き方（「機種が違っても」「メーカーが違っても」）の可否を聞いた。
+
+**審査の通りやすさ（2026-12-01に書き直した）**: 1.0.0の最初の提出（2026-11-27。デモアカウントなし）は、2026-11-28に、**5.1.1(v)** と **2.3.10** で却下された。(1) 5.1.1(v)（アカウントベースでない機能に、登録・ログインを求めている）: 審査員は、iPad Airで、1人で使い、「簿記メモ」アプリと受け取った。このアプリは、共有の家計簿（データはサーバー。メンバーで共有）なので、**全機能がアカウントに依る**、と説明する。原文は、「重要なアカウントベースの機能がなければ、ログインなしで使えるようにする」。それでも通らなければ、ログインなしのお試し（[wbs.md](wbs.md) の7.1）を実装する。(2) 2.3.10（他のプラットフォームへの言及）: App Storeの掲載（スクリーンショット・説明文・プロモーション用テキストなど）に、Androidを出さない（下の「そのほか」と §4）。**Appleに質問したが、定型の返事で、答えは無かった**（2026-12-01）。
 
 ### 添付ファイル（App Review に関する情報）
 
@@ -123,7 +127,7 @@ The app has no ads, no in-app purchases, and no tracking. Privacy policy: https:
 
 ### 審査用アカウント
 
-**状態: iOS 1.0 では作らない**（上の「審査の通りやすさ」）。指摘されたとき（iOS）に、次の方針で作る。**Play は、「アプリのアクセス権」が提出の前の申告なので、Androidの提出の前に作る**（求められてからでは遅い）。Googleアカウントの新規作成には、電話番号の確認（スマホでQRを読み取り、SMSで確認コード）が要る。電話番号は、作成後に、アカウントから外せるか試す（残ると、審査員が別の場所からログインしたとき、確認コードがあなたのスマホに届き、審査員が入れない）。1つの電話番号で作れるアカウント数には、上限がある。
+**状態: 作った（2026-11-28。Playの審査用に。iOSにも、2026-11-29から渡している。上の「App Review のメモ」）**。次の方針で作った（以下は、作ったときの方針）。**Play は、「アプリのアクセス権」が提出の前の申告なので、Androidの提出の前に作る**（求められてからでは遅い）。Googleアカウントの新規作成には、電話番号の確認（スマホでQRを読み取り、SMSで確認コード）が要る。電話番号は、作成後に、アカウントから外せるか試す（残ると、審査員が別の場所からログインしたとき、確認コードがあなたのスマホに届き、審査員が入れない）。1つの電話番号で作れるアカウント数には、上限がある。
 
 - **作る**: Googleアカウントを2つ（A・B）作る（数分。メールアドレスはGmailでよい）。**2段階認証は付けない**。電話番号の確認を、審査員の端末で求められないようにする（求められると、審査員がログインできない。Googleが、見慣れない端末からのログインを、確認なしで通すとは限らないので、**提出の前に、別の端末で、実際にログインして確かめる**）。
 - **データを入れる**: Aでログインして、グループ（名前「ふたりの生活費」）を作り、Bを招待して参加させる。支出を数件入れる（架空の内容。実在の人名・実際の支出は入れない）。精算を試せるよう、前の月を締めて、送金を未処理のまま残す手もある（審査員が精算まで押すと状態が変わるので、**提出のたびに、元の状態へ作り直す**）。
@@ -196,7 +200,7 @@ AppAuth・GTMAppAuth・GTMSessionFetcher・GoogleUtilities のマニフェスト
 
 - **アプリ名**（6）: `わりかん生活`
 - **簡単な説明**（37）: `同棲・夫婦・ルームシェアの生活費を、費目ごとの割合で月ごとにかんたん精算。`
-- **詳細な説明**: App Store の説明（§2）と同じ文。**ただし、「• 3人以上でも使えます（5人まで）。iPhoneとAndroidの組み合わせでも使えます」の行は、「• 3人以上でも使えます（5人まで）」にする**（2026-11-28。理由は §4 のスクリーンショットの注と同じ。iOSが公開されたら、**必ず戻す**）。
+- **詳細な説明**: App Store の説明（§2）と同じ文。**ただし、その行（「• 3人以上でも使えます（5人まで）。スマホの機種が違っても、同じグループを使えます」）は、「• 3人以上でも使えます（5人まで）」にしてある**（2026-11-28に、公開前の訴求になるので外した）。iOSが公開されたら、**必ず戻す**（Playは、「• 3人以上でも使えます（5人まで）。iPhoneとAndroidの組み合わせでも使えます」。Apple側の制約は、Playには及ばない）。
 - **リリースノート（1.0.0）**: `初回リリース。`
 - 簡単な説明に、価格・プロモーションを示す語（「無料」「割引」「ベスト」など）を入れない（Play Consoleの警告になりうる）。
 
@@ -236,7 +240,7 @@ AppAuth・GTMAppAuth・GTMSessionFetcher・GoogleUtilities のマニフェスト
 
 | 番号 | 見出し | 補足 | 画面 |
 |---|---|---|---|
-| 01-home | iPhoneとAndroidの組み合わせでも使える。（**Playだけ**見出しが違う: 「共同の生活費を、月ごとにかんたん精算。」。2026-11-28に、プラットフォームの訴求を外した。下の注を参照） | 同じアプリで、記録も精算もいっしょに。 | ホーム（11月） |
+| 01-home | **iOS（2026-12-01から）**: 機種が違っても、2人で同じグループ。（ガイドライン 2.3.10 で却下されたので、プラットフォーム名を外した。昔の見出し: 「iPhoneとAndroidの組み合わせでも使える。」）。**Play**: 共同の生活費を、月ごとにかんたん精算。（2026-11-28に外した。iOSの公開後に、昔の見出しを戻す）。下の注を参照 | 同じアプリで、記録も精算もいっしょに。 | ホーム（11月） |
 | 02-shares | 家賃は7:3、食費は半分ずつ。 | 費目ごとに、負担割合を決めておけます。 | カテゴリと負担割合 |
 | 03-cap | 外食費は月1万円まで、自分が負担。 | 上限を超えた分は、決めた割合で分担。 | カテゴリの編集（上限額） |
 | 04-expense | 入力は、数タップでかんたん。 | 金額・日付・支払った人・費目を選ぶだけ。 | 支出の登録 |
@@ -244,7 +248,7 @@ AppAuth・GTMAppAuth・GTMSessionFetcher・GoogleUtilities のマニフェスト
 | 06-settle | 精算は、今月でも、来月にまとめても。 | 送金ごとに、精算か繰越を選べます。 | ホーム（締めた10月。精算完了・繰越） |
 | 07-recurring | 家賃は、毎月自動で登録。 | 固定費は、日付が来ると支出になります。 | 固定費の一覧 |
 
-  - 1枚目の「iPhoneとAndroidでも」は、plan.md 14章の訴求の軸。**Playの1枚目と詳しい説明からは、2026-11-28に外した**（iOSの審査中に、Androidを先に出すと、「iPhoneとも使える」が、公開前の訴求になる。Playの審査で指摘されうると見た。iOSが公開されたら、**必ず戻す**（利用者の決定。一番のアピールポイント）。WBS 6.5）。`compose.sh` の `headline_play_01` が、Play用の見出し（戻す見出しは、そのコメントにある）。Play の 9:16（下を切る）では、4枚目のキーパッドが写らない（見出しを「電卓つき」にしないのは、そのため。iOSの完成品は、キーパッドまで写る）。
+  - 1枚目の「iPhoneとAndroidでも」は、plan.md 14章の訴求の軸（連携は、機能）。**App Storeでは、使えない**: 2026-11-28に、ガイドライン 2.3.10（他のプラットフォームへの言及）で却下された。Appleに、例外に当たるかと、書き方を質問したが、定型の返事で、答えは無かった（2026-12-01）。そのため、**iOSの1枚目・説明文・プロモーション用テキストは、プラットフォーム名を出さない書き方**（「スマホの機種が違っても、同じグループを使えます」）にした。「メーカーが違っても」は、Apple以外を実質的に指すので、避けた。**Playの1枚目と詳しい説明からは、2026-11-28に外した**（別の理由: iOSの審査中に、Androidを先に出すと、「iPhoneとも使える」が、公開前の訴求になるため）。iOSが公開されたら、Playは、**必ず戻す**（利用者の決定。一番のアピールポイント）。`compose.sh` の `headline_play_01` が、Play用の見出し（戻す見出しは、そのコメントにある）。Play の 9:16（下を切る）では、4枚目のキーパッドが写らない（見出しを「電卓つき」にしないのは、そのため。iOSの完成品は、キーパッドまで写る）。
   - **撮影用のデータは、すべて架空**（人名「あなた」「ゆうな」、品名、金額）。本番のWorkerには通信しない。**偽のサーバー**（`scripts/store-screenshots/fakeServer.js`）が、アプリの `fetch` とログイン状態を差し替える。応答の金額は、コードで計算する（合計・送金額が食い違わない。Nodeで、11月の合計148,090円・あなた99,085円・ゆうな49,005円・ゆうな→あなた16,845円になることを確かめた）。月の状態は、画面に出ない範囲で現実とずれている（`fakeServer.js` の先頭）。
   - **撮り直す手順**:
     1. `scripts/store-screenshots/fake-mode.sh on`（`package.json` の `main` を、偽の入口 `scripts/store-screenshots/entry.js` にする）。
