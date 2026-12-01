@@ -93,7 +93,7 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
 
 ### App Review のメモ
 
-App Store Connect の「App Review に関する情報」の「メモ」（4,000文字まで）に、次の英文を入れる。**2026-11-29に、デモアカウントを渡す形に変えた**（1.0.0の最初の提出は、デモアカウントなしで出し、2026-11-28に、5.1.1(v)・2.3.10 で却下された。審査員が、「1人で使う簿記メモ」と受け取ったため、共有のグループを確認してもらう）。「サインインが必要です」を**オン**にして、**ユーザー名・パスワードの欄には、Aだけ**を入れる（欄が1つずつなので、Bは、メモに書く）。IDとパスワードは、**この欄とメモだけ**に入れる（リポジトリには書かない）。下の英文の `<B's ID>`・`<B's password>` は、`<` `>` ごと消して、Bの実際の値に置き換える。審査が済んだら、A・Bを、アプリの「アカウントを削除」で消す。
+App Store Connect の「App Review に関する情報」の「メモ」（4,000文字まで）に、次の英文を入れる。**2026-11-29に、デモアカウントを渡す形に変えた**（1.0.0の最初の提出は、デモアカウントなしで出し、2026-11-28に、5.1.1(v)・2.3.10 で却下された。審査員が、「1人で使う簿記メモ」と受け取ったため、共有のグループを確認してもらう）。「サインインが必要です」を**オン**にして、**ユーザー名・パスワードの欄には、Aだけ**を入れる（欄が1つずつなので、Bは、メモに書く）。IDとパスワードは、**この欄とメモだけ**に入れる（リポジトリには書かない）。下の英文の `<B's ID>`・`<B's password>` は、`<` `>` ごと消して、Bの実際の値に置き換える。審査が済んだら、A・Bを、アプリの「アカウントを削除」で消す。**この内容で、2026-12-01 10:24 に再提出した**（審査待ち）。
 
 ```text
 Warikan Seikatsu is an app for people who share living costs (couples, spouses, roommates). Members record shared expenses, set how each expense category is split (for example 70:30 for rent), close the month, and see who should pay whom. The app only calculates amounts. It does not move money, link bank accounts, or take payments. The screens are in Japanese only.
@@ -235,7 +235,7 @@ AppAuth・GTMAppAuth・GTMSessionFetcher・GoogleUtilities のマニフェスト
 
 - **フィーチャーグラフィック（Google Play）**: `assets/feature-graphic.png`（1024×500、透過なし）。赤地（`#C8000C`）に白で「わりかん生活」。**仮案**（plan.md 14章）。
 - **アプリアイコン**: `assets/icon.png`（1024×1024、透過なし）。Playのストア用は `assets/play-store-icon-512.png`（512×512、`icon.png` を縮小）。
-- **スクリーンショット**: 7枚。`assets/store-screenshots/` に、撮影画像（`raw/ja/` がiOSシミュレータの iPhone 18 Pro・1206×2622、`raw-android/ja/` がAndroidエミュレータ・1080×2424）と、見出しを合成した完成品（`ios/ja/` が**1206×2622**、`ios-large/ja/` が1320×2868、`play/ja/` が1080×1920）がある。App Store Connect の iPhone 6.3インチの枠（必須）が受け付けるのは、1179×2556 と 1206×2622 だけなので、**App Storeへ上げるのは `ios/ja/`**（`ios-large/ja/` は、6.9インチの枠に別に上げたいときだけ。1320×2868 はこの枠に入らない）。Playは `play/ja/`。合成は `scripts/store-screenshots/compose.sh`（生成物は手で編集しない）。
+- **スクリーンショット**: 7枚。`assets/store-screenshots/` に、撮影画像（`raw/ja/` がiOSシミュレータの iPhone 18 Pro・1206×2622、`raw-android/ja/` がAndroidエミュレータ・1080×2424）と、見出しを合成した完成品（`ios/ja/` が**1206×2622**、`ios-large/ja/` が1320×2868、`play/ja/` が1080×1920）がある。App Store Connect の iPhone 6.3インチの枠（必須）が受け付けるのは、1179×2556 と 1206×2622 だけなので、**App Storeへ上げるのは `ios/ja/`**（`ios-large/ja/` は、6.9インチの枠に別に上げたいときだけ。1320×2868 はこの枠に入らない。**2026-12-01の再提出では、6.9インチの枠の画像を全部削除し、6.3インチの枠だけにした**）。Playは `play/ja/`。合成は `scripts/store-screenshots/compose.sh`（生成物は手で編集しない）。
   - 見出しは、このアプリの言葉で書いた（plan.md 14章の方針。他のアプリの文言を使わない）。背景は、赤（`#C8000C`。アイコンの地。白い文字が約5.9:1）と、淡いピンク（アクセント `#FC75A4` を白に約32%混ぜた派生色）を交互にした。白に近い中立色は、白いストアのページで画像の縁が消えるので使わない。書体は Noto Sans JP（OFL。`scripts/store-screenshots/fonts/`）。
 
 | 番号 | 見出し | 補足 | 画面 |
