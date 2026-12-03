@@ -262,6 +262,23 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(html, /サインインすると、参加の確認の画面が出ます/);
   });
 
+  it('招待の案内ページ: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
+    const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
+    const storeLinks = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/[^"]*)"[^>]*>/g)];
+    // 外へ出るリンクは、ストアの2つだけ（招待のトークンを含むページなので、増やすときは、行き先を見直す）。
+    assert.deepEqual(
+      storeLinks.map((match) => match[1]),
+      ['https://apps.apple.com/app/id6839769283', `https://play.google.com/store/apps/details?id=${app.expo.android.package}`],
+    );
+    for (const match of storeLinks) {
+      assert.match(match[0], /rel="noopener noreferrer"/, match[1]);
+    }
+    // App Store は、国を含まない形（`/us/` などを入れると、他の国のストアでは開けない）。
+    assert.doesNotMatch(html, /apps\.apple\.com\/[a-z]{2}\//);
+    // 「アプリで開く」は、アプリが入っていない端末では何も起きないので、インストールの案内より後ろに置く。
+    assert.ok(html.indexOf('apps.apple.com') < html.indexOf('id="open-app"'), 'インストールのボタンが先');
+  });
+
   it('_headers: 外部への通信と、スクリプトの外部読み込みを、CSPで禁止する', () => {
     const headers = readFileSync(path.join(publicDir, '_headers'), 'utf8');
     assert.match(headers, /default-src 'none'/);

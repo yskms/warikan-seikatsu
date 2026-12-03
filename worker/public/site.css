@@ -110,6 +110,13 @@ a {
   text-decoration: none;
 }
 
+/* 主ではないボタン（アプリで開く。アプリが入っていない端末では何も起きないので、インストールのボタンより控えめにする） */
+.button.secondary {
+  background: transparent;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+}
+
 .links {
   list-style: none;
   padding: 0;
