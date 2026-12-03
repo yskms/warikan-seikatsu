@@ -103,7 +103,8 @@
   - [ ] **iOS: 参加の入口は、次の版で入れる**（利用者の決定。2026-11-28。審査中の build 2 は、そのまま待つ。取り下げて出し直すと、審査の待ちが延びるため）。iOSの1.0.0は公開された（2026-12-03）ので、次の版を作る。入れ忘れない
     - [x] 版を1.0.1に上げた（`app.json`。2026-12-03。ブランチ `feat/ios-1.0.1`）
     - [ ] **掲載は、Androidの名前を出す書き方（B）で申請する**（利用者の決定。2026-12-03。遅れてもよい）。1枚目のスクリーンショット（`ios/ja/01-home.png` を作り直した）・説明の1行・プロモーション用テキスト・App Review のメモ（2.3.10 の例外の主張を足す）・このバージョンの新機能。文面は `store-listing.md` 2章。**Bが 2.3.10 で却下されたら、予備の案（A）に差し替えて、同じビルドで出し直す**。却下の文面（どこを指摘したか）は、ここに記録する
-    - [ ] iOSのビルド（`eas build --local --platform ios --profile production`）と、App Store Connect への提出。審査用アカウントA・Bのデータが、メモの手順と合っているかを、提出の前に見る
+    - [x] iOSのビルド（1.0.1・build 3。2026-12-03。`warikan-seikatsu-1.0.1.ipa`）と、`eas submit` での App Store Connect へのアップロード（2026-12-03）
+    - [ ] App Store Connect で版 1.0.1 を作り、build 3 と掲載（上の項目）を入れて、審査へ提出する。審査用アカウントA・Bのデータが、メモの手順と合っているかを、提出の前に見る
   - [x] Android: 内部テスト（versionCode 2。Pixel 3で、ログイン・App Linksを確認）を経て、製品版へ
   - [ ] iOSが公開された（2026-12-03）ので、PlayのスクショとPlayの詳しい説明に、「iPhoneとAndroidの組み合わせでも使える」を**必ず戻す**（利用者の決定。一番のアピールポイント。外したのは2026-11-28。手順: `compose.sh` の `headline_play_01` のコメントにある見出しに戻して `compose.sh 01-home`、Playの説明に行を戻し、Play Consoleで差し替える。`store-listing.md` の §3・§4）。**2026-12-03: `headline_play_01` を戻し、`play/ja/01-home.png` を作り直した（全スライドを作り直しても、変わったのはこの1枚だけ）。`store-listing.md` の §3・§4も、戻した文に直した。同日、利用者が、Play Consoleで1枚目の画像と詳しい説明の1行を差し替え、審査に提出した**。審査を通って掲載が変わったら、完了にする
   - [x] 提出の直前: `npm run release-check`、`node scripts/generate-licenses.mjs --check --apk <AAB>`（versionCode 3 のAABで、どちらも通った: 142件・`.so` 22種すべて把握済み。`release-check` は6件とも通る）
