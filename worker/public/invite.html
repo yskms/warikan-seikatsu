@@ -37,15 +37,14 @@
         <p class="muted small">App Store は Apple Inc. のサービスマークです。Google Play および Google Play ロゴは Google LLC の商標です。</p>
 
         <h2>アプリが入っているとき</h2>
-        <p>
-          下のボタンでアプリを開くと、参加の確認の画面が出ます。
-          アプリが入っていない端末では開かないので、上のバッジからインストールしてください。
-          入っているのに開かないときは、アプリを最新の版に更新してください。
-        </p>
+        <p>下のボタンでアプリを開くと、参加の確認の画面が出ます。アプリが入っていない端末では開きません。</p>
         <a id="open-app" class="button secondary" href="warikan-seikatsu://invite" hidden>アプリで開く</a>
-        <p id="open-failed" class="note" role="status" hidden>
-          アプリが開かないときは、アプリが入っていない可能性があります。<a href="#install">インストールのバッジへ</a>
-        </p>
+        <!-- 読み上げ（VoiceOverなど）に伝わるよう、role="status" の欄は、最初から置いておき、中の文だけを出し入れする。 -->
+        <div role="status">
+          <p id="open-failed" class="note" hidden>
+            アプリが開かなかったときは、アプリが入っていないか、古い版かもしれません。<a href="#install">インストール・更新のバッジへ</a>
+          </p>
+        </div>
 
         <div class="note">
           <p class="muted">

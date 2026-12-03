@@ -342,6 +342,8 @@ describe('worker/public/（静的アセット）', () => {
       page.fire('document:visibilitychange');
       assert.equal(page.elements['open-failed'].hidden, true);
       page.setVisibility('visible');
+      page.fire('document:visibilitychange');
+      assert.equal(page.elements['open-failed'].hidden, true, '表に戻っただけでは、案内を出し直さない');
       page.elements['open-app'].click();
       assert.equal(page.elements['open-failed'].hidden, true, '押した直後は、前の案内を残さない');
       page.advance(3000);
@@ -356,12 +358,15 @@ describe('worker/public/（静的アセット）', () => {
     });
 
     it('案内が、ストアへ自動で移す形になっていない。blur を見ていない（ダイアログでも起きる）', () => {
-      assert.doesNotMatch(script, /location\.(href|assign|replace)\s*=|location\.(assign|replace)\(|window\.open|'blur'/);
+      // コメントには「blur は見ない」と書いてあるので、コメントを除いて見る。
+      const code = script.replace(/\/\/.*$/gm, '');
+      assert.doesNotMatch(code, /location\.(href|assign|replace)\s*=|location\.(assign|replace)\(|window\.open/);
+      assert.doesNotMatch(code, /blur/);
     });
 
-    it('invite.html に、案内の欄（role="status"）と、インストールのバッジへの行き先がある', () => {
+    it('invite.html に、案内の欄と、インストールのバッジへの行き先がある。案内は、読み上げの欄（role="status"。最初から置く）の中で出し入れする', () => {
       const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
-      assert.match(html, /id="open-failed"[^>]*role="status"[^>]*hidden/);
+      assert.match(html, /<div role="status">\s*<p id="open-failed"[^>]*\bhidden\b/);
       assert.match(html, /href="#install"/);
       assert.match(html, /id="install"/);
     });
