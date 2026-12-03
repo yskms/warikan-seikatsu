@@ -156,11 +156,11 @@ background=(
   [01-home]="$bg_red" [02-shares]="$bg_pink" [03-cap]="$bg_red" [04-expense]="$bg_pink"
   [05-breakdown]="$bg_red" [06-settle]="$bg_pink" [07-recurring]="$bg_red"
 )
-# Google Play だけ、1枚目の見出しを、プラットフォームに触れない文にする（2026-11-28）。Androidだけが先に公開されると、「iPhoneとも使える」が、
-# 公開前の訴求になる（先走る）ので外した（iOSの完成品も、2026-12-01から、プラットフォーム名を出さない。上の `headline[01-home]`）。
-# **iOSが公開されたら、必ず戻す**（利用者の決定。ここが一番のアピールポイント。docs/wbs.md の6.5）。戻すときの見出しは、
-# 'AndroidとiPhoneの\n組み合わせでも使える。'。補足（同じアプリで、記録も精算もいっしょに。）は、プラットフォームに触れないので、共通のまま。
-headline_play_01='共同の生活費を、\n月ごとにかんたん精算。'
+# Google Play だけ、1枚目の見出しを、AndroidとiPhoneの順にする（Playを見るのはAndroidの人なので、Androidを先に）。
+# iOSの1枚目は、ガイドライン 2.3.10 のため、プラットフォーム名を出さない（上の `headline[01-home]`。2026-12-01から）。
+# Playでは、iOSの審査中（2026-11-28〜12-03）だけ、公開前の訴求にならないよう外していた。iOSが公開されたので戻した（2026-12-03）。
+# ここが一番のアピールポイント（利用者の決定。docs/wbs.md の6.5）。補足（同じアプリで、記録も精算もいっしょに。）は共通。
+headline_play_01='AndroidとiPhoneの\n組み合わせでも使える。'
 headline_play_01=${headline_play_01//\\n/$'\n'}
 # fit_size は本物の改行で行を分け、ImageMagick は \n を改行とみなす。両方で同じに見えるよう、先に直す。
 for key in ${(k)headline}; do
