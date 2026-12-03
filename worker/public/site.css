@@ -143,6 +143,94 @@ a {
   max-width: 100%;
 }
 
+/* ここから、トップ（/ と /en/）だけが使う。CSPが `style-src 'self'` なので、style 属性は使えない。 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lang-switch {
+  margin: 0;
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+.hero {
+  text-align: center;
+  padding: 1rem 0 0.5rem;
+}
+
+.hero .app-icon {
+  display: block;
+  margin: 0 auto 1rem;
+  width: 96px;
+  height: 96px;
+  border-radius: 22.5%;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.hero h1 {
+  font-size: 2rem;
+  margin: 0 0 0.3rem;
+}
+
+/* 日本語は、HTMLの <wbr> の位置と句読点でだけ折り返す（keep-all）。英語の単語は、もともと途中で折れない。 */
+.hero .lead {
+  margin: 0.4rem 0 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.hero .store-badges {
+  justify-content: center;
+  margin-top: 1.4rem;
+}
+
+/* 画面のギャラリー。横にスクロールして見る（キーボードでも動かせるよう、HTML側で tabindex を付ける）。 */
+.shot-list {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  margin: 1.8rem -1rem 0;
+  padding: 0.2rem 1rem 0.8rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 1rem;
+}
+
+.shot-list li {
+  flex: 0 0 auto;
+  width: min(13.5rem, 62vw);
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.shot-list figure {
+  margin: 0;
+}
+
+.shot-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+}
+
+.shot-list figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
 .links {
   list-style: none;
   padding: 0;
