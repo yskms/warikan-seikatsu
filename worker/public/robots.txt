@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /invite/
 
 Sitemap: https://warikan-seikatsu.app/sitemap.xml

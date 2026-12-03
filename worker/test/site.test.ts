@@ -52,6 +52,8 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     assert.equal(await response.text(), INVITE_HTML);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+    // 検索に載せない。robots.txt では止めず（止めると noindex が読まれない）、応答のヘッダーで伝える。
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex');
     // ASSETS へ渡すのは、トークンを含まない固定のパス（トークンを、アセットの取得にも使わない）。
     assert.deepEqual(requested, ['/invite']);
   });
@@ -392,7 +394,7 @@ describe('worker/public/（静的アセット）', () => {
     });
   });
 
-  it('sitemap.xml・robots.txt: sitemap は公開のページだけを指し、robots.txt が sitemap を案内して、招待URLを除く', () => {
+  it('sitemap.xml・robots.txt: sitemap は公開のページだけを指し、robots.txt が sitemap を案内する。招待URLのクロールは止めない（noindex を読ませる）', () => {
     const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]!);
     assert.deepEqual(urls, [
       'https://warikan-seikatsu.app/',
@@ -404,8 +406,27 @@ describe('worker/public/（静的アセット）', () => {
     for (const url of urls) assertSiteUrl(url, 'sitemap.xml');
     const robots = read('robots.txt');
     assert.match(robots, /^Sitemap: https:\/\/warikan-seikatsu\.app\/sitemap\.xml$/m);
-    // 招待のURLは、トークンを含む。検索に出さない（案内ページも noindex）。
-    assert.match(robots, /^Disallow: \/invite\/$/m);
+    // 招待のURLは、トークンを含む。検索に出さないのは、noindex（ページの meta と、応答の X-Robots-Tag）で行う。
+    // robots.txt でクロールを禁止すると、検索エンジンが noindex を読めず、外部にリンクされたとき、URLだけが載ることがある。
+    assert.doesNotMatch(robots, /invite/i);
+    assert.match(read('invite.html'), /<meta name="robots" content="noindex" \/>/);
+  });
+
+  // 料金・広告のことは、トップに書かない（広告・Premiumを入れる予定がある。docs/backend-design.md 9章）。書くと、入れる前に直す場所が増える。
+  it('トップ（/ と /en/）に、料金・広告のことを書いていない（固定費の例の「サブスク」は、料金の話ではない。JSON-LD の offers は、ダウンロードの価格）', () => {
+    // HTMLのコメント（このルールの説明）は、表示されないので除く。
+    const visible = (file: string) => read(file).replace(/<!--[\s\S]*?-->/g, '');
+    assert.doesNotMatch(visible('index.html'), /無料|広告|課金|有料|Premium/i);
+    assert.doesNotMatch(visible('en/index.html'), /\b(?:free|ads?|advertis\w*|premium|in-app)\b/i);
+  });
+
+  it('英語のトップ: 日本語の文字は、lang="ja" の要素の中にだけある（スクリーンリーダーが、英語の読み方で読まないように）', () => {
+    const body = /<body>([\s\S]*)<\/body>/.exec(read('en/index.html'))?.[1];
+    assert.ok(body);
+    // lang="ja" の要素（<span lang="ja">…</span>・<a … lang="ja">…</a>）の中身を除く。
+    const rest = body.replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
+    assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/);
+    assert.match(body, /<span lang="ja">わりかん生活<\/span>/);
   });
 
   it('招待の案内ページ: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {

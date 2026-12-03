@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>わりかん生活 - 同棲・夫婦の生活費を、割合で月ごとに精算するアプリ</title>
-    <meta name="description" content="わりかん生活は、同棲カップル・夫婦・ルームシェアなど、一緒に暮らす人の共同の生活費を記録して、決めた負担割合で月ごとに精算するアプリです。最大5人のグループで、iPhoneとAndroidで使えます。無料・広告なし。" />
+    <meta name="description" content="わりかん生活は、同棲カップル・夫婦・ルームシェアなど、一緒に暮らす人の共同の生活費を記録して、決めた負担割合で月ごとに精算するアプリです。最大5人のグループで、iPhoneとAndroidで使えます。" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://warikan-seikatsu.app/" />
@@ -28,13 +28,13 @@
     <meta name="twitter:image" content="https://warikan-seikatsu.app/images/og.jpg" />
     <link rel="stylesheet" href="/site.css" />
     <!-- JSON-LD は、実行されないデータなので、CSP（script-src 'self'）に止められない。description は、meta description と同じ文にしておく（片方だけ直さない）。
-         無料・広告なしは、ストアの掲載・プライバシーポリシーと同じ内容（広告を入れる版では、先にここも直す。docs/backend-design.md 9章）。 -->
+         料金・広告のことは、このページに書かない（理由は docs/backend-design.md 9章）。offers の price 0 は、ダウンロードが無料であること。 -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "MobileApplication",
         "name": "わりかん生活",
-        "description": "わりかん生活は、同棲カップル・夫婦・ルームシェアなど、一緒に暮らす人の共同の生活費を記録して、決めた負担割合で月ごとに精算するアプリです。最大5人のグループで、iPhoneとAndroidで使えます。無料・広告なし。",
+        "description": "わりかん生活は、同棲カップル・夫婦・ルームシェアなど、一緒に暮らす人の共同の生活費を記録して、決めた負担割合で月ごとに精算するアプリです。最大5人のグループで、iPhoneとAndroidで使えます。",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "iOS, Android",
         "url": "https://warikan-seikatsu.app/",
@@ -63,7 +63,7 @@
           <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" /></a>
           <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" /></a>
         </p>
-        <p class="muted">iPhone（iOS 16.4以上）・Android / 無料・広告なし</p>
+        <p class="muted">iPhone（iOS 16.4以上）・Android</p>
       </header>
 
       <h2 class="visually-hidden">アプリの画面</h2>
@@ -137,7 +137,7 @@
       <h2>安心して使うために</h2>
       <ul>
         <li>AppleやGoogleのアカウントの名前・メールアドレスは、アプリでは使わず、保存しません</li>
-        <li>広告も、アクセス解析もありません</li>
+        <li>アクセス解析はありません</li>
         <li>招待URLは、1回しか使えず、3日で無効になります。開いただけでは参加しません</li>
         <li>アカウントは、アプリの中からいつでも削除できます</li>
       </ul>

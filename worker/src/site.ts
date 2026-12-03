@@ -75,6 +75,9 @@ export async function handleSite(request: Request, env: Pick<Env, 'ASSETS'>): Pr
   headers.set('cache-control', 'no-store');
   // トークンを含むURLを、リンク先（ストアなど）に、リファラーとして渡さない。
   headers.set('referrer-policy', 'no-referrer');
+  // 検索に載せない。トークンを含むURLなので、robots.txt でクロールを禁止する形にはしない（禁止すると、検索エンジンが
+  // noindex を読めず、外部にリンクされたとき、中身を読まないまま、URLだけが載ることがある）。ページの meta にも noindex がある。
+  headers.set('x-robots-tag', 'noindex');
   return new Response(request.method === 'HEAD' ? null : page.body, { status: 200, headers });
 }
 

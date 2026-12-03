@@ -151,11 +151,11 @@
 
 不具合や小さな修正は、ここに、日付と一行で足す。直したら `[x]` にして、コミットを添える。大きくなるものは、7章へ移して番号をつける。
 
-- [ ] **公式サイト（`warikan-seikatsu.app`）のトップの充実と、英語のページ（`/en/`）、ハブ（`yskms.github.io`）へのカード**（2026-12-03。ブランチ `feat/site-landing`。**未デプロイ**）: アプリの公式サイト（HP）は、`worker/public/` の静的ページ（`warikan-seikatsu.app`）にする。このリポジトリでGitHub Pagesを有効にしない（`docs/` の仕様・設計が公開される。理由は CLAUDE.md）。トップ（`/`）に、アイコン・ストアのバッジ（上と下）・画面の一覧（横にスクロール）・できること・はじめかた・安心して使うために、を置いた。英語のページ（`/en/`）は、同じ構成で、**アプリの画面が日本語だけであることを、上に書いた**（法務ページも日本語だけ）。`robots.txt`（`/invite/` を除く）・`sitemap.xml`・favicon・OGPの画像も足した。画像は `scripts/generate-site-images.sh` で `assets/` から作る（出力はコミットする）。ハブ（`~/Developer/yskms.github.io`。別のリポジトリ。ブランチ `feat/warikan-seikatsu-card`）には、日本語・英語のカードを足した（リンク先は `warikan-seikatsu.app/` と `/en/`）。ハブの `sitemap.xml` は、同じドメインのURLだけを載せるので、足していない。**公開の順序: Workerを本番へデプロイしてから、ハブをpushする**（先にハブを出すと、`/en/` が無い・古いトップへ飛ぶ）。
-  - [ ] `npm run deploy`（`worker/`。デプロイの前に、`npm test`・型検査）→ 本番で `/`・`/en/`・`/robots.txt`・`/sitemap.xml`・画像を開いて確かめる（CSPの下で、画像・スタイルが出ること。JSON-LD は Search Console の「リッチリザルト」で確かめられる）
+- [ ] **公式サイト（`warikan-seikatsu.app`）のトップの充実と、英語のページ（`/en/`）、ハブ（`yskms.github.io`）へのカード**（2026-12-03。ブランチ `feat/site-landing`。**未デプロイ**）: アプリの公式サイト（HP）は、`worker/public/` の静的ページ（`warikan-seikatsu.app`）にする。このリポジトリでGitHub Pagesを有効にしない（`docs/` の仕様・設計が公開される。理由は CLAUDE.md）。トップ（`/`）に、アイコン・ストアのバッジ（上と下）・画面の一覧（横にスクロール）・できること・はじめかた・安心して使うために、を置いた。英語のページ（`/en/`）は、同じ構成で、**アプリの画面が日本語だけであることを、上に書いた**（法務ページも日本語だけ）。`robots.txt`・`sitemap.xml`・favicon・OGPの画像も足した。画像は `scripts/generate-site-images.sh` で `assets/` から作る（出力はコミットする）。ハブ（`~/Developer/yskms.github.io`。別のリポジトリ。ブランチ `feat/warikan-seikatsu-card`）には、日本語・英語のカードを足した（リンク先は `warikan-seikatsu.app/` と `/en/`）。ハブの `sitemap.xml` は、同じドメインのURLだけを載せるので、足していない。**公開の順序: Workerを本番へデプロイしてから、ハブをpushする**（先にハブを出すと、`/en/` が無い・古いトップへ飛ぶ）。
+  - [ ] `npm run deploy`（`worker/`。デプロイの前に、`npm test`・型検査）→ 本番で `/`・`/en/`・`/robots.txt`・`/sitemap.xml`・画像を開いて確かめる（CSPの下で、画像・スタイルが出ること。`/invite/<トークン>` の応答に `X-Robots-Tag: noindex` が付くこと。JSON-LD の構文は、schema.org のマークアップ検証ツール〔validator.schema.org〕で確かめる。**Googleの「リッチリザルト」は、使わない**: ソフトウェアアプリは、評価かレビューが必須で、今のJSON-LDは「対象外」と出る。評価の実体が無いので、足さない）
   - [ ] ハブをpush（ハブのmainへのマージと、push。利用者の指示で）
   - [ ] Search Console に、`warikan-seikatsu.app` を足して、`sitemap.xml` を送る（任意）
-  - [ ] **広告を入れる版・Premiumを出す版では、先にトップ（日本語・英語）の「広告なし」「無料」を直す**（JSON-LD の `offers` も）
+  - [ ] **アクセス解析を入れる版では、先にトップ（日本語・英語）の「アクセス解析はありません」を直す**（トップには、料金・広告のことは書いていない。広告・Premiumを入れる予定があるため。2026-12-03、利用者の判断）
 
 - [ ] **招待URLの案内ページ（`/invite/<トークン>`）の改善**（2026-12-03。mainへマージし、本番へデプロイ済み。デプロイ直後の数秒は、`badge-app-store.svg` が404だった〔静的アセットの反映待ち〕。のちに、全ファイルが手元と同じことを確認した）: App Store・Google Play の公式バッジ（日本語版。加工しない）で、インストールのリンクを置いた（アプリが入っていない人が、ストアを検索するしかなかった）。「アプリで開く」を押して、2.5秒たってもアプリが開かなかったら、案内を出す（ストアへは自動で移さない。理由は `backend-design.md` 9章）。デプロイ後に、**実機で確かめる**（`backend-design.md` 9章の「実機での確認は、まだ」）:
   - [ ] iOS Safari（アプリあり・なし。確認ダイアログとのタイミング、「キャンセル」のあとの案内）
