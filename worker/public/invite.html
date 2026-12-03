@@ -25,12 +25,12 @@
 
         <h2>アプリが入っていないとき</h2>
         <p>
-          下のボタンから、「わりかん生活」をインストールしてください。
+          下のバッジから、「わりかん生活」をインストールしてください。
           インストールしたあとに、もう一度このURLを開いてサインインすると、参加の確認の画面が出ます。
         </p>
         <!-- 行き先は、ストアの掲載ページ。App Store は、国を含まない形（利用者のストアの国へ移る）。トークンを含むこのURLは、リファラーに載せない。
              バッジは、各社の公式の画像（日本語版）を、加工せずに置いている（badge-app-store.svg・badge-google-play.png）。 -->
-        <p class="store-badges">
+        <p id="install" class="store-badges">
           <a href="https://apps.apple.com/app/id6839769283" rel="noopener noreferrer"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" /></a>
           <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener noreferrer"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" /></a>
         </p>
@@ -39,10 +39,13 @@
         <h2>アプリが入っているとき</h2>
         <p>
           下のボタンでアプリを開くと、参加の確認の画面が出ます。
-          アプリが入っていない端末では、ボタンを押しても何も起きません（上のボタンからインストールしてください）。
+          アプリが入っていない端末では開かないので、上のバッジからインストールしてください。
           入っているのに開かないときは、アプリを最新の版に更新してください。
         </p>
         <a id="open-app" class="button secondary" href="warikan-seikatsu://invite" hidden>アプリで開く</a>
+        <p id="open-failed" class="note" role="status" hidden>
+          アプリが開かないときは、アプリが入っていない可能性があります。<a href="#install">インストールのバッジへ</a>
+        </p>
 
         <div class="note">
           <p class="muted">

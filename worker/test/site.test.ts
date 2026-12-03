@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
+import vm from 'node:vm';
 import { unstable_readConfig } from 'wrangler';
 import { isInviteToken } from '../src/invites.ts';
 import { MAX_MEMBERS_PER_GROUP } from '../src/limits.ts';
@@ -260,6 +261,110 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(readFileSync(path.join(publicDir, 'invite.js'), 'utf8'), /content\.hidden = true/);
     // アプリのインストール後は、サインインのあとに参加確認が出る（docs/screens.md 2章。招待はメモリに持たれる）。
     assert.match(html, /サインインすると、参加の確認の画面が出ます/);
+  });
+
+  describe('招待の案内ページ（invite.js）: 「アプリで開く」を押したあと、アプリが開かなかったときの案内', () => {
+    const script = readFileSync(path.join(publicDir, 'invite.js'), 'utf8');
+
+    /** 偽のブラウザの上で、invite.js を動かす。時計は、手で進める。 */
+    function run(pathname: string) {
+      const listeners = new Map<string, Array<() => void>>();
+      const element = (hidden: boolean) => {
+        const handlers: Array<() => void> = [];
+        return { hidden, attributes: {} as Record<string, string>, setAttribute(name: string, value: string) { this.attributes[name] = value; }, addEventListener(_: string, handler: () => void) { handlers.push(handler); }, click() { handlers.forEach((handler) => handler()); } };
+      };
+      const elements = { 'open-app': element(true), invalid: element(true), content: element(false), 'open-failed': element(true) };
+      const timers: Array<{ at: number; fn: () => void; id: number }> = [];
+      let now = 0;
+      let nextId = 1;
+      const doc = {
+        visibilityState: 'visible',
+        getElementById: (id: keyof typeof elements) => elements[id] ?? null,
+        addEventListener: (type: string, handler: () => void) => listeners.set(`document:${type}`, [...(listeners.get(`document:${type}`) ?? []), handler]),
+      };
+      const win = { addEventListener: (type: string, handler: () => void) => listeners.set(`window:${type}`, [...(listeners.get(`window:${type}`) ?? []), handler]) };
+      vm.runInNewContext(script, {
+        location: { pathname },
+        document: doc,
+        window: win,
+        setTimeout: (fn: () => void, ms: number) => { const id = nextId++; timers.push({ at: now + ms, fn, id }); return id; },
+        clearTimeout: (id: number) => { const index = timers.findIndex((timer) => timer.id === id); if (index >= 0) timers.splice(index, 1); },
+      });
+      return {
+        elements,
+        advance(ms: number) {
+          now += ms;
+          for (const timer of timers.filter((entry) => entry.at <= now).sort((a, b) => a.at - b.at)) {
+            timers.splice(timers.indexOf(timer), 1);
+            timer.fn();
+          }
+        },
+        fire(key: string) { (listeners.get(key) ?? []).forEach((handler) => handler()); },
+        setVisibility(state: string) { doc.visibilityState = state; },
+      };
+    }
+
+    const path43 = `/invite/${TOKEN}`;
+
+    it('押しても、すぐには出さない。時間が過ぎても、ページが裏に回らなければ、案内を出す（ストアへは移さない）', () => {
+      const page = run(path43);
+      assert.equal(page.elements['open-app'].hidden, false);
+      assert.equal(page.elements['open-app'].attributes.href, `warikan-seikatsu://invite/${TOKEN}`);
+      page.elements['open-app'].click();
+      page.advance(1000);
+      assert.equal(page.elements['open-failed'].hidden, true);
+      page.advance(2000);
+      assert.equal(page.elements['open-failed'].hidden, false);
+    });
+
+    it('アプリが開いて、ページが裏に回れば（visibilitychange・pagehide）、案内を出さない', () => {
+      for (const leave of ['visibilitychange', 'pagehide'] as const) {
+        const page = run(path43);
+        page.elements['open-app'].click();
+        page.advance(500);
+        if (leave === 'visibilitychange') {
+          page.setVisibility('hidden');
+          page.fire('document:visibilitychange');
+        } else {
+          page.fire('window:pagehide');
+        }
+        page.advance(5000);
+        assert.equal(page.elements['open-failed'].hidden, true, leave);
+      }
+    });
+
+    it('案内が出たあとで、ページが裏に回ったら（アプリを開いて戻ったとき）、案内を消す。もう一度押せば、また数え直す', () => {
+      const page = run(path43);
+      page.elements['open-app'].click();
+      page.advance(3000);
+      assert.equal(page.elements['open-failed'].hidden, false);
+      page.setVisibility('hidden');
+      page.fire('document:visibilitychange');
+      assert.equal(page.elements['open-failed'].hidden, true);
+      page.setVisibility('visible');
+      page.elements['open-app'].click();
+      assert.equal(page.elements['open-failed'].hidden, true, '押した直後は、前の案内を残さない');
+      page.advance(3000);
+      assert.equal(page.elements['open-failed'].hidden, false);
+    });
+
+    it('URLの形が正しくないときは、ボタンを出さず、本文を隠す', () => {
+      const page = run('/invite/short');
+      assert.equal(page.elements['open-app'].hidden, true);
+      assert.equal(page.elements.invalid.hidden, false);
+      assert.equal(page.elements.content.hidden, true);
+    });
+
+    it('案内が、ストアへ自動で移す形になっていない。blur を見ていない（ダイアログでも起きる）', () => {
+      assert.doesNotMatch(script, /location\.(href|assign|replace)\s*=|location\.(assign|replace)\(|window\.open|'blur'/);
+    });
+
+    it('invite.html に、案内の欄（role="status"）と、インストールのバッジへの行き先がある', () => {
+      const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
+      assert.match(html, /id="open-failed"[^>]*role="status"[^>]*hidden/);
+      assert.match(html, /href="#install"/);
+      assert.match(html, /id="install"/);
+    });
   });
 
   it('招待の案内ページ: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
