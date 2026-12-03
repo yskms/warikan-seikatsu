@@ -85,6 +85,11 @@ a {
   font-size: 0.9rem;
 }
 
+.small {
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
 .lead {
   color: var(--muted);
   margin: 0 0 1.5rem;
@@ -115,6 +120,27 @@ a {
   background: transparent;
   color: var(--accent);
   border: 2px solid var(--accent);
+}
+
+/* ストアの公式バッジ。画像は加工しない（高さだけ、見える部分がそろうように指定。Google の画像は、公式の余白を含む）。
+   バッジの周りの余白は、各社のガイドライン（バッジの高さの4分の1以上）を満たすよう、広めに取る。 */
+.store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1rem;
+  margin: 1.2rem 0 0.4rem;
+}
+
+.store-badges a {
+  display: block;
+  line-height: 0;
+}
+
+.store-badges img {
+  display: block;
+  height: auto;
+  max-width: 100%;
 }
 
 .links {

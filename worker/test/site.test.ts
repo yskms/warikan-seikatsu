@@ -279,6 +279,27 @@ describe('worker/public/（静的アセット）', () => {
     assert.ok(html.indexOf('apps.apple.com') < html.indexOf('id="open-app"'), 'インストールのボタンが先');
   });
 
+  it('招待の案内ページ: ストアのバッジは、各社の公式の画像（日本語版）で、同じ場所から配る。商標の表記がある', () => {
+    const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
+    for (const src of ['/badge-app-store.svg', '/badge-google-play.png']) {
+      assert.ok(html.includes(`src="${src}"`), src);
+      assert.equal(existsSync(path.join(publicDir, src)), true, src);
+    }
+    // 公式の画像は、加工せずに置く（App Store: Apple の日本語版の黒いバッジのSVG。Google Play: 日本語版のPNG）。
+    // SVG は、スクリプトや外部への参照を含まない画像だけ（CSPの `img-src 'self'` の中で、画像として読まれる）。
+    const svg = readFileSync(path.join(publicDir, 'badge-app-store.svg'), 'utf8');
+    assert.match(svg, /<title>Download_on_the_App_Store_Badge_JP_/);
+    assert.doesNotMatch(svg, /<script|\bon[a-z]+=|href="http|<image|<foreignObject/i);
+    const png = readFileSync(path.join(publicDir, 'badge-google-play.png'));
+    assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 'PNG');
+    // 画像は、リンクの中にあり、代わりの文字（alt）がある。
+    assert.match(html, /<img\b[^>]*alt="App Store からダウンロード"/);
+    assert.match(html, /<img\b[^>]*alt="Google Play で手に入れよう"/);
+    // 商標の表記（Google Play のバッジの利用規約）。
+    assert.match(html, /Google Play および Google Play ロゴは Google LLC の商標です/);
+    assert.match(html, /App Store は Apple Inc\. のサービスマークです/);
+  });
+
   it('_headers: 外部への通信と、スクリプトの外部読み込みを、CSPで禁止する', () => {
     const headers = readFileSync(path.join(publicDir, '_headers'), 'utf8');
     assert.match(headers, /default-src 'none'/);
