@@ -562,6 +562,72 @@ describe('グループのAPI', () => {
       }
     });
 
+    it('アイコンの文字: 絵文字も1文字。他のメンバーは変わらない。同じ文字を複数人が選んでもよい。null で名前の頭文字に戻す', async () => {
+      const f = await factory();
+      const isMe = (m: { isMe: boolean }) => m.isMe;
+      // 最初は、だれも設定していない（null = 名前の頭文字）。
+      const first = await api.updateMe(f.alice, f.groupId, { color: 'teal' });
+      assert.equal(first.body.group.members.find(isMe).avatarText, null);
+      for (const text of ['🐱', '山', ' a ', '👨‍👩‍👧‍👦', '🇯🇵', '👍🏽', 'é', 'ｶﾞ', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', '1️⃣', '❤️', '\u{1f3fb}', '\uff9e', 'が']) {
+        const result = await api.updateMe(f.alice, f.groupId, { avatarText: text });
+        assert.equal(result.status, 200, text);
+        assert.equal(result.body.group.members.find(isMe).avatarText, text.trim(), text);
+      }
+      // ほかのメンバーは変わらない。同じ文字も選べる。
+      const bobSame = await api.updateMe(f.bob, f.groupId, { avatarText: 'が' });
+      assert.equal(bobSame.status, 200);
+      const members = bobSame.body.group.members as { id: string; avatarText: string | null }[];
+      assert.equal(members.find((m) => m.id === f.alice.memberId)!.avatarText, 'が');
+      assert.equal(members.find((m) => m.id === f.carol.memberId)!.avatarText, null);
+      // 名前だけ変えても、アイコンの文字は残る。null で戻す。
+      const renamed = await api.updateMe(f.alice, f.groupId, { displayName: 'あきら' });
+      assert.equal(renamed.body.group.members.find(isMe).avatarText, 'が');
+      const reset = await api.updateMe(f.alice, f.groupId, { avatarText: null });
+      assert.equal(reset.body.group.members.find(isMe).avatarText, null);
+      assert.equal(reset.body.group.members.find(isMe).displayName, 'あきら');
+    });
+
+    it('アイコンの文字が変わらなければ、書かない(バージョンを上げない)。変えれば上がる', async () => {
+      const f = await factory();
+      const before = await dataVersion(f.groupId);
+      assert.equal((await api.updateMe(f.alice, f.groupId, { avatarText: null })).status, 200);
+      assert.equal(await dataVersion(f.groupId), before, 'もともと null');
+      assert.equal((await api.updateMe(f.alice, f.groupId, { avatarText: '🐱' })).status, 200);
+      assert.equal(await dataVersion(f.groupId), before + 1);
+      assert.equal((await api.updateMe(f.alice, f.groupId, { avatarText: ' 🐱 ' })).status, 200);
+      assert.equal(await dataVersion(f.groupId), before + 1, '同じ文字');
+    });
+
+    it('アイコンの文字の不備は400（1文字だけ。空・2文字・文字でない値・制御文字・長すぎる並び・見えない文字だけ）', async () => {
+      const f = await factory();
+      const invisible = ['\u200b', '\u200d', '\ufe0f', '\u0301', '\u3164', '\u200b\u200d', '\u2800', '\ufeff', '\u00ad'];
+      const cases: unknown[] = [
+        '', '  ', 'ab', 'あい', '🐱🐶', '\n', 'a\u0000', 1, true, {}, [], '👨‍👩‍👧‍👦'.repeat(2), '👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦',
+        ...invisible,
+      ];
+      for (const avatarText of cases) {
+        assert.deepEqual(
+          await api.updateMe(f.alice, f.groupId, { avatarText }),
+          { status: 400, body: { error: 'invalid_request', field: 'avatarText' } },
+          JSON.stringify(avatarText),
+        );
+      }
+      assert.equal((await all('SELECT avatar_text FROM group_members WHERE id = ?', f.alice.memberId))[0]!.avatar_text, null);
+    });
+
+    it('上限（16コードポイント）までの1文字は通り、超える1文字は断る', async () => {
+      const f = await factory();
+      // 家族の絵文字（7コードポイント）に、肌の色の修飾子つきの人を足した長い並び。見える文字は1つ。
+      const long = '👩🏽‍❤️‍💋‍👨🏼';
+      assert.equal((await api.updateMe(f.alice, f.groupId, { avatarText: long })).status, 200);
+      // 結合文字を並べて、1文字のまま、16コードポイントを超える。
+      const tooMany = `a${'\u0301'.repeat(16)}`;
+      assert.deepEqual(await api.updateMe(f.alice, f.groupId, { avatarText: tooMany }), {
+        status: 400,
+        body: { error: 'invalid_request', field: 'avatarText' },
+      });
+    });
+
     it('脱退が確定したメンバー(leaving)も、自分の名前は直せる。メンバーでない人は404', async () => {
       const f = await factory();
       assert.equal((await api.updateMe(f.carol, f.groupId, { displayName: 'キャロル' })).status, 200);

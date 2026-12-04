@@ -37,6 +37,7 @@ function member(id: string, extra: Partial<GroupMember> = {}): GroupMember {
     id,
     displayName: id === 'm1' ? 'あなた' : id === 'm2' ? '彼女' : id,
     color: 'pink',
+    avatarText: null,
     status: 'active',
     historyFromMonth: '2026-01',
     leaveRequestedMonth: null,

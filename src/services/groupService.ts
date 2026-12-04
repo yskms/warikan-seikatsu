@@ -38,7 +38,7 @@ export function createGroupService({ groups, access }: GroupServiceDeps) {
       return access.withSession((session) => groups.update(session, groupId, request));
     },
 
-    /** 自分の表示名・色を変える（変えるものだけを渡す）。`updateGroup` と同じ。 */
+    /** 自分の表示名・色・アイコンの文字を変える（変えるものだけを渡す）。`updateGroup` と同じ。 */
     updateMe(groupId: string, request: UpdateMeRequest): Promise<void> {
       return access.withSession((session) => groups.updateMe(session, groupId, request));
     },

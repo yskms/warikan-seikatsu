@@ -16,6 +16,7 @@ function member(overrides: Partial<GroupMember> & { id: string }): GroupMember {
   return {
     displayName: overrides.id,
     color: 'pink',
+    avatarText: null,
     status: 'active',
     historyFromMonth: '2026-11',
     leaveRequestedMonth: null,

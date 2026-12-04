@@ -23,6 +23,7 @@ import {
   closeBlockedText,
   initialOf,
   memberColumns,
+  memberInitial,
   memberLookup,
   moneyFormatters,
   neighborMonths,
@@ -33,6 +34,7 @@ const member = (id: string, displayName: string, color: string): GroupMember => 
   id,
   displayName,
   color,
+  avatarText: null,
   status: 'active',
   historyFromMonth: '2026-10',
   leaveRequestedMonth: null,
@@ -103,6 +105,28 @@ describe('memberLookup', () => {
     assert.equal(lookup.name('m2'), '旧名');
     assert.equal(lookup.name('m1'), 'あなた');
     assert.equal(lookup.color('m2'), 'blue');
+  });
+});
+
+describe('アイコンの文字（avatarText）', () => {
+  it('選んだ文字があればそれ、無ければ名前の頭文字（memberInitial）', () => {
+    assert.equal(memberInitial({ displayName: 'あなた', avatarText: null }), 'あ');
+    assert.equal(memberInitial({ displayName: 'あなた', avatarText: '🐱' }), '🐱');
+    assert.equal(memberInitial({ displayName: 'あなた', avatarText: '山' }), '山');
+  });
+
+  it('memberLookup.initial: 選んだ文字は、締めた月でも、いまのメンバーのもの。選んでいなければ、その月の名前の頭文字', () => {
+    const chosen = { ...group, members: group.members.map((m) => (m.id === 'm2' ? { ...m, avatarText: '🐱' } : m)) };
+    const lookup = memberLookup(chosen, { members: [monthMember('m1', { displayName: '旧名' }), monthMember('m2', { displayName: '旧名' })] });
+    assert.equal(lookup.initial('m2'), '🐱');
+    assert.equal(lookup.initial('m1'), '旧', '選んでいなければ、締めた時点の名前の頭文字');
+    assert.equal(lookup.initial('zzz'), '不', '知らないID');
+  });
+
+  it('メンバー別の負担（buildMemberBurdens）のアイコンにも、選んだ文字を使う', () => {
+    const chosen = { ...group, members: group.members.map((m) => (m.id === 'm1' ? { ...m, avatarText: '🐶' } : m)) };
+    const items = buildMemberBurdens(view(), memberLookup(chosen), money);
+    assert.equal(items.find((item) => item.memberId === 'm1')!.initial, '🐶');
   });
 });
 

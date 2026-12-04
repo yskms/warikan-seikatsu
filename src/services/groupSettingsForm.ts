@@ -1,12 +1,15 @@
 // グループの設定の入力の検査と、保存の組み立て（docs/screens.md 6章の「グループの設定」）。画面は、入力欄を並べて、押されたものを
-// 渡すだけ。入力の規則（長さ・使えない文字）は、グループの作成と同じ（`groupForm.ts`）。サーバーが最後の判定をする。
+// 渡すだけ。入力の規則（長さ・使えない文字）は、グループの作成と同じ（`groupForm.ts`）。アイコンの文字は `avatarText.ts`。
+// サーバーが最後の判定をする。
 //
 // **保存は、変えたものだけを送る**（全項目を送り直す形に「簡略化」しない）。他のメンバーが先に直したグループ名や、自分が別の端末で
-// 直した表示名を、開いたときの古い値で上書きしないため。送り先は2つ（グループ名・通貨は `PATCH /groups/:id`、自分の表示名・色は
-// `PATCH /groups/:id/members/me`）で、別の呼び出し。
+// 直した表示名を、開いたときの古い値で上書きしないため。送り先は2つ（グループ名・通貨は `PATCH /groups/:id`、自分の表示名・色・
+// アイコンの文字は `PATCH /groups/:id/members/me`）で、別の呼び出し。
 import { CURRENCIES, MEMBER_COLORS, type GroupDetail } from '../domain/group.ts';
 import type { UpdateGroupRequest, UpdateMeRequest } from '../repositories/groupRepository.ts';
+import { validateAvatarText } from './avatarText.ts';
 import { validateDisplayName, validateGroupName } from './groupForm.ts';
+import { initialOf } from './homeView.ts';
 
 /** 入力欄の値（まだ検査していない、打ったままの文字列を含む）。 */
 export interface GroupSettingsDraft {
@@ -14,6 +17,11 @@ export interface GroupSettingsDraft {
   displayName: string;
   /** メンバーの色のキー。知らないキー（サーバーが足した色）でも、そのまま持つ（変えなければ送らない） */
   color: string;
+  /**
+   * アイコンの文字の入力（空は「名前の頭文字」）。**サーバーの `avatarText` が `null` のときは、空の文字列で持つ**（名前の頭文字を
+   * ここへ書き写さない。書き写すと、名前だけを変えたとき、アイコンが追従しなくなる）。
+   */
+  avatarText: string;
   currencyCode: string;
 }
 
@@ -39,7 +47,13 @@ export function contextOf(group: GroupDetail): GroupSettingsContext | null {
   if (me === undefined) return null;
   const canEditGroup = !me.leaveEffective;
   return {
-    baseline: { name: group.name, displayName: me.displayName, color: me.color, currencyCode: group.currencyCode },
+    baseline: {
+      name: group.name,
+      displayName: me.displayName,
+      color: me.color,
+      avatarText: me.avatarText ?? '',
+      currencyCode: group.currencyCode,
+    },
     access: { canEditGroup, canEditCurrency: canEditGroup && !group.currencyLocked, currencyLocked: group.currencyLocked },
   };
 }
@@ -47,6 +61,7 @@ export function contextOf(group: GroupDetail): GroupSettingsContext | null {
 export interface GroupSettingsErrors {
   name?: string;
   displayName?: string;
+  avatarText?: string;
   currencyCode?: string;
 }
 
@@ -89,6 +104,12 @@ export function checkSettings(draft: GroupSettingsDraft, context: GroupSettingsC
     // 選べるのは、一覧の色だけ（サーバーも、一覧のキーしか通さない）
     if ((MEMBER_COLORS as readonly string[]).includes(draft.color)) me.color = draft.color;
   }
+  if (draft.avatarText.trim() !== baseline.avatarText) {
+    const result = validateAvatarText(draft.avatarText);
+    // 空にした（`value` が `null`）ときは、`null` を送る（名前の頭文字に戻す）
+    if (result.ok) me.avatarText = result.value;
+    else errors.avatarText = result.error;
+  }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
@@ -107,7 +128,8 @@ export function isDirty(draft: GroupSettingsDraft, context: GroupSettingsContext
     (access.canEditGroup && draft.name.trim() !== baseline.name) ||
     (access.canEditCurrency && draft.currencyCode !== baseline.currencyCode) ||
     draft.displayName.trim() !== baseline.displayName ||
-    draft.color !== baseline.color
+    draft.color !== baseline.color ||
+    draft.avatarText.trim() !== baseline.avatarText
   );
 }
 
@@ -124,6 +146,7 @@ export function applySaved(context: GroupSettingsContext, plan: GroupSettingsPla
   if (step === 'me' && plan.me !== null) {
     if (plan.me.displayName !== undefined) baseline.displayName = plan.me.displayName;
     if (plan.me.color !== undefined) baseline.color = plan.me.color;
+    if (plan.me.avatarText !== undefined) baseline.avatarText = plan.me.avatarText ?? '';
   }
   return { ...context, baseline };
 }
@@ -142,13 +165,24 @@ export function rebase(
   const { baseline: old } = previous;
   const { baseline: next, access } = fresh;
   const pick = <K extends keyof GroupSettingsDraft>(key: K, editable: boolean): GroupSettingsDraft[K] => {
-    const touched = key === 'name' || key === 'displayName' ? draft[key].trim() !== old[key] : draft[key] !== old[key];
+    const touched =
+      key === 'name' || key === 'displayName' || key === 'avatarText' ? draft[key].trim() !== old[key] : draft[key] !== old[key];
     return touched && editable ? draft[key] : next[key];
   };
   return {
     name: pick('name', access.canEditGroup),
     displayName: pick('displayName', true),
     color: pick('color', true),
+    avatarText: pick('avatarText', true),
     currencyCode: pick('currencyCode', access.canEditCurrency),
   };
+}
+
+/**
+ * 設定の画面の、アイコンのプレビューに出す文字。選んだ文字が通る（空でなく、検査に通る）ならそれ、そうでなければ、いまの入力の
+ * 表示名の頭文字（保存したあとに出るものと同じ。`memberInitial`）。
+ */
+export function previewInitial(draft: Pick<GroupSettingsDraft, 'displayName' | 'avatarText'>): string {
+  const result = validateAvatarText(draft.avatarText);
+  return result.ok && result.value !== null ? result.value : initialOf(draft.displayName);
 }

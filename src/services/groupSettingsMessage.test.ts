@@ -5,9 +5,39 @@ import { describe, it } from 'node:test';
 
 import { AuthError } from '../repositories/authError.ts';
 import { GroupRejectedError } from '../repositories/groupRepository.ts';
-import { discardNote, saveErrorMessage, saveLostGroup, saveResultUnknown, shouldReloadAfterSave } from './groupSettingsMessage.ts';
+import {
+  discardNote,
+  rejectedAvatarText,
+  saveErrorMessage,
+  saveLostGroup,
+  saveResultUnknown,
+  shouldReloadAfterSave,
+} from './groupSettingsMessage.ts';
 
-const rejected = (reason: string | null, status = 409) => new GroupRejectedError(status, reason);
+const rejected = (reason: string | null, status = 409, field: string | null = null) => new GroupRejectedError(status, reason, field);
+
+describe('rejectedAvatarText / saveErrorMessage（サーバーがアイコンの文字を断ったとき）', () => {
+  it('400 invalid_request で、field が avatarText のときだけ', () => {
+    assert.equal(rejectedAvatarText(rejected('invalid_request', 400, 'avatarText')), true);
+    assert.equal(rejectedAvatarText(rejected('invalid_request', 400, 'displayName')), false);
+    assert.equal(rejectedAvatarText(rejected('invalid_request', 400)), false);
+    assert.equal(rejectedAvatarText(rejected('conflict', 409, 'avatarText')), false);
+    assert.equal(rejectedAvatarText(new AuthError('network')), false);
+  });
+
+  it('「アプリを更新して」と案内せず、アイコンの文字を直すよう案内する。同時に変えた表示名・色も保存されていないことは、頭の文が伝える', () => {
+    const message = saveErrorMessage(rejected('invalid_request', 400, 'avatarText'), 'me', false);
+    assert.equal(message, '自分の設定を保存できませんでした。アイコンの文字を直して、もう一度お試しください。');
+    assert.ok(!message.includes('更新'));
+    assert.ok(
+      saveErrorMessage(rejected('invalid_request', 400, 'avatarText'), 'me', true).startsWith(
+        'グループ名・通貨は保存しました。自分の設定を保存できませんでした。',
+      ),
+    );
+    // ほかの項目の400は、これまでどおり（アプリとサーバーの食い違い）
+    assert.ok(saveErrorMessage(rejected('invalid_request', 400, 'displayName'), 'me', false).includes('更新'));
+  });
+});
 
 describe('shouldReloadAfterSave', () => {
   it('変えられるものが変わったと分かる断り（脱退が確定した・通貨が固定された）のときだけ、読み直す', () => {
@@ -61,16 +91,16 @@ describe('saveErrorMessage', () => {
   it('失敗した段階を頭に置く。グループ名・通貨が済んでいれば、それを先に伝える', () => {
     const network = new AuthError('network');
     assert.ok(saveErrorMessage(network, 'group', false).startsWith('グループ名・通貨を保存できませんでした。'));
-    assert.ok(saveErrorMessage(network, 'me', false).startsWith('自分の表示名・色を保存できませんでした。'));
+    assert.ok(saveErrorMessage(network, 'me', false).startsWith('自分の設定を保存できませんでした。'));
     assert.ok(
-      saveErrorMessage(network, 'me', true).startsWith('グループ名・通貨は保存しました。自分の表示名・色を保存できませんでした。'),
+      saveErrorMessage(network, 'me', true).startsWith('グループ名・通貨は保存しました。自分の設定を保存できませんでした。'),
     );
   });
 
   it('グループ名・通貨で止まって、自分の表示名・色を送っていないときは、そちらもまだ保存していないことを伝える', () => {
     const forbidden = rejected('currency_locked');
     const sent = saveErrorMessage(forbidden, 'group', false, true);
-    assert.ok(sent.startsWith('グループ名・通貨を保存できませんでした。自分の表示名・色も、まだ保存していません。'));
+    assert.ok(sent.startsWith('グループ名・通貨を保存できませんでした。自分の設定も、まだ保存していません。'));
     // 送るものが無かった（`meNotSent` が偽）ときは、足さない。2つ目で失敗したときも、足さない
     assert.ok(!saveErrorMessage(forbidden, 'group', false, false).includes('まだ保存していません'));
     assert.ok(!saveErrorMessage(forbidden, 'group', false).includes('まだ保存していません'));
@@ -79,7 +109,7 @@ describe('saveErrorMessage', () => {
 
   it('グループ名・通貨が済んだあとの、通信の失敗（2つ目）は、保存できたことを先に伝えて、もう一度の案内', () => {
     const message = saveErrorMessage(new AuthError('network'), 'me', true);
-    assert.ok(message.startsWith('グループ名・通貨は保存しました。自分の表示名・色を保存できませんでした。'));
+    assert.ok(message.startsWith('グループ名・通貨は保存しました。自分の設定を保存できませんでした。'));
     assert.match(message, /通信できませんでした/);
   });
 

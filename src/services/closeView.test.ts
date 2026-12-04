@@ -19,6 +19,7 @@ const member = (id: string, displayName: string, patch: Partial<GroupMember> = {
   id,
   displayName,
   color: 'pink',
+  avatarText: null,
   status: 'active',
   historyFromMonth: '2026-10',
   leaveRequestedMonth: null,

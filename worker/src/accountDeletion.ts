@@ -206,7 +206,7 @@ function anonymizeStatements(
   const statements = [
     db
       .prepare(
-        `UPDATE group_members SET status = 'deleted', display_name = ?, user_id = NULL, expense_end_month = ?
+        `UPDATE group_members SET status = 'deleted', display_name = ?, avatar_text = NULL, user_id = NULL, expense_end_month = ?
           WHERE id = ? AND group_id = ? AND user_id = ? AND EXISTS (${GROUP_WRITE_GUARD})`,
       )
       .bind(DELETED_USER_NAME, endMonth, plan.memberId, plan.groupId, userId, plan.groupId, token),

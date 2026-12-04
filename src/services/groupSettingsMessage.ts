@@ -4,6 +4,7 @@
 // 読み込みの失敗は、ホームと同じ文言（`loadHomeErrorMessage`）。
 import { AuthError } from '../repositories/authError.ts';
 import { GroupRejectedError } from '../repositories/groupRepository.ts';
+import { AVATAR_TEXT_UNUSABLE } from './avatarText.ts';
 import type { SaveStep } from './groupSettingsSave.ts';
 
 function codeOf(error: unknown): string {
@@ -17,6 +18,15 @@ function codeOf(error: unknown): string {
  */
 export function shouldReloadAfterSave(error: unknown): boolean {
   return error instanceof GroupRejectedError && (error.reason === 'forbidden' || error.reason === 'currency_locked');
+}
+
+/**
+ * サーバーが、アイコンの文字を断ったか（400 `invalid_request`・`field: 'avatarText'`）。アプリの検査を通った文字を、サーバーが
+ * 断ることがある（「1文字」の判定が、アプリは簡易で、サーバーは `Intl.Segmenter`。`avatarText.ts`）。このとき画面は、アイコンの文字の
+ * 入力欄の下に `AVATAR_TEXT_UNUSABLE` を出す。「アプリを更新して」とは案内しない（最新の版でも直らない）。
+ */
+export function rejectedAvatarText(error: unknown): boolean {
+  return error instanceof GroupRejectedError && error.reason === 'invalid_request' && error.field === 'avatarText';
 }
 
 /**
@@ -38,18 +48,18 @@ export function saveResultUnknown(error: unknown): boolean {
 }
 
 /**
- * 保存できなかったことの頭の文。済んだ段階があれば、それが保存できたことを先に伝える。グループ名・通貨で止まって、自分の表示名・色を
+ * 保存できなかったことの頭の文。済んだ段階があれば、それが保存できたことを先に伝える。グループ名・通貨で止まって、自分の設定（表示名・色・アイコンの文字）を
  * 送っていないときは、そちらもまだ保存していないことを伝える（通貨だけが断られたように読めて、ほかは保存されたと誤解されないため）。
  */
 function failedHead(step: SaveStep, saved: boolean, meNotSent: boolean): string {
   if (step === 'group') {
     return meNotSent
-      ? 'グループ名・通貨を保存できませんでした。自分の表示名・色も、まだ保存していません。'
+      ? 'グループ名・通貨を保存できませんでした。自分の設定も、まだ保存していません。'
       : 'グループ名・通貨を保存できませんでした。';
   }
   return saved
-    ? 'グループ名・通貨は保存しました。自分の表示名・色を保存できませんでした。'
-    : '自分の表示名・色を保存できませんでした。';
+    ? 'グループ名・通貨は保存しました。自分の設定を保存できませんでした。'
+    : '自分の設定を保存できませんでした。';
 }
 
 /** 保存できなかったときの文言。`step` は失敗した段階、`saved` は、その前に済んだ段階があるか、`meNotSent` は、送らずに止めた段階があるか（`SaveResult`）。 */
@@ -67,6 +77,8 @@ export function saveErrorMessage(error: unknown, step: SaveStep, saved: boolean,
       return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
   }
   if (error instanceof GroupRejectedError) {
+    // 自分の設定（表示名・色・アイコンの文字）は1回の `PATCH` なので、アイコンの文字が断られると、同時に変えた表示名・色も保存されない
+    if (rejectedAvatarText(error)) return `${failed}アイコンの文字を直して、もう一度お試しください。`;
     switch (error.reason) {
       case 'forbidden':
         return `${failed}脱退が確定した人は、グループ名と通貨を変えられません。`;

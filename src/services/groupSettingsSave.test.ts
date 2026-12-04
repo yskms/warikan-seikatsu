@@ -9,7 +9,7 @@ import { checkSettings, type GroupSettingsContext, type GroupSettingsDraft, type
 import { saveSettings } from './groupSettingsSave.ts';
 
 const context: GroupSettingsContext = {
-  baseline: { name: 'ふたりの生活費', displayName: 'あなた', color: 'pink', currencyCode: 'JPY' },
+  baseline: { name: 'ふたりの生活費', displayName: 'あなた', color: 'pink', avatarText: '', currencyCode: 'JPY' },
   access: { canEditGroup: true, canEditCurrency: true, currencyLocked: false },
 };
 
@@ -36,7 +36,7 @@ function planOf(draft: GroupSettingsDraft, base: GroupSettingsContext = context)
   return check.plan;
 }
 
-const edited: GroupSettingsDraft = { name: '新', displayName: 'ゆ', color: 'blue', currencyCode: 'USD' };
+const edited: GroupSettingsDraft = { name: '新', displayName: 'ゆ', color: 'blue', avatarText: '', currencyCode: 'USD' };
 
 describe('saveSettings', () => {
   it('グループ名・通貨 → 自分の表示名・色の順に送り、済んだ内容を基準に取り込んで返す', async () => {

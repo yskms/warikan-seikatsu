@@ -157,6 +157,13 @@ describe('アカウント削除のデータ処理', () => {
       // X: 無関係のグループ。
       const x = await setup(['xavier']);
 
+      // アイコンの文字（`avatar_text`）は、匿名化で消す（本人が選んだ文字は、個人の情報になりうる）。残る人のものは、そのまま。
+      await db
+        .prepare('UPDATE group_members SET avatar_text = ? WHERE id IN (?, ?, ?)')
+        .bind('🐱', alice.memberId, aliceInC, aliceInD)
+        .run();
+      await db.prepare('UPDATE group_members SET avatar_text = ? WHERE id = ?').bind('🐶', a.people.bob.memberId).run();
+
       const versions = {
         a: await dataVersion(a.groupId),
         c: await dataVersion(c.groupId),
@@ -181,6 +188,11 @@ describe('アカウント削除のデータ処理', () => {
         left_at: null,
       });
       assert.equal((await memberRow(a.people.bob.memberId))!.display_name, 'bob');
+      const avatarOf = async (memberId: string) =>
+        (await db.prepare('SELECT avatar_text FROM group_members WHERE id = ?').bind(memberId).first<{ avatar_text: string | null }>())!
+          .avatar_text;
+      for (const memberId of [alice.memberId, aliceInC, aliceInD]) assert.equal(await avatarOf(memberId), null, '匿名化したメンバーは、名前の頭文字に戻る');
+      assert.equal(await avatarOf(a.people.bob.memberId), '🐶', '残る人のアイコンの文字は、そのまま');
       assert.deepEqual(
         (
           await db

@@ -39,6 +39,7 @@ const member = {
   id: 'm1',
   displayName: 'あなた',
   color: 'pink',
+  avatarText: null,
   status: 'active',
   historyFromMonth: '2026-11',
   leaveRequestedMonth: null,
@@ -138,6 +139,26 @@ describe('get', () => {
     assert.equal(calls[0].init.method, 'GET');
     assert.equal(calls[0].init.headers.Authorization, `Bearer ${SESSION}`);
     assert.equal(calls[0].init.body, undefined);
+  });
+
+  it('アイコンの文字（avatarText）は、あれば読む。無い・null・読めない値は null（名前の頭文字）。グループ全体を失敗にしない', async () => {
+    const { avatarText: _omitted, ...withoutAvatar } = member;
+    const { fetchImpl } = fakeFetch(() =>
+      reply(200, {
+        group: {
+          ...group,
+          members: [
+            { ...member, id: 'a', avatarText: '🐱' },
+            { ...member, id: 'b', avatarText: null },
+            { ...withoutAvatar, id: 'c' },
+            { ...member, id: 'd', avatarText: 1 },
+            { ...member, id: 'e', avatarText: '' },
+          ],
+        },
+      }),
+    );
+    const detail = await createGroupRepository(fetchImpl).get(SESSION, 'g1');
+    assert.deepEqual(detail.members.map((m) => m.avatarText), ['🐱', null, null, null, null]);
   });
 
   it('知らないメンバーの状態（サーバーが足した値）は unknown。グループ全体を失敗にしない', async () => {
@@ -472,6 +493,15 @@ describe('updateMe（PATCH /groups/:id/members/me）', () => {
     assert.deepEqual(JSON.parse(calls[1]!.init.body!), { color: 'blue' });
   });
 
+  it('アイコンの文字は、選ぶときは文字、戻すときは null を本文に入れる（送らない項目は入れない）', async () => {
+    const { fetchImpl, calls } = fakeFetch(() => reply(200, { group }));
+    const repository = createGroupRepository(fetchImpl);
+    await repository.updateMe(SESSION, 'g1', { avatarText: '🐱' });
+    await repository.updateMe(SESSION, 'g1', { avatarText: null });
+    assert.deepEqual(JSON.parse(calls[0]!.init.body!), { avatarText: '🐱' });
+    assert.deepEqual(JSON.parse(calls[1]!.init.body!), { avatarText: null });
+  });
+
   it('応答の読み方と断られ方は update と同じ', async () => {
     await rejectsWith(
       createGroupRepository(fakeFetch(() => reply(200, { group: {} })).fetchImpl).updateMe(SESSION, 'g1', { color: 'blue' }),
@@ -484,5 +514,22 @@ describe('updateMe（PATCH /groups/:id/members/me）', () => {
       return true;
     });
     await rejectsWith(createGroupRepository(fakeFetch(() => reply(401)).fetchImpl).updateMe(SESSION, 'g1', { color: 'blue' }), 'unauthorized');
+  });
+
+  it('400 は、サーバーが直すべき項目として返す field を、GroupRejectedError に載せる（アイコンの文字をサーバーが断ったとき）', async () => {
+    const { fetchImpl } = fakeFetch(() => reply(400, { error: 'invalid_request', field: 'avatarText' }));
+    await assert.rejects(createGroupRepository(fetchImpl).updateMe(SESSION, 'g1', { avatarText: 'ab' }), (e) => {
+      assert.ok(e instanceof GroupRejectedError);
+      assert.deepEqual([e.status, e.reason, e.field], [400, 'invalid_request', 'avatarText']);
+      return true;
+    });
+    // field が無い・読めない（本文がJSONでない）ときは null。断られたことは、そのまま伝わる
+    for (const response of [reply(400, { error: 'invalid_request' }), reply(400, { error: 'invalid_request', field: 1 })]) {
+      await assert.rejects(createGroupRepository(fakeFetch(() => response).fetchImpl).updateMe(SESSION, 'g1', { color: 'blue' }), (e) => {
+        assert.ok(e instanceof GroupRejectedError);
+        assert.equal(e.field, null);
+        return true;
+      });
+    }
   });
 });

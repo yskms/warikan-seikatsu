@@ -17,6 +17,7 @@ function member(overrides: Partial<GroupMember> & { id: string }): GroupMember {
   return {
     displayName: overrides.id,
     color: 'pink',
+    avatarText: null,
     status: 'active',
     historyFromMonth: '2026-11',
     leaveRequestedMonth: null,
@@ -77,6 +78,15 @@ describe('buildMemberList', () => {
   it('行に、頭文字・色・自分かどうか・状態を載せる', () => {
     const [row] = buildMemberList([member({ id: 'a', displayName: 'あかり', color: 'teal', isMe: true })]).current;
     assert.deepEqual(row, { id: 'a', name: 'あかり', initial: 'あ', color: 'teal', isMe: true, statusLabel: null });
+  });
+
+  it('アイコンの文字を選んでいれば、頭文字の代わりに載せる（名前は、そのまま）', () => {
+    const [chosen, plain] = buildMemberList([
+      member({ id: 'a', displayName: 'あかり', avatarText: '🐱', isMe: true }),
+      member({ id: 'b', displayName: 'ゆうき' }),
+    ]).current;
+    assert.deepEqual([chosen!.name, chosen!.initial], ['あかり', '🐱']);
+    assert.deepEqual([plain!.name, plain!.initial], ['ゆうき', 'ゆ']);
   });
 
   it('知らない状態の人は、いる人として出す（一覧から消さない）', () => {

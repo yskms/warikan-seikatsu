@@ -36,27 +36,32 @@ export class GroupRejectedError extends AuthError {
   readonly status: number;
   /** サーバーの `error`（`not_found`・`leave_already_requested`・`leave_confirmed`・`not_leaving`・`conflict` など） */
   readonly reason: string | null;
+  /** 400 `invalid_request` のとき、サーバーが直すべき項目として返す `field`（`avatarText` など）。無ければ `null` */
+  readonly field: string | null;
 
-  constructor(status: number, reason: string | null) {
+  constructor(status: number, reason: string | null, field: string | null = null) {
     super('invalid-request', `HTTP ${status}`);
     this.name = 'GroupRejectedError';
     this.status = status;
     this.reason = reason;
+    this.field = field;
   }
 }
 
-/** 書き込みの断り（403・404・409）から、`GroupRejectedError` を作る。`ApiRequestInit.rejected` に渡す。 */
+/** 書き込みの断り（400・403・404・409）から、`GroupRejectedError` を作る。`ApiRequestInit.rejected` に渡す。 */
 async function groupRejection(status: number, response: { json(): Promise<unknown> }): Promise<Error> {
   // 本文が読めなくても、サーバーが断ったことは確か。理由だけ `null` にして返す（投げると、`apiClient.ts` が、ただの
   // `invalid-request` にし、画面が「済んでいない」と「分からない」を見分けられなくなる。`InviteRejectedError` と同じ）
   let reason: string | null = null;
+  let field: string | null = null;
   try {
     const data = record(await response.json());
     if (isOpaqueValue(data.error) && data.error.length <= 64) reason = data.error;
+    if (isOpaqueValue(data.field) && data.field.length <= 64) field = data.field;
   } catch {
-    // reason は null のまま
+    // reason・field は、読めたところまで（読めなければ null のまま）
   }
-  return new GroupRejectedError(status, reason);
+  return new GroupRejectedError(status, reason, field);
 }
 
 /**
@@ -80,6 +85,8 @@ export interface UpdateGroupRequest {
 export interface UpdateMeRequest {
   displayName?: string;
   color?: string;
+  /** アイコンの文字（1文字。絵文字も可）。`null` は、名前の頭文字に戻す（送らない〔`undefined`〕のは、変えない） */
+  avatarText?: string | null;
 }
 
 export interface CreateGroupRequest {
@@ -119,6 +126,8 @@ function parseMember(value: unknown): GroupMember {
     id: id(data.id),
     displayName: str(data.displayName),
     color: str(data.color),
+    // 表示にしか使わない。無い（古いサーバー）・読めない値は、名前の頭文字（`null`）にする（グループの情報を、全部失敗にしない）
+    avatarText: typeof data.avatarText === 'string' && data.avatarText !== '' ? data.avatarText : null,
     status: oneOfOrUnknown(MEMBER_STATUSES, data.status),
     historyFromMonth: str(data.historyFromMonth),
     leaveRequestedMonth: nullableStr(data.leaveRequestedMonth),
@@ -231,7 +240,7 @@ export function createGroupRepository(
     },
 
     /**
-     * `PATCH /groups/:id/members/me`。自分の表示名・色のうち、変えるものだけを送る。応答の読み方と、断られたときは、`update` と同じ
+     * `PATCH /groups/:id/members/me`。自分の表示名・色・アイコンの文字のうち、変えるものだけを送る。応答の読み方と、断られたときは、`update` と同じ
      * （403は無い。脱退が確定したあとも直せる）。
      */
     updateMe(session: string, groupId: string, request: UpdateMeRequest): Promise<void> {

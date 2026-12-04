@@ -1,11 +1,11 @@
-// グループの設定（設定の中。docs/screens.md 6章の「グループの設定」）。グループ名・通貨と、自分の表示名・色。
+// グループの設定（設定の中。docs/screens.md 6章の「グループの設定」）。グループ名・通貨と、自分の表示名・色・アイコンの文字。
 //
 // 内容は、**開くときに読み直した**もの（`groupService.getGroup`）で出す。入力の検査・保存の組み立ては、画面の外の
 // `src/services/groupSettingsForm.ts`・`groupSettingsSave.ts`（`npm test` で守る）。この画面は、入力欄を並べて、押されたものを渡すだけ。
 //
 // - 変えられるかは、サーバーの値で決める（`leaveEffective`・`currencyLocked`）。アプリは、規則を書き写さない。脱退が確定した人は、
 //   グループ名・通貨を変えられない（自分の表示名・色は変えられる）。
-// - 保存は、変えたものだけを送る（グループ名・通貨と、自分の表示名・色の、2つの呼び出し）。途中で失敗したら、済んだほうは保存済みとして
+// - 保存は、変えたものだけを送る（グループ名・通貨と、自分の表示名・色・アイコンの文字の、2つの呼び出し）。途中で失敗したら、済んだほうは保存済みとして
 //   残し、やり直しでは残りだけを送る。断られて、変えられるものが変わった（脱退が確定した・通貨が固定された）と分かったときは、読み直して、
 //   入力を載せ直す（`rebase`）。競合・通信の失敗は、読み直さず、もう一度押してもらう（同じ内容の送り直しは、結果が変わらない）。
 // - 通信の最中は、戻る矢印・戻る操作が効かない。変えた入力があるときの戻る操作は、破棄の確認を出す。止めているのは `beforeRemove` で、
@@ -35,10 +35,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { groupService } from '../../platform/groupService.ts';
 import { CURRENCIES, MEMBER_COLORS } from '../../src/domain/group.ts';
+import { AVATAR_TEXT_UNUSABLE } from '../../src/services/avatarText.ts';
 import {
   checkSettings,
   contextOf,
   isDirty,
+  previewInitial,
   rebase,
   type GroupSettingsContext,
   type GroupSettingsDraft,
@@ -47,6 +49,7 @@ import {
 import {
   discardNote,
   saveErrorMessage,
+  rejectedAvatarText,
   saveLostGroup,
   saveResultUnknown,
   shouldReloadAfterSave,
@@ -219,6 +222,8 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
       } else {
         setLoad((current) => (current.status === 'ready' ? { ...current, context: result.context } : current));
         setError(message);
+        // アプリの検査を通った文字を、サーバーが断った。直す場所（アイコンの文字の欄）を示す
+        if (rejectedAvatarText(result.error)) setFieldErrors({ avatarText: AVATAR_TEXT_UNUSABLE });
       }
     } finally {
       running.current = false;
@@ -322,9 +327,24 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
               />
 
               <View style={styles.field}>
+                <TextField
+                  label="アイコンの文字"
+                  value={load.draft.avatarText}
+                  onChangeText={(avatarText) => update({ ...load.draft, avatarText })}
+                  placeholder={`名前の頭文字（${initialOf(load.draft.displayName)}）`}
+                  error={fieldErrors.avatarText}
+                  editable={!frozen}
+                  returnKeyType="done"
+                />
+                <Text style={[styles.note, { color: colors.textSecondary }]}>
+                  アイコンに出す1文字です。絵文字も使えます。空にすると、名前の頭文字になります。
+                </Text>
+              </View>
+
+              <View style={styles.field}>
                 <Text style={[styles.label, { color: colors.textSecondary }]}>自分の色</Text>
                 <View style={styles.colorRow}>
-                  <Avatar initial={initialOf(load.draft.displayName)} color={load.draft.color} size={SWATCH_SIZE} />
+                  <Avatar initial={previewInitial(load.draft)} color={load.draft.color} size={SWATCH_SIZE} />
                   <View style={styles.swatches} accessibilityRole="radiogroup">
                     {MEMBER_COLORS.map((key) => {
                       const selected = key === load.draft.color;

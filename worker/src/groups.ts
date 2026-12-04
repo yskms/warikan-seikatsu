@@ -63,6 +63,7 @@ interface MemberRow {
   user_id: string | null;
   display_name: string;
   color: string;
+  avatar_text: string | null;
   status: MemberStatus;
   history_from_month: string;
   leave_requested_month: string | null;
@@ -86,6 +87,8 @@ const memberJson = (row: MemberRow, userId: string, timezone: string, now: numbe
   id: row.id,
   displayName: row.display_name,
   color: row.color,
+  // アイコンの文字。null は「名前の頭文字」（アプリが決める。頭文字を、ここへ書き写して保存しない）
+  avatarText: row.avatar_text,
   status: row.status,
   historyFromMonth: row.history_from_month,
   leaveRequestedMonth: row.leave_requested_month,
@@ -118,7 +121,7 @@ async function loadGroupDetail(db: D1Database, userId: string, groupId: string, 
       .bind(groupId),
     db
       .prepare(
-        `SELECT id, user_id, display_name, color, status, history_from_month, leave_requested_month, expense_end_month
+        `SELECT id, user_id, display_name, color, avatar_text, status, history_from_month, leave_requested_month, expense_end_month
            FROM group_members WHERE group_id = ? ORDER BY id`,
       )
       .bind(groupId),
@@ -348,7 +351,7 @@ export async function handleUpdateGroup(request: Request, env: Env, now: number,
 }
 
 // ---------------------------------------------------------------------------
-// PATCH /groups/:id/members/me（自分の表示名と色）
+// PATCH /groups/:id/members/me（自分の表示名・色・アイコンの文字）
 
 export async function handleUpdateMe(request: Request, env: Env, now: number, groupId: string): Promise<Response> {
   const session = await authenticateRequest(request, env.DB, now);
@@ -361,17 +364,18 @@ export async function handleUpdateMe(request: Request, env: Env, now: number, gr
   const db = env.DB;
 
   const outcome = await writeToGroupWithRetry<null, Response>(db, groupId, async () => {
-    // 名前と色は、脱退が確定したあとも直せる（集計や履歴に出るのは、締めた時点の名前。締めた月は変わらない）。
+    // 名前・色・アイコンの文字は、脱退が確定したあとも直せる（集計や履歴に出るのは、締めた時点の名前。締めた月は変わらない）。
     const access = await loadGroupAccess(db, session.userId, groupId);
     if (access === null) return { reject: notFound() };
     // 変わるものが無ければ、書かずに、いまの状態を返す(バージョンを上げない)。
     const current = await db
-      .prepare('SELECT display_name, color FROM group_members WHERE id = ? AND group_id = ?')
+      .prepare('SELECT display_name, color, avatar_text FROM group_members WHERE id = ? AND group_id = ?')
       .bind(access.member.id, groupId)
-      .first<{ display_name: string; color: string }>();
+      .first<{ display_name: string; color: string; avatar_text: string | null }>();
     if (
       (patch.displayName === undefined || patch.displayName === current?.display_name) &&
-      (patch.color === undefined || patch.color === current?.color)
+      (patch.color === undefined || patch.color === current?.color) &&
+      (patch.avatarText === undefined || patch.avatarText === current?.avatar_text)
     ) {
       const detail = await loadGroupDetail(db, session.userId, groupId, now);
       return { reject: detail === null ? notFound() : json({ group: detail }) };
@@ -380,10 +384,22 @@ export async function handleUpdateMe(request: Request, env: Env, now: number, gr
       write: (token: string) => [
         db
           .prepare(
-            `UPDATE group_members SET display_name = COALESCE(?, display_name), color = COALESCE(?, color)
+            // `avatar_text` だけ、COALESCE にしない（`null` を送ると、名前の頭文字に戻す。送っていない〔3つ目の値が 0〕ときは、変えない）
+            `UPDATE group_members
+                SET display_name = COALESCE(?, display_name), color = COALESCE(?, color),
+                    avatar_text = CASE WHEN ? = 1 THEN ? ELSE avatar_text END
               WHERE id = ? AND group_id = ? AND status IN ('active', 'leaving') AND EXISTS (${GROUP_WRITE_GUARD})`,
           )
-          .bind(patch.displayName ?? null, patch.color ?? null, access.member.id, groupId, groupId, token),
+          .bind(
+            patch.displayName ?? null,
+            patch.color ?? null,
+            patch.avatarText === undefined ? 0 : 1,
+            patch.avatarText ?? null,
+            access.member.id,
+            groupId,
+            groupId,
+            token,
+          ),
       ],
       value: null,
     };

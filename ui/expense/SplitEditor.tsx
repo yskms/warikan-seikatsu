@@ -7,7 +7,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { GroupMember } from '../../src/domain/group.ts';
 import type { CustomSplitMethod, SplitDraft } from '../../src/services/expenseForm.ts';
-import { initialOf } from '../../src/services/homeView.ts';
+import { memberInitial } from '../../src/services/homeView.ts';
 import { Avatar } from '../home/Avatar.tsx';
 import { useColors } from '../useColors.ts';
 import { AmountField } from './AmountField.tsx';
@@ -51,7 +51,7 @@ export function SplitEditor({
     label: member.displayName,
     leading: (
       <View style={[styles.ring, { backgroundColor: colors.background }]}>
-        <Avatar initial={initialOf(member.displayName)} color={member.color} size={22} />
+        <Avatar initial={memberInitial(member)} color={member.color} size={22} />
       </View>
     ),
   });
@@ -100,7 +100,7 @@ export function SplitEditor({
       {split.method === 'ratio'
         ? members.map((member) => (
             <View key={member.id} style={styles.row}>
-              <Avatar initial={initialOf(member.displayName)} color={member.color} size={32} />
+              <Avatar initial={memberInitial(member)} color={member.color} size={32} />
               <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
                 {member.displayName}
               </Text>
@@ -129,7 +129,7 @@ export function SplitEditor({
       {split.method === 'fixed'
         ? members.map((member) => (
             <View key={member.id} style={styles.row}>
-              <Avatar initial={initialOf(member.displayName)} color={member.color} size={32} />
+              <Avatar initial={memberInitial(member)} color={member.color} size={32} />
               <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
                 {member.displayName}
               </Text>

@@ -42,7 +42,7 @@ import type { RecurringExpense, RecurringSaved, UpdateRecurringRequest } from '.
 import { pressKey, type ExpressionKey } from '../../src/services/amountExpression.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
-import { initialOf, moneyFormatters } from '../../src/services/homeView.ts';
+import { memberInitial, moneyFormatters } from '../../src/services/homeView.ts';
 import {
   buildCreateRequest,
   buildRecurringContext,
@@ -481,7 +481,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                 label: member.displayName,
                 leading: (
                   <Ring>
-                    <Avatar initial={initialOf(member.displayName)} color={member.color} size={22} />
+                    <Avatar initial={memberInitial(member)} color={member.color} size={22} />
                   </Ring>
                 ),
               }))}

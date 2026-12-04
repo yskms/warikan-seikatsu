@@ -43,6 +43,8 @@ export const DEFAULT_CURRENCY_CODE = 'JPY';
 /** グループ名・表示名の長さの上限（前後の空白を落としたあと、コードポイントで数える。Workerの `limits.ts`）。 */
 export const MAX_GROUP_NAME_LENGTH = 30;
 export const MAX_DISPLAY_NAME_LENGTH = 20;
+/** アイコンの文字の、コードポイント数の上限（Workerの `limits.ts`。見える文字は1つだが、絵文字は複数のコードポイントでできる）。 */
+export const MAX_AVATAR_TEXT_LENGTH = 16;
 /** グループ作成の、グループ名の初期値（docs/screens.md 2章） */
 export const DEFAULT_GROUP_NAME = 'ふたりの生活費';
 
@@ -68,6 +70,12 @@ export interface GroupMember {
   displayName: string;
   /** メンバーの色のキー（`MEMBER_COLORS`）。知らないキーでも読めるよう、文字列で持つ（画面が既定の色にする） */
   color: string;
+  /**
+   * アイコンの丸に入れる文字（本人が選んだ1文字。絵文字も可）。`null` は、選んでいない（名前の頭文字を出す。`memberInitial`）。
+   * **頭文字を、ここへ書き写して保存しない**（名前を変えたときに、アイコンが追従しなくなる）。サーバーがこの項目を持たない古い
+   * 応答（無い）も `null`（表示にしか使わないので、必須にしない）。
+   */
+  avatarText: string | null;
   /**
    * 知らない状態（サーバーが足した値）は `'unknown'`。**メンバー一覧の表示（「以前のメンバー」への振り分けと状態の文言）にだけ使い、
    * 操作の可否には使わない**（招待できるかは `GroupDetail.canInvite`、脱退が確定したものとして扱うかは `leaveEffective`）。

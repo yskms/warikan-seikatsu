@@ -635,7 +635,7 @@ describe('招待・参加のAPI', () => {
     it('一度脱退した人（left）は、元のメンバー行に戻る。履歴は復帰した月から、脱退の記録は消える', async () => {
       const g = await setup();
       const erin = await factory.addPerson(g.groupId, 'erin', { status: 'left', expenseEndMonth: '2026-10', leaveRequestedMonth: '2026-10' });
-      await db.prepare('UPDATE group_members SET left_at = 5, color = ? WHERE id = ?').bind('blue', erin.memberId).run();
+      await db.prepare('UPDATE group_members SET left_at = 5, color = ?, avatar_text = ? WHERE id = ?').bind('blue', '🐱', erin.memberId).run();
       const invite = await insertInviteRow(db, { groupId: g.groupId, invitedByMemberId: g.people.alice.memberId });
       const membersBefore = (await memberRows(g.groupId)).length;
 
@@ -650,6 +650,11 @@ describe('招待・参加のAPI', () => {
         ['active', 'えりん', '2026-11', null, null, null, NOW],
       );
       assert.equal(row.color, 'blue', '他のメンバーと重ならなければ、元の色のまま');
+      assert.equal(
+        (await db.prepare('SELECT avatar_text FROM group_members WHERE id = ?').bind(erin.memberId).first<{ avatar_text: string | null }>())!.avatar_text,
+        null,
+        '名前を入力し直すので、アイコンの文字は、名前の頭文字に戻る',
+      );
       assert.deepEqual(
         (await sharesOf(g.categoryId, '2026-11')).find((row) => row[0] === erin.memberId),
         [erin.memberId, 0],

@@ -18,12 +18,16 @@ export function Avatar({ initial, color, size = 36 }: AvatarProps) {
       accessibilityElementsHidden
       style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: paletteColor(color) }]}
     >
-      <Text style={[styles.initial, { color: paletteText, fontSize: size * 0.44 }]}>{initial}</Text>
+      {/* 古い端末は、ZWJでつなぐ絵文字（家族など）を合成できず、複数の絵文字を横に並べて描く。丸からはみ出して、隣の名前に重ならない
+          ように、1行に収めて、丸の中で切る */}
+      <Text numberOfLines={1} style={[styles.initial, { color: paletteText, fontSize: size * 0.44 }]}>
+        {initial}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  circle: { alignItems: 'center', justifyContent: 'center' },
+  circle: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   initial: { fontWeight: '700' },
 });

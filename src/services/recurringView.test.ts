@@ -24,6 +24,7 @@ function member(id: string, displayName: string): GroupMember {
     id,
     displayName,
     color: 'pink',
+    avatarText: null,
     status: 'active',
     historyFromMonth: '2026-01',
     leaveRequestedMonth: null,

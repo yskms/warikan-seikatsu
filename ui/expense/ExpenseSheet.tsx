@@ -53,7 +53,7 @@ import {
   type ExpenseFormContext,
 } from '../../src/services/expenseForm.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
-import { initialOf } from '../../src/services/homeView.ts';
+import { memberInitial } from '../../src/services/homeView.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import { Avatar } from '../home/Avatar.tsx';
 import { CategoryIcon } from '../home/CategoryIcon.tsx';
@@ -403,7 +403,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                     label: member.displayName,
                     leading: (
                       <Ring>
-                        <Avatar initial={initialOf(member.displayName)} color={member.color} size={22} />
+                        <Avatar initial={memberInitial(member)} color={member.color} size={22} />
                       </Ring>
                     ),
                   }))}

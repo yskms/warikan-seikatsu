@@ -63,7 +63,7 @@ import { createCategoryAdder } from '../../src/services/categoryCreate.ts';
 import type { CategorySettingsData } from '../../src/services/categoryService.ts';
 import { orderShareMembers } from '../../src/services/categoryView.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
-import { initialOf } from '../../src/services/homeView.ts';
+import { initialOf, memberInitial } from '../../src/services/homeView.ts';
 import { percentText } from '../../src/services/expenseForm.ts';
 import { categoryColorLabel, categoryIconLabel, CATEGORY_ICON_KEYS } from '../../src/theme/categoryIcons.ts';
 import { paletteColor } from '../../src/theme/palette.ts';
@@ -520,7 +520,7 @@ function ShareEditor({
         const name = nameOf(memberId);
         return (
           <View key={memberId} style={styles.shareRow}>
-            <Avatar initial={initialOf(name)} color={member?.color ?? 'gray'} size={32} />
+            <Avatar initial={member === undefined ? initialOf(name) : memberInitial(member)} color={member?.color ?? 'gray'} size={32} />
             <Text style={[styles.shareName, { color: colors.textPrimary }]} numberOfLines={1}>
               {name}
             </Text>

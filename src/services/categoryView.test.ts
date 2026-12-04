@@ -67,6 +67,7 @@ const member = (id: string, displayName: string, isMe = false): GroupMember => (
   id,
   displayName,
   color: 'pink',
+  avatarText: null,
   status: 'active',
   historyFromMonth: '2026-10',
   leaveRequestedMonth: null,

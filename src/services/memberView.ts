@@ -3,7 +3,7 @@
 import type { GroupDetail, GroupMember } from '../domain/group.ts';
 import type { Invite } from '../domain/invite.ts';
 import { formatMonthShort, nextMonth } from './dateFormat.ts';
-import { initialOf } from './homeView.ts';
+import { memberInitial } from './homeView.ts';
 
 export interface MemberRow {
   id: string;
@@ -65,7 +65,7 @@ export function buildMemberList(members: readonly GroupMember[]): MemberList {
     row: {
       id: member.id,
       name: member.displayName,
-      initial: initialOf(member.displayName),
+      initial: memberInitial(member),
       color: member.color,
       isMe: member.isMe,
       statusLabel: memberStatusLabel(member),

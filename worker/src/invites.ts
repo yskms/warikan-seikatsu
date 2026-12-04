@@ -350,7 +350,7 @@ export async function handleJoin(request: Request, env: Env, now: number, token:
   );
 
   const written = await writeToGroup(db, groupId, version, (writeToken) => [
-    // 0: メンバーの追加（または復帰）。
+    // 0: メンバーの追加（または復帰）。復帰では、表示名を入力し直すので、アイコンの文字は、名前の頭文字に戻す（`avatar_text = NULL`）。
     ...(mine === null
       ? insertRowsGuarded(
           db,
@@ -364,7 +364,7 @@ export async function handleJoin(request: Request, env: Env, now: number, token:
           db
             .prepare(
               `UPDATE group_members
-                  SET status = 'active', display_name = ?, color = ?, history_from_month = ?, joined_at = ?,
+                  SET status = 'active', display_name = ?, color = ?, avatar_text = NULL, history_from_month = ?, joined_at = ?,
                       leave_requested_month = NULL, expense_end_month = NULL, left_at = NULL
                 WHERE id = ? AND group_id = ? AND status = 'left' AND EXISTS (${GROUP_WRITE_GUARD})`,
             )

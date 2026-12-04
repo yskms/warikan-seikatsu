@@ -9,6 +9,12 @@ export const MAX_DESCRIPTION_LENGTH = 100;
 /** メンバーの表示名の最大文字数（Unicodeのコードポイント数。DDLの `group_members.display_name` のCHECKと同じ）。 */
 export const MAX_DISPLAY_NAME_LENGTH = 20;
 
+/**
+ * メンバーのアイコンの文字の、最大のコードポイント数（DDLの `group_members.avatar_text` のCHECKと同じ）。見える文字は1つ
+ * （字素）だが、絵文字は複数のコードポイントでできる（家族・肌の色つき・国旗など）ので、余裕を持たせた上限。
+ */
+export const MAX_AVATAR_TEXT_LENGTH = 16;
+
 /** グループ名の最大文字数（コードポイント数。DDLの `expense_groups.name` のCHECKと同じ）。 */
 export const MAX_GROUP_NAME_LENGTH = 30;
 

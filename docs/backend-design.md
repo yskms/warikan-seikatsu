@@ -255,7 +255,7 @@ Workerで次をすべて確認してから締める。
 - `category` 以外の負担方法の固定費は、**均等にリセットした月があるときだけ**、自動登録を止め（`paused_reason = 'member_changed'`）、アラートを出す。2人以上のグループへの参加で、今の割合を残して0%で足すだけなら、止めない（個別の負担は、対象のメンバーを指定しているので、新しいメンバーが増えても、そのまま成り立つ。誤って参加された1件で、固定費が止まらない）。
 - 一度脱退した人（`left`）が再参加する場合は、元のメンバー行を `active` に戻す。`history_from_month` は復帰した月にし、`leave_requested_month`・`expense_end_month`・`left_at` を消す。
 - 参加月がすでに締められているとき（今月を早めに締めた後）は、締めた月の割合には触れず、**翌月**の全費目の割合を、上の規則で書く。`history_from_month` は、参加月（締めた月）のまま。
-- 表示名は、参加するときに入力する（必須）。色は、サーバーが、他の参加中のメンバーと重ならないように選ぶ（9章の色の一覧）。復帰する人は、元の色が使われていなければ、そのまま。
+- 表示名は、参加するときに入力する（必須）。色は、サーバーが、他の参加中のメンバーと重ならないように選ぶ（9章の色の一覧）。復帰する人は、元の色が使われていなければ、そのまま（アイコンの文字は、名前の頭文字に戻す）。
 - 書く全費目には、アーカイブ済みの費目も含める（あとで戻した費目が、古い割合に戻らないように）。固定費は、すでに止まっているもの（手動の停止など）の理由を上書きしない。
 
 ### 招待の取り消し
@@ -307,7 +307,7 @@ Workerで次をすべて確認してから締める。
 - 認証はSingfolioの `POST /auth/delete` に揃える。セッションに加えて再認証を求め、その場で得たAppleの認可コードでrevokeする。リフレッシュトークンはD1に保存しない。
 - 月単位の脱退の規則によらず、すべてのグループからすぐに抜ける。1回の `batch()` で次を行う。
   - 自分が最後の1人のグループを削除する（上記）。
-  - 残りのグループで、自分のメンバー行（過去に脱退したものを含む）を `status = 'deleted'`、`display_name = '削除されたユーザー'`、`user_id = NULL` にする。参加中だったグループでは、`expense_end_month` をカレンダー上の今月にし、翌月の全費目の割合を残るメンバーでの均等にリセットする。
+  - 残りのグループで、自分のメンバー行（過去に脱退したものを含む）を `status = 'deleted'`、`display_name = '削除されたユーザー'`、`avatar_text = NULL`（本人が選んだアイコンの文字。個人の情報になりうるので消す）、`user_id = NULL` にする。参加中だったグループでは、`expense_end_month` をカレンダー上の今月にし、翌月の全費目の割合を残るメンバーでの均等にリセットする。
   - 削除した月までの、締めていない月の集計には、「削除されたユーザー」として含めたまま計算する（費目の割合・個別負担はそのまま）。削除後に登録する支出の支払者・個別負担の対象には選べない。費目の割合から外したいときは、残るメンバーが0%にする。
   - `closing_member_summaries.display_name_snapshot` も同じ表現に匿名化する。
   - 自分が発行した未使用の招待を取り消す。
@@ -604,7 +604,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 | `GET /groups` | 所属グループ一覧 |
 | `GET /groups/:id` | グループ情報 |
 | `PATCH /groups/:id` | グループ名・通貨の変更 |
-| `PATCH /groups/:id/members/me` | 自分の表示名・色の変更 |
+| `PATCH /groups/:id/members/me` | 自分の表示名・色・アイコンの文字の変更 |
 | `POST /groups/:id/invites` | 招待URL発行 |
 | `GET /groups/:id/invites` | 自分が発行した、未使用の招待の一覧（取り消すため） |
 | `DELETE /invites/:id` | 招待の取り消し（発行した人のみ） |
@@ -662,7 +662,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 | `GET /groups` | なし | 200 `{ groups: [{ id, name, currencyCode, currencyMinorUnit, timezone, createdAt, memberId, memberStatus, historyFromMonth, leaveRequestedMonth, expenseEndMonth }] }`（作成の古い順） |
 | `GET /groups/:id` | なし | 200 `{ group }` |
 | `PATCH /groups/:id` | `name`・`currencyCode` のうち変えるもの（1つ以上） | 200 `{ group }` |
-| `PATCH /groups/:id/members/me` | `displayName`・`color` のうち変えるもの（1つ以上） | 200 `{ group }` |
+| `PATCH /groups/:id/members/me` | `displayName`・`color`・`avatarText` のうち変えるもの（1つ以上） | 200 `{ group }` |
 
 `group`（作成・詳細・変更の応答）：
 
@@ -672,7 +672,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
   "timezone": "Asia/Tokyo", "createdAt": 1790000000000,
   "memberId": "…", "currencyLocked": false, "leaveDeletesGroup": false,
   "seatedMembers": 2, "maxMembers": 5, "canInvite": true,
-  "members": [{ "id": "…", "displayName": "…", "color": "pink", "status": "active",
+  "members": [{ "id": "…", "displayName": "…", "color": "pink", "avatarText": null, "status": "active",
                 "historyFromMonth": "2026-11", "leaveRequestedMonth": null, "expenseEndMonth": null,
                 "leaveEffective": false, "isMe": true }]
 }
@@ -686,7 +686,8 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
   - `id` は、費目の登録の再送と同じ仕組み（UUIDの小文字）。同じ `id` が、他の人のグループなら、中身を返さず409 `conflict`。同時に同じ `id` で作っても、成功するのは1つ。
   - 1人が作れるグループの数に上限は設けていない（12章）。
 - 変更：変わるものが無ければ(同じ名前、同じ通貨)、書かずに現在の状態を返す(バージョンを上げない。同時の他のメンバーの書き込みを、不要に競合させないため。自分の名前・色と、費目の変更も同じ)。グループ名と通貨は、脱退が確定した（確定したものとして扱う月の終わりを含む）メンバーは403。他のメンバーは、全員が変えられる。通貨は、金額に関わるものが無いときだけ変えられる（2章。いまと同じ通貨を送るのは、固定されていても通る）。読み直して1回だけやり直す（8章）。やり直した検証で固定されていれば、409 `currency_locked`。
-- 自分の名前と色：脱退が確定したあとも直せる（締めた月に出るのは、締めた時点の名前なので、締めた月は変わらない）。色は、メンバーの色の一覧（`pink, red, orange, yellow, green, teal, blue, purple, brown, gray`）のキーだけ。他のメンバーと同じ色も選べる（重ならない色を自動で選ぶのは、参加のときだけ）。
+- 自分の名前・色・アイコンの文字：脱退が確定したあとも直せる（締めた月に出るのは、締めた時点の名前なので、締めた月は変わらない）。色は、メンバーの色の一覧（`pink, red, orange, yellow, green, teal, blue, purple, brown, gray`）のキーだけ。他のメンバーと同じ色も選べる（重ならない色を自動で選ぶのは、参加のときだけ）。
+  - **アイコンの文字（`avatarText`。`group_members.avatar_text`。migration 0009）**: アイコンの丸に入れる、本人が選んだ1文字。絵文字も使える。**`null` は「名前の頭文字」**（アプリが、表示名の最初の1文字を出す）。**頭文字を、ここへ書き写して保存しない**（名前を変えたときに、アイコンが追従しなくなる）。`PATCH` で `null` を送ると、名前の頭文字に戻す（項目を送らないのは、変えない）。空の文字列は400（戻すのは `null`）。前後の空白を落として、**見える文字（字素）がちょうど1つ**で（`Intl.Segmenter`。家族・肌の色つき・国旗などの絵文字は、複数のコードポイントでも1文字）、16コードポイント以下（DDLのCHECKと同じ。`limits.ts` の `MAX_AVATAR_TEXT_LENGTH`）、制御文字を含まない。**見えない文字だけ**（書式文字 `Cf`・結合文字 `M`・空白 `Z`・ハングルの埋め字など。ゼロ幅スペース・ZWJ・異体字セレクタだけ、など）は断る（空の丸になり、「空にすると頭文字に戻る」と思って入れた人に、戻らない理由が分からない。戻すのは `null`）。400は `field: 'avatarText'` を返す（アプリは、これを見て、アイコンの文字の欄に出す）。**他のメンバーと同じ文字も選べる**（色でも区別でき、重ならないことは求めない。端末によって絵文字が違って見えることがあるのは、当事者間で調整してもらう）。締めた月のスナップショット（`display_name_snapshot`）には持たない（アイコンは装飾で、履歴の記録ではない。締めた月でも、いまの設定を出す）。参加（`POST /invites/:token/join`）では選ばない（あとから、グループの設定で選ぶ）。**公開済みの古い版のアプリ（1.0.0・1.0.1）は `avatarText` を読まない**ので、その版の画面では、名前の頭文字のまま出る。**復帰（`left` の人の再参加）では `NULL` に戻す**（表示名を入力し直すので、名前の頭文字に戻る）。アカウントの削除（匿名化）でも `NULL` にする。
 
 | 状態 | `error` | 意味 |
 |---|---|---|
@@ -1257,7 +1258,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 - グループの配下のテーブルには、すべて `group_id`（またはその親のID）が先頭にくる主キーか索引を持たせる。理由は2つ。
   - グループの削除は `group_id` で行を消すので、索引が無いと、全グループの行を読むことになる。D1は読んだ行数で課金される。
   - 親の行（メンバー・費目など）を消すとき、SQLiteは子のテーブルを外部キーの列で探す。子の側に、外部キーのどれかの列が先頭にくる索引が無いと、子のテーブル全体を読む。複合外部キーは `(xxx_id, group_id)` なので、`group_id` が先頭の索引があれば、そのグループの行だけを読めば済む。
-- 自由入力の文字数の上限は、DDLのCHECKにも置く（APIでも検証する）。グループ名30文字、表示名20文字、費目名20文字、支出・固定費の内容100文字。
+- 自由入力の文字数の上限は、DDLのCHECKにも置く（APIでも検証する）。グループ名30文字、表示名20文字、費目名20文字、支出・固定費の内容100文字、アイコンの文字16コードポイント（見える文字は1つ）。
 
 ## A-1. 認証
 
@@ -1306,6 +1307,8 @@ CREATE TABLE group_members (
   display_name TEXT NOT NULL CHECK (display_name <> '' AND length(display_name) <= 20),
   -- メンバーのアイコンの色。アプリ側の色の一覧のキー（例: 'pink'）。
   color TEXT NOT NULL,
+  -- アイコンの丸に入れる、本人が選んだ1文字（絵文字も可）。NULL は名前の頭文字。migration 0009 で足した列（`ALTER TABLE ... ADD COLUMN`）。
+  avatar_text TEXT CHECK (avatar_text IS NULL OR (avatar_text <> '' AND length(avatar_text) <= 16)),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'leaving', 'left', 'deleted')),
   history_from_month TEXT NOT NULL CHECK (history_from_month GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]'),
   leave_requested_month TEXT CHECK (leave_requested_month GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]'),

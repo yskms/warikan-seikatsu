@@ -34,11 +34,16 @@ export function moneyFormatters(group: Pick<GroupDetail, 'currencyCode' | 'curre
   };
 }
 
-/** メンバーの名前と色を引く。月の集計の名前（締めた月は、締めた時点の名前）を先に使い、無ければグループのメンバー。 */
+/**
+ * メンバーの名前と色とアイコンの文字を引く。名前は、月の集計の名前（締めた月は、締めた時点の名前）を先に使い、無ければグループのメンバー。
+ * アイコンの文字・色は、いまのグループのメンバーのもの（締めた月でも、いまの設定。アイコンは装飾で、履歴の記録ではない）。
+ */
 export interface MemberLookup {
   name(memberId: string): string;
   /** 色のキー。分からなければ `gray` */
   color(memberId: string): string;
+  /** アイコンに出す文字。本人が選んだ文字があればそれ、無ければ `name` の頭文字 */
+  initial(memberId: string): string;
 }
 
 export function memberLookup(group: Pick<GroupDetail, 'members'>, summary?: Pick<MonthView, 'members'>): MemberLookup {
@@ -47,15 +52,26 @@ export function memberLookup(group: Pick<GroupDetail, 'members'>, summary?: Pick
   // 月の集計の名前を優先する（締めた月は、締めた時点の名前が正しい）
   for (const member of summary?.members ?? []) names.set(member.memberId, member.displayName);
   const colors = new Map(group.members.map((member) => [member.id, member.color]));
+  const avatars = new Map(group.members.map((member) => [member.id, member.avatarText]));
+  const name = (memberId: string) => names.get(memberId) ?? UNKNOWN_MEMBER;
   return {
-    name: (memberId) => names.get(memberId) ?? UNKNOWN_MEMBER,
+    name,
     color: (memberId) => colors.get(memberId) ?? 'gray',
+    initial: (memberId) => avatars.get(memberId) ?? initialOf(name(memberId)),
   };
 }
 
 /** アイコンに出す頭文字（名前の最初の1文字。コードポイントで数える）。 */
 export function initialOf(name: string): string {
   return Array.from(name.trim())[0] ?? '?';
+}
+
+/**
+ * アイコンに出す文字。本人が選んだ文字（`avatarText`）があればそれ、無ければ名前の頭文字。**メンバーのアイコンは、`initialOf(名前)` を
+ * 直接呼ばず、これを通す**（選んだ文字が、画面によって出たり出なかったりしない）。
+ */
+export function memberInitial(member: Pick<GroupMember, 'displayName' | 'avatarText'>): string {
+  return member.avatarText ?? initialOf(member.displayName);
 }
 
 // ---------------------------------------------------------------------------
@@ -258,7 +274,7 @@ export function buildMemberBurdens(summary: MonthView, lookup: MemberLookup, mon
   return summary.members.map((member) => ({
     memberId: member.memberId,
     name: lookup.name(member.memberId),
-    initial: initialOf(lookup.name(member.memberId)),
+    initial: lookup.initial(member.memberId),
     color: lookup.color(member.memberId),
     burdenText: money(member.burdenMinor),
   }));
