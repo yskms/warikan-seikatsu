@@ -25,7 +25,7 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 
 **端末から読む手順**（Playの画面を開かずに分かる）: `adb shell pm path com.yskms.warikanseikatsu` で `base.apk` の場所を出し、`adb pull` で取り、`~/Library/Android/sdk/build-tools/<版>/apksigner verify --print-certs --min-sdk-version 24 --max-sdk-version 36 base.apk` で読む。**`--max-sdk-version 36` が要る**（PlayのAPKには、Android 37 向けのハイブリッド署名〔ML-DSA〕も付き、JDKによっては、それが読めずに失敗する）。`keytool -printcert -jarfile` は使えない（v1の署名が無い）。`Source Stamp Signer` の値は、Playのスタンプで、アプリ署名鍵ではない。R8入りでログインを最後まで通すことは、内部テストの版で確かめる（手順の6のあと）。
 
-アプリの版（`app.json` の `version`）は `1.0.1`（2026-12-03に上げた。iOSは、公開済みの1.0.0と同じ版の番号では出せない。Androidも、次のビルドから1.0.1になる）。ビルド番号（iOSの `buildNumber`・Androidの `versionCode`）はEASが持つ（`eas.json` の `appVersionSource: "remote"`・`production` の `autoIncrement`）ので、`app.json` に書かない。
+アプリの版（`app.json` の `version`）は `1.0.2`（2026-12-04に上げた。iOSは、公開済みの1.0.1と同じ版の番号では出せない。Androidも、次のビルドから1.0.2になる）。ビルド番号（iOSの `buildNumber`・Androidの `versionCode`）はEASが持つ（`eas.json` の `appVersionSource: "remote"`・`production` の `autoIncrement`）ので、`app.json` に書かない。
 
 ## ディスク
 
@@ -36,6 +36,8 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 **2回目の実測（2026-11-28）**: 空きは、ビルド前が約12.5GB（13,156,424KB）で、ビルド中の計測では、最低で約9.4GB（9,879,132KB。ビルドの途中の1回の計測。ピークではない）、終了後は、ビルド前とほぼ同じ（約12.5GB。一時ディレクトリは、完了で消える）。**ビルド中は、3.3GB以上を使う**。空きが13GB台でも、通った（目安の15GBを下回ったまま、ビルドした。ディスクが逼迫したときの整理の候補は、DerivedData〔約4.1GB。他のプロジェクトの分を含む〕と、使っていない版のGradleキャッシュ）。
 **Androidの3回目の実測（1.0.1・versionCode 5、2026-12-03）**: **空き8.9GB（8,885,648KB）で始めたビルドは、ディスクが尽きて失敗した**（空きの最低は約117MB。EASの出力は「Gradle build failed with unknown error」だけで、原因が出ない。ログを `tail` で絞ると、詳細が残らない。ディスクの推移から、空き不足と判断した）。不要なキャッシュ（CocoaPods・`~/.npm/_npx`・Google・Xcode Archives。計約7.5GB）を消して、空き約11.8GB（12,405,356KB）で再実行したら通った。**空きの最低は約4.5GB（4,484,736KB）で、ビルド中に約7.9GBを使った**（1回目は、約8.7GB以上を使ったことになる。差の理由は未調査）。**Androidのビルドも、空きが12GB前後は要る**（以前の「3.3GB以上」は、キャッシュが温まっていたときの値）。ビルドは、全出力をファイルに残して実行し、空きが700MBを切ったらビルドだけを止める見張りを付けると、ディスクを使い切らずに済む。
 **iOSの実測（1.0.1・build 3、2026-12-03）**: 空きは、ビルド前が約8.9GB、ビルド中の最低が約3.6GB（3,603,100KB。15秒ごとの計測）。**iOSのarchiveは、ビルド中に5.3GB以上を使う**（Androidより多い）。空きが9GBを切っていたら、先に整理する。`.ipa` は17MB。
+
+**iOSの2回目の実績（1.0.2・build 5、2026-12-04）**: `nice -n 10 <eas> build --platform ios --profile production --local --non-interactive --output warikan-seikatsu-1.0.2.ipa` で作り、`<eas> submit --platform ios --path <.ipa> --non-interactive` でTestFlightへ。`.ipa` は17.8MB。空きは、ビルド前が約16.2GB、後が約15.2GB。**1回目は、`pod install` の `hermes-engine`（Maven Centralからのダウンロード）の途中で接続が切れて失敗した**（`curl: (56) Recv failure: Connection reset by peer`。一時的なネットワーク障害で、同じコマンドの再実行で通った。build 4 は欠番）。`expo doctor` が、パッチ版の差（expo・expo-constants・expo-router・expo-splash-screenが、1つ前のパッチ版）を警告するが、ビルドは止まらない（依存は、ライセンスの一覧の作り直しが要るので、版の更新のときにまとめて上げる）。**ビルド前の `node scripts/generate-licenses.mjs --check` が、`androidx.loader:loader:1.1.0: POM からライセンスを1つに決められない` で失敗したら**、Gradleのキャッシュに `.pom` が無いだけ（`.aar` だけが残っている。キャッシュを整理したあとに起きた）。`android/` で `nice -n 10 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --refresh-dependencies -q` を実行すると、POMを取り直して、直る（依存は変わらない）。
 
 ## 手順
 
