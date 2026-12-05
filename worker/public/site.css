@@ -518,12 +518,6 @@ main.top {
 .icon-shield-check {
   --icon: url('/images/icons/shield-check.svg');
 }
-.icon-eye-off {
-  --icon: url('/images/icons/eye-off.svg');
-}
-.icon-link {
-  --icon: url('/images/icons/link.svg');
-}
 .icon-trash {
   --icon: url('/images/icons/trash.svg');
 }

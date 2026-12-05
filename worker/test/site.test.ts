@@ -514,6 +514,23 @@ describe('worker/public/（静的アセット）', () => {
     assert.doesNotMatch(visible('en/index.html'), /\b(?:free|ads?|advertis\w*|premium|in-app)\b/i);
   });
 
+  // 「安心して使うために」は、アカウント情報を保存しないことと、アカウントの削除の2つだけ（2026-12-05。利用者の判断）。
+  // 解析のことをトップに書くと、解析を入れるときに、トップも先に直す必要が出る（docs/backend-design.md 9章）。
+  it('トップ（/ と /en/）の「安心して使うために」は、2枚のカードだけ。アクセス解析・招待URLの期限は、書いていない（プライバシーポリシーには、ある）', () => {
+    const visible = (file: string) => read(file).replace(/<!--[\s\S]*?-->/g, '');
+    for (const file of ['index.html', 'en/index.html']) {
+      const html = visible(file);
+      const safety = /<ul class="cards cards-2">([\s\S]*?)<\/ul>/.exec(html)?.[1];
+      assert.ok(safety, `${file}: 安心の区画`);
+      assert.equal((safety.match(/<li class="card">/g) ?? []).length, 2, `${file}: カードの数`);
+    }
+    assert.doesNotMatch(visible('index.html'), /アクセス解析|解析/);
+    assert.doesNotMatch(visible('en/index.html'), /analytics/i);
+    assert.doesNotMatch(visible('index.html'), /1回きり|3日で無効/);
+    assert.doesNotMatch(visible('en/index.html'), /one use|3 days/i);
+    assert.match(read('privacy-policy.html'), /アクセス解析サービスは使っていません/);
+  });
+
   it('英語のトップ: 日本語の文字は、lang="ja" の要素の中にだけある（スクリーンリーダーが、英語の読み方で読まないように）', () => {
     const body = /<body>([\s\S]*)<\/body>/.exec(read('en/index.html'))?.[1];
     assert.ok(body);
