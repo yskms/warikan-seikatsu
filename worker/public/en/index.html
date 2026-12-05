@@ -52,122 +52,316 @@
     </script>
   </head>
   <body>
-    <main>
-      <p class="lang-switch"><a href="/" hreflang="ja" lang="ja">日本語</a></p>
-
-      <header class="hero">
-        <img class="app-icon" src="/app-icon.png" width="96" height="96" alt="" />
-        <h1>Warikan Seikatsu</h1>
-        <p class="lead"><span lang="ja">わりかん生活</span> - Record shared living costs and settle up every month, at the split you choose</p>
-        <!-- Official store badges (English). Unaltered (docs/backend-design.md, chapter 9). They link to the store listings; the App Store link has no country in it. -->
-        <p class="store-badges">
-          <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Download on the App Store" width="162" height="54" /></a>
-          <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Get it on Google Play" width="181" height="70" /></a>
-        </p>
-        <p class="muted">iPhone (iOS 16.4 or later) and Android</p>
+    <main class="top">
+      <!-- The top of the page is the feature graphic (the same picture as the Google Play listing). Its background red is the same value as --brand in site.css, so it can be stretched to full width. -->
+      <header class="banner">
+        <p class="lang-switch"><a href="/" hreflang="ja" lang="ja">日本語</a></p>
+        <img src="/images/hero.webp" width="1024" height="500" alt="Warikan Seikatsu" fetchpriority="high" />
       </header>
 
-      <p class="note">The app screens are currently in Japanese only. The privacy policy, terms of service and contact page are also in Japanese.</p>
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1>Your shared living costs, <wbr /><span class="accent">made simple.</span></h1>
+            <p class="lead"><span lang="ja">わりかん生活</span> lets you set a split for each category, then just record what you spend. At the end of the month, you can see who pays whom.</p>
+            <ul class="ratio-chips" aria-label="Examples of splits">
+              <li><span>Rent</span><span class="bar bar-73" aria-hidden="true"></span><strong>7:3</strong></li>
+              <li><span>Groceries</span><span class="bar bar-55" aria-hidden="true"></span><strong>5:5</strong></li>
+              <li><span>Utilities</span><span class="bar bar-64" aria-hidden="true"></span><strong>6:4</strong></li>
+            </ul>
+            <!-- Official store badges (English). Unaltered (docs/backend-design.md, chapter 9). They link to the store listings; the App Store link has no country in it. -->
+            <p class="store-badges">
+              <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Download on the App Store" width="162" height="54" /></a>
+              <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Get it on Google Play" width="181" height="70" /></a>
+            </p>
+            <p class="muted">iPhone (iOS 16.4 or later) and Android</p>
+            <p class="note">The app screens are currently in Japanese only. The privacy policy, terms of service and contact page are also in Japanese.</p>
+          </div>
+          <div class="phone">
+            <img src="/images/shot-home.webp" width="600" height="1304" alt="Home screen: the month's shared spending, each member's share, and the settlement so far" />
+          </div>
+        </div>
+      </section>
 
-      <h2 class="visually-hidden">Screenshots</h2>
-      <ul class="shot-list" tabindex="0" aria-label="App screenshots (scroll sideways)">
-        <li>
-          <figure>
-            <img src="/images/shot-home.webp" width="480" height="1044" alt="Home screen: the month's shared spending, each member's share, and the settlement so far" />
-            <figcaption>The month's shared spending and the settlement so far</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-shares.webp" width="480" height="1044" alt="Categories and splits screen: a list of categories with their ratios, such as rent 7:3 and groceries 5:5" loading="lazy" />
-            <figcaption>Set the split for each category</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-cap.webp" width="480" height="1044" alt="Edit category screen: a monthly cap and the ratio for what goes over it" loading="lazy" />
-            <figcaption>Add a monthly cap, and split the rest by ratio</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-expense.webp" width="480" height="1044" alt="Add expense screen with a calculator keypad" loading="lazy" />
-            <figcaption>Enter amounts on a calculator keypad</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-settle.webp" width="480" height="1044" alt="Settlement for a closed month: who pays whom, with settle and carry-over buttons" loading="lazy" />
-            <figcaption>Close the month to fix who pays whom</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-recurring.webp" width="480" height="1044" alt="Recurring costs list: rent, internet and other monthly expenses" loading="lazy" />
-            <figcaption>Rent and other recurring costs are added every month</figcaption>
-          </figure>
-        </li>
-      </ul>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Sound familiar?</h2>
+          </div>
+          <ul class="cards">
+            <li class="card">
+              <span class="icon icon-pie" aria-hidden="true"></span>
+              <div>
+                <h3>Every category splits differently</h3>
+                <p>Rent 70:30, groceries 50:50. Not everything is half and half.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calculator" aria-hidden="true"></span>
+              <div>
+                <h3>Working out who paid is a chore</h3>
+                <p>Counting up who covered what, after the fact, takes effort.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calendar-check" aria-hidden="true"></span>
+              <div>
+                <h3>Settling up at month end is unclear</h3>
+                <p>So, who pays whom, and how much?</p>
+              </div>
+            </li>
+          </ul>
+          <p class="bridge">Set the splits, then just record your spending. The app works out the month-end settlement.</p>
+        </div>
+      </section>
 
-      <h2>What it is for</h2>
-      <p>
-        Warikan Seikatsu is for couples, spouses and roommates who share living costs. Keep your wallets and bank accounts separate: each person records only the money spent together.
-        At the end of the month, you can see who should pay whom.
-      </p>
-      <p>
-        For example, rent at 70:30 and groceries 50:50. Set the split for each category once, and you do not have to enter it with every expense.
-      </p>
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">Home screen</p>
+              <h2>This month's shared spending, at a glance</h2>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-list" aria-hidden="true"></span>
+                  <div>
+                    <h3>Total shared spending</h3>
+                    <p>Everything you spent together this month, in one number.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-users" aria-hidden="true"></span>
+                  <div>
+                    <h3>Each member's share</h3>
+                    <p>Each person's share, at the split you set. Open the breakdown to see what each person paid, and the difference.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-swap" aria-hidden="true"></span>
+                  <div>
+                    <h3>The settlement so far</h3>
+                    <p>Before you close the month, you can already see who is likely to pay whom.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-breakdown.webp" width="600" height="1304" alt="The breakdown on the home screen: what each member paid, their share and the difference, and the split for each category" loading="lazy" /></div>
+                  <figcaption>Open the breakdown to see each category's share</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-settle.webp" width="600" height="1304" alt="Settlement for a closed month: who pays whom, with settle and carry-over buttons" loading="lazy" /></div>
+                  <figcaption>Close the month to fix who pays whom</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <h2>Features</h2>
-      <ul>
-        <li>Set a split ratio for each category (rent 7:3, groceries 5:5, and so on)</li>
-        <li>Monthly caps: for example, one person pays dining out up to 10,000 yen a month, and whatever goes over is split by ratio</li>
-        <li>Change the split for a single expense: by ratio, equally, by fixed amounts, or one person pays all</li>
-        <li>Recurring costs such as rent and subscriptions can be added automatically every month</li>
-        <li>Enter amounts on a keypad with a built-in calculator</li>
-        <li>Close the month to fix the list of payments (who pays whom, and how much)</li>
-        <li>Payments you do not settle can, under certain conditions, be carried over to the next month</li>
-        <li>Groups of up to 5 people. A group can mix iPhone and Android</li>
-        <li>Choose the currency for each group (Japanese yen, US dollars and more)</li>
-        <li>Light and dark mode</li>
-      </ul>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="showcase showcase-reverse showcase-wide">
+            <div class="showcase-text">
+              <p class="kicker">Splits</p>
+              <h2>Rent 70:30, groceries 50:50</h2>
+              <p>Set the split for each category once, and you do not have to enter it with every expense.</p>
+              <ul class="ratio-list" aria-label="Examples of splits">
+                <li><span>Rent</span><strong>7:3</strong><span class="bar bar-73" aria-hidden="true"></span></li>
+                <li><span>Groceries</span><strong>5:5</strong><span class="bar bar-55" aria-hidden="true"></span></li>
+                <li><span>Utilities</span><strong>6:4</strong><span class="bar bar-64" aria-hidden="true"></span></li>
+              </ul>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-sliders" aria-hidden="true"></span>
+                  <div>
+                    <h3>Monthly caps, too</h3>
+                    <p>For example, one person pays dining out up to 10,000 yen a month, and whatever goes over is split by ratio.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-shares.webp" width="600" height="1304" alt="Categories and splits screen: a list of categories with their ratios, such as rent 7:3 and groceries 5:5" loading="lazy" /></div>
+                  <figcaption>Set the split for each category</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-cap.webp" width="600" height="1304" alt="Edit category screen: a monthly cap and the ratio for what goes over it" loading="lazy" /></div>
+                  <figcaption>Add a cap, and split the rest by ratio</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <h2>Getting started</h2>
-      <ol>
-        <li>Sign in with Apple or Google</li>
-        <li>Create a group and decide the categories and splits</li>
-        <li>Send an invite URL so the other person can join</li>
-        <li>Each person records the money they spend together</li>
-        <li>Close the month and settle up</li>
-      </ol>
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">How it works</p>
+              <h2>Three steps to get started</h2>
+              <ol class="steps">
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <span class="icon icon-user-plus" aria-hidden="true"></span>
+                  <div>
+                    <h3>Create a group and invite</h3>
+                    <p>Sign in with Apple or Google, decide the categories and splits, then send an invite URL.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <span class="icon icon-pencil" aria-hidden="true"></span>
+                  <div>
+                    <h3>Record expenses</h3>
+                    <p>Each person records the money they spend together.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">3</span>
+                  <span class="icon icon-check-circle" aria-hidden="true"></span>
+                  <div>
+                    <h3>Settle up at month end</h3>
+                    <p>Close the month to fix who pays whom, and how much.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-expense.webp" width="600" height="1304" alt="Add expense screen with a calculator keypad" loading="lazy" /></div>
+              <figcaption>Enter amounts on a calculator keypad</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
 
-      <h2>Privacy</h2>
-      <ul>
-        <li>The name and email address of your Apple or Google account are not used by the app and are not stored</li>
-        <li>No analytics</li>
-        <li>An invite URL can be used only once and expires in 3 days. Opening it does not join the group by itself</li>
-        <li>You can delete your account from inside the app at any time</li>
-      </ul>
-      <p class="muted">
-        The app does not move money or take payments. It only calculates the amounts to settle.
-        It has no bank account or credit card linking and no receipt scanning. It is not a personal budgeting app: it manages only the money you share.
-      </p>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="kicker">More features</p>
+            <h2>Less monthly busywork</h2>
+          </div>
+          <div class="showcase showcase-reverse">
+            <div class="showcase-text">
+              <span class="icon icon-repeat" aria-hidden="true"></span>
+              <h3 class="lead-title">Recurring costs are added for you</h3>
+              <p>Set up rent, internet and other monthly costs as recurring costs. They are added as regular expenses on the scheduled day, even if you do not open the app.</p>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-recurring.webp" width="600" height="1304" alt="Recurring costs list: rent, internet and other monthly expenses" loading="lazy" /></div>
+            </figure>
+          </div>
+          <ul class="cards cards-features">
+            <li class="card">
+              <span class="icon icon-sliders" aria-hidden="true"></span>
+              <div>
+                <h3>Change the split for one expense</h3>
+                <p>By ratio, equally, by fixed amounts, or one person pays all.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-arrow-next" aria-hidden="true"></span>
+              <div>
+                <h3>Carry over</h3>
+                <p>Payments you do not settle can, under certain conditions, be carried over to the next month.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-users" aria-hidden="true"></span>
+              <div>
+                <h3>Groups of up to 5 people</h3>
+                <p>Not just two. Works for roommates, too.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-devices" aria-hidden="true"></span>
+              <div>
+                <h3>iPhone and Android together</h3>
+                <p>A group can mix iPhone and Android.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-coins" aria-hidden="true"></span>
+              <div>
+                <h3>Currency for each group</h3>
+                <p>Japanese yen, US dollars and more.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-contrast" aria-hidden="true"></span>
+              <div>
+                <h3>Light and dark mode</h3>
+                <p>The look follows your device settings.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-      <h2>Download</h2>
-      <p class="store-badges">
-        <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Download on the App Store" width="162" height="54" loading="lazy" /></a>
-        <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Get it on Google Play" width="181" height="70" loading="lazy" /></a>
-      </p>
-      <p class="muted small">App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+      <section class="band">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Privacy and safety</h2>
+          </div>
+          <ul class="cards cards-2">
+            <li class="card">
+              <span class="icon icon-shield-check" aria-hidden="true"></span>
+              <div>
+                <h3>Account details are not stored</h3>
+                <p>The name and email address of your Apple or Google account are not used by the app and are not stored.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-eye-off" aria-hidden="true"></span>
+              <div>
+                <h3>No analytics</h3>
+                <p>The app has no analytics.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-link" aria-hidden="true"></span>
+              <div>
+                <h3>Invite URLs: one use, 3 days</h3>
+                <p>An invite URL can be used only once and expires in 3 days. Opening it does not join the group by itself.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-trash" aria-hidden="true"></span>
+              <div>
+                <h3>Delete your account any time</h3>
+                <p>You can delete your account from inside the app at any time.</p>
+              </div>
+            </li>
+          </ul>
+          <p class="muted safety-note">The app does not move money or take payments. It only calculates the amounts to settle. It has no bank account or credit card linking and no receipt scanning. It is not a personal budgeting app: it manages only the money you share.</p>
+        </div>
+      </section>
 
-      <ul class="links">
-        <li><a href="/privacy-policy">Privacy Policy (Japanese)</a></li>
-        <li><a href="/terms">Terms of Service (Japanese)</a></li>
-        <li><a href="/contact">Contact (Japanese)</a></li>
-      </ul>
-      <p class="muted">Questions: <a href="mailto:support@warikan-seikatsu.app">support@warikan-seikatsu.app</a></p>
+      <section class="band band-cta">
+        <div class="wrap">
+          <h2>Get started</h2>
+          <p class="lead">On iPhone or Android, in the same group.</p>
+          <p class="store-badges">
+            <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Download on the App Store" width="162" height="54" loading="lazy" /></a>
+            <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Get it on Google Play" width="181" height="70" loading="lazy" /></a>
+          </p>
+          <p class="muted small">App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
 
-      <footer class="muted">By yskms (<a href="https://yskms.github.io/">other apps</a>)</footer>
+          <ul class="links">
+            <li><a href="/privacy-policy">Privacy Policy (Japanese)</a></li>
+            <li><a href="/terms">Terms of Service (Japanese)</a></li>
+            <li><a href="/contact">Contact (Japanese)</a></li>
+          </ul>
+          <p class="muted">Questions: <a href="mailto:support@warikan-seikatsu.app">support@warikan-seikatsu.app</a></p>
+
+          <footer class="muted">By yskms (<a href="https://yskms.github.io/">other apps</a>)</footer>
+        </div>
+      </section>
     </main>
   </body>
 </html>

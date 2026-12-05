@@ -51,112 +51,315 @@
     </script>
   </head>
   <body>
-    <main>
-      <p class="lang-switch"><a href="/en/" hreflang="en" lang="en">English</a></p>
-
-      <header class="hero">
-        <img class="app-icon" src="/app-icon.png" width="96" height="96" alt="" />
-        <h1>わりかん生活</h1>
-        <p class="lead">一緒に暮らす人の<wbr />生活費を、<wbr />決めた割合で<wbr />月ごとに精算する<wbr />アプリ</p>
-        <!-- ストアの公式のバッジ（日本語版）。加工しない（docs/backend-design.md 9章）。行き先は、ストアの掲載ページ。App Store は、国を含まない形。 -->
-        <p class="store-badges">
-          <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" /></a>
-          <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" /></a>
-        </p>
-        <p class="muted">iPhone（iOS 16.4以上）・Android</p>
+    <main class="top">
+      <!-- 一番上は、フィーチャーグラフィック（Google Play の掲載と同じ絵）。背景の赤は、site.css の --brand と同じ値にして、全幅に広げる。 -->
+      <header class="banner">
+        <p class="lang-switch"><a href="/en/" hreflang="en" lang="en">English</a></p>
+        <img src="/images/hero.webp" width="1024" height="500" alt="わりかん生活" fetchpriority="high" />
       </header>
 
-      <h2 class="visually-hidden">アプリの画面</h2>
-      <ul class="shot-list" tabindex="0" aria-label="アプリの画面（横にスクロールできます）">
-        <li>
-          <figure>
-            <img src="/images/shot-home.webp" width="480" height="1044" alt="ホーム画面。ひと月の共同支出と、メンバーごとの負担額、いまの精算見込み" />
-            <figcaption>ひと月の共同支出と、いまの精算見込み</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-shares.webp" width="480" height="1044" alt="カテゴリと負担割合の画面。家賃は7:3、食費は5:5など、費目ごとの割合の一覧" loading="lazy" />
-            <figcaption>費目ごとに、負担割合を決める</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-cap.webp" width="480" height="1044" alt="カテゴリの編集画面。上限額をつけて、超えた分の割合を決める" loading="lazy" />
-            <figcaption>上限額つきの負担にもできる</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-expense.webp" width="480" height="1044" alt="支出の登録画面。電卓つきのキーパッドで金額を入力する" loading="lazy" />
-            <figcaption>電卓つきのキーパッドで入力</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-settle.webp" width="480" height="1044" alt="月を締めたあとの精算の画面。誰が誰にいくらかの一覧と、精算完了・繰越のボタン" loading="lazy" />
-            <figcaption>月を締めると、誰が誰にいくらかが決まる</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure>
-            <img src="/images/shot-recurring.webp" width="480" height="1044" alt="固定費の一覧。家賃やネット回線など、毎月の支出" loading="lazy" />
-            <figcaption>家賃などの固定費は、毎月自動で登録</figcaption>
-          </figure>
-        </li>
-      </ul>
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1>ふたりの生活費、<wbr /><span class="accent">もっとシンプルに。</span></h1>
+            <!-- 日本語の段落は、1行で書く（文の間の改行が、半角のスペースとして表示される）。 -->
+            <p class="lead">費目ごとに負担割合を決めて、支出を記録するだけ。<wbr />月末に「誰が誰にいくら」が分かります。</p>
+            <ul class="ratio-chips" aria-label="負担割合の例">
+              <li><span>家賃</span><span class="bar bar-73" aria-hidden="true"></span><strong>7:3</strong></li>
+              <li><span>食費</span><span class="bar bar-55" aria-hidden="true"></span><strong>5:5</strong></li>
+              <li><span>光熱費</span><span class="bar bar-64" aria-hidden="true"></span><strong>6:4</strong></li>
+            </ul>
+            <!-- ストアの公式のバッジ（日本語版）。加工しない（docs/backend-design.md 9章）。行き先は、ストアの掲載ページ。App Store は、国を含まない形。 -->
+            <p class="store-badges">
+              <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" /></a>
+              <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" /></a>
+            </p>
+            <p class="muted">iPhone（iOS 16.4以上）・Android</p>
+          </div>
+          <div class="phone">
+            <img src="/images/shot-home.webp" width="600" height="1304" alt="ホーム画面。ひと月の共同支出と、メンバーごとの負担額、いまの精算見込み" />
+          </div>
+        </div>
+      </section>
 
-      <h2>こんな使い方</h2>
-      <!-- 日本語の段落は、1行で書く（文の間の改行が、半角のスペースとして表示される）。 -->
-      <p>同棲しているカップルや夫婦、ルームシェアなど、一緒に暮らす人との共同の生活費を記録して、決めた負担割合で月ごとに精算します。財布や口座は、別々のままで大丈夫です。共同で使ったお金だけを、それぞれが記録します。月末には、誰が誰にいくら払えばよいかが分かります。</p>
-      <p>たとえば、家賃は7:3、食費は半分ずつ。費目ごとに負担割合を決めておけば、支出のたびに割合を入力する必要はありません。</p>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>こんなこと、<wbr />ありませんか？</h2>
+          </div>
+          <ul class="cards">
+            <li class="card">
+              <span class="icon icon-pie" aria-hidden="true"></span>
+              <div>
+                <h3>費目ごとに、割合がちがう</h3>
+                <p>家賃は7:3、食費は半分ずつ。なんでも半分ずつ、とはいかない。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calculator" aria-hidden="true"></span>
+              <div>
+                <h3>立て替えの計算が、めんどう</h3>
+                <p>誰がいくら立て替えたか、あとから数え直すのは大変。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calendar-check" aria-hidden="true"></span>
+              <div>
+                <h3>月末の精算が、わかりにくい</h3>
+                <p>結局、誰が誰にいくら払えばいいの？</p>
+              </div>
+            </li>
+          </ul>
+          <p class="bridge">割合を決めて、記録するだけ。<wbr />月末の精算まで、<wbr />アプリが計算します。</p>
+        </div>
+      </section>
 
-      <h2>できること</h2>
-      <ul>
-        <li>費目ごとに、負担割合を決められます（家賃は7:3、食費は5:5など）</li>
-        <li>上限額つきの負担。「外食は月1万円まで自分が払い、超えた分は割合で分ける」といった決め方もできます</li>
-        <li>この支出だけ負担を変えたいときは、割合・均等・金額を指定・1人が全額、から選べます</li>
-        <li>家賃やサブスクなど、毎月の支出は固定費として自動で登録できます</li>
-        <li>電卓つきのキーパッドで、金額を計算しながら入力できます</li>
-        <li>月ごとに集計して、月を締めると、送金の一覧（誰が誰にいくら）が確定します</li>
-        <li>精算しない分は、条件によって、次の月に繰り越すこともできます</li>
-        <li>最大5人のグループで使えます。iPhoneとAndroidの組み合わせでも、同じグループを使えます</li>
-        <li>通貨は、グループごとに選べます（日本円、米ドルなど）</li>
-        <li>ライトモード・ダークモードに対応しています</li>
-      </ul>
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">ホーム画面</p>
+              <h2>今月の共同支出が、<wbr />ひと目で分かる</h2>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-list" aria-hidden="true"></span>
+                  <div>
+                    <h3>共同支出の合計</h3>
+                    <p>その月に、共同で使ったお金の合計です。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-users" aria-hidden="true"></span>
+                  <div>
+                    <h3>メンバーごとの負担額</h3>
+                    <p>決めた割合どおりの、それぞれの負担額が出ます。内訳を開くと、支払額と差額も見られます。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-swap" aria-hidden="true"></span>
+                  <div>
+                    <h3>いまの精算見込み</h3>
+                    <p>月を締める前から、誰が誰にいくらになりそうかが分かります。</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-breakdown.webp" width="600" height="1304" alt="ホーム画面の内訳。メンバーごとの支払額・負担額・差額と、費目ごとの割合と負担額" loading="lazy" /></div>
+                  <figcaption>内訳を開くと、<wbr />費目ごとの負担額も</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-settle.webp" width="600" height="1304" alt="月を締めたあとの精算の画面。誰が誰にいくらかの一覧と、精算完了・繰越のボタン" loading="lazy" /></div>
+                  <figcaption>月を締めると、<wbr />誰が誰にいくらかが決まる</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <h2>はじめかた</h2>
-      <ol>
-        <li>AppleまたはGoogleでログイン</li>
-        <li>グループを作って、費目と負担割合を決める</li>
-        <li>招待URLを送って、相手に参加してもらう</li>
-        <li>共同で使ったお金を、それぞれ記録する</li>
-        <li>月末に締めて、精算する</li>
-      </ol>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="showcase showcase-reverse showcase-wide">
+            <div class="showcase-text">
+              <p class="kicker">負担割合</p>
+              <h2>家賃は7:3、<wbr />食費は5:5</h2>
+              <p>費目ごとに一度決めれば、支出のたびに割合を入力する必要はありません。</p>
+              <ul class="ratio-list" aria-label="負担割合の例">
+                <li><span>家賃</span><strong>7:3</strong><span class="bar bar-73" aria-hidden="true"></span></li>
+                <li><span>食費</span><strong>5:5</strong><span class="bar bar-55" aria-hidden="true"></span></li>
+                <li><span>光熱費</span><strong>6:4</strong><span class="bar bar-64" aria-hidden="true"></span></li>
+              </ul>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-sliders" aria-hidden="true"></span>
+                  <div>
+                    <h3>上限額つきの負担にも対応</h3>
+                    <p>たとえば「外食は月1万円まで自分が払い、超えた分は割合で分ける」といった決め方もできます。</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-shares.webp" width="600" height="1304" alt="カテゴリと負担割合の画面。家賃は7:3、食費は5:5など、費目ごとの割合の一覧" loading="lazy" /></div>
+                  <figcaption>費目ごとに、<wbr />負担割合を決める</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-cap.webp" width="600" height="1304" alt="カテゴリの編集画面。上限額をつけて、超えた分の割合を決める" loading="lazy" /></div>
+                  <figcaption>上限額をつけて、<wbr />超えた分の割合を決める</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <h2>安心して使うために</h2>
-      <ul>
-        <li>AppleやGoogleのアカウントの名前・メールアドレスは、アプリでは使わず、保存しません</li>
-        <li>アクセス解析はありません</li>
-        <li>招待URLは、1回しか使えず、3日で無効になります。開いただけでは参加しません</li>
-        <li>アカウントは、アプリの中からいつでも削除できます</li>
-      </ul>
-      <p class="muted">このアプリは、実際の送金や決済を行いません。精算の金額を確認するためのアプリです。銀行口座やクレジットカードとの連携、レシートの読み取りもありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。</p>
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">使い方</p>
+              <h2>はじめかたは、<wbr />3ステップ</h2>
+              <ol class="steps">
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <span class="icon icon-user-plus" aria-hidden="true"></span>
+                  <div>
+                    <h3>グループを作って、招待</h3>
+                    <p>AppleまたはGoogleでログインして、費目と割合を決め、招待URLを相手に送ります。</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <span class="icon icon-pencil" aria-hidden="true"></span>
+                  <div>
+                    <h3>支出を記録</h3>
+                    <p>共同で使ったお金を、それぞれが記録します。</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">3</span>
+                  <span class="icon icon-check-circle" aria-hidden="true"></span>
+                  <div>
+                    <h3>月末に精算</h3>
+                    <p>月を締めると、誰が誰にいくらかが決まります。</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-expense.webp" width="600" height="1304" alt="支出の登録画面。電卓つきのキーパッドで金額を入力する" loading="lazy" /></div>
+              <figcaption>電卓つきのキーパッドで、<wbr />計算しながら入力</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
 
-      <h2>ダウンロード</h2>
-      <p class="store-badges">
-        <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" loading="lazy" /></a>
-        <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" loading="lazy" /></a>
-      </p>
-      <p class="muted small">App Store は Apple Inc. のサービスマークです。Google Play および Google Play ロゴは Google LLC の商標です。</p>
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="kicker">便利な機能</p>
+            <h2>毎月の手間を、<wbr />もっと減らす</h2>
+          </div>
+          <div class="showcase showcase-reverse">
+            <div class="showcase-text">
+              <span class="icon icon-repeat" aria-hidden="true"></span>
+              <h3 class="lead-title">固定費は、毎月自動で登録</h3>
+              <p>家賃やネット回線など、毎月かかるお金は、固定費として登録しておけば、予定日にふつうの支出として自動で登録されます。アプリを開いていなくても大丈夫です。</p>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-recurring.webp" width="600" height="1304" alt="固定費の一覧。家賃やネット回線など、毎月の支出" loading="lazy" /></div>
+            </figure>
+          </div>
+          <ul class="cards cards-features">
+            <li class="card">
+              <span class="icon icon-sliders" aria-hidden="true"></span>
+              <div>
+                <h3>この支出だけ、負担を変える</h3>
+                <p>割合・均等・金額を指定・1人が全額、から選べます。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-arrow-next" aria-hidden="true"></span>
+              <div>
+                <h3>繰越</h3>
+                <p>精算しない分は、条件によって、次の月に繰り越すこともできます。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-users" aria-hidden="true"></span>
+              <div>
+                <h3>最大5人のグループ</h3>
+                <p>3人以上でも使えます。ルームシェアにも。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-devices" aria-hidden="true"></span>
+              <div>
+                <h3>iPhoneとAndroidで共同利用</h3>
+                <p>iPhoneとAndroidの組み合わせでも、同じグループを使えます。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-coins" aria-hidden="true"></span>
+              <div>
+                <h3>通貨は、グループごとに</h3>
+                <p>日本円、米ドルなどから選べます。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-contrast" aria-hidden="true"></span>
+              <div>
+                <h3>ライト・ダークモード</h3>
+                <p>端末の設定に合わせて、見た目が切り替わります。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-      <ul class="links">
-        <li><a href="/privacy-policy">プライバシーポリシー</a></li>
-        <li><a href="/terms">利用規約</a></li>
-        <li><a href="/contact">お問い合わせ</a></li>
-      </ul>
+      <section class="band">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>安心して使うために</h2>
+          </div>
+          <ul class="cards cards-2">
+            <li class="card">
+              <span class="icon icon-shield-check" aria-hidden="true"></span>
+              <div>
+                <h3>アカウント情報は保存しません</h3>
+                <p>AppleやGoogleのアカウントの名前・メールアドレスは、アプリでは使わず、保存しません。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-eye-off" aria-hidden="true"></span>
+              <div>
+                <h3>アクセス解析なし</h3>
+                <p>アプリに、アクセス解析はありません。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-link" aria-hidden="true"></span>
+              <div>
+                <h3>招待URLは、1回きり・3日で無効</h3>
+                <p>1回しか使えず、3日で無効になります。開いただけでは参加しません。</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-trash" aria-hidden="true"></span>
+              <div>
+                <h3>アカウントは、いつでも削除</h3>
+                <p>アプリの中から、いつでも削除できます。</p>
+              </div>
+            </li>
+          </ul>
+          <p class="muted safety-note">このアプリは、実際の送金や決済を行いません。精算の金額を確認するためのアプリです。銀行口座やクレジットカードとの連携、レシートの読み取りもありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。</p>
+        </div>
+      </section>
 
-      <footer class="muted">提供: yskms（<a href="https://yskms.github.io/ja/">ほかのアプリ</a>）</footer>
+      <section class="band band-cta">
+        <div class="wrap">
+          <h2>さあ、はじめましょう</h2>
+          <p class="lead">iPhoneでも、Androidでも。<wbr />同じグループで使えます。</p>
+          <p class="store-badges">
+            <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store.svg" alt="App Store からダウンロード" width="147" height="54" loading="lazy" /></a>
+            <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play.png" alt="Google Play で手に入れよう" width="182" height="70" loading="lazy" /></a>
+          </p>
+          <p class="muted small">App Store は Apple Inc. のサービスマークです。Google Play および Google Play ロゴは Google LLC の商標です。</p>
+
+          <ul class="links">
+            <li><a href="/privacy-policy">プライバシーポリシー</a></li>
+            <li><a href="/terms">利用規約</a></li>
+            <li><a href="/contact">お問い合わせ</a></li>
+          </ul>
+
+          <footer class="muted">提供: yskms（<a href="https://yskms.github.io/ja/">ほかのアプリ</a>）</footer>
+        </div>
+      </section>
     </main>
   </body>
 </html>

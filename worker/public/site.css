@@ -6,6 +6,16 @@
   --accent: #e0457b;
   --accent-text: #ffffff;
   --panel: #f6f6f9;
+  /* ここから、トップ（/ と /en/）だけが使う。 */
+  --brand: #c8000c; /* バナー（images/hero.webp）の背景の赤。絵と同じ値にする（違うと、全幅に広げたときに継ぎ目が出る） */
+  --accent-ink: #b81e55; /* 文字・小さな図形用のピンク。--accent は白地の文字には薄い（4.5:1に足りない） */
+  --on-ink: #ffffff;
+  --accent-soft: #fdeef4;
+  --card: #ffffff;
+  --member-a: #fb76a5; /* アプリのメンバーのアイコンの色（ホームの画面） */
+  --member-b: #71c3fc;
+  --phone-frame: #1d1d21;
+  --shadow: 0 1.5rem 2.5rem -1.2rem rgba(31, 31, 36, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -17,6 +27,12 @@
     --accent: #ff7aa8;
     --accent-text: #1a0a11;
     --panel: #1b1b1f;
+    --accent-ink: #ff7aa8;
+    --on-ink: #1a0a11;
+    --accent-soft: #2a1b22;
+    --card: #25252b;
+    --phone-frame: #3a3a42;
+    --shadow: 0 1.5rem 2.5rem -1.2rem rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -143,49 +159,151 @@ a {
   max-width: 100%;
 }
 
-/* ここから、トップ（/ と /en/）だけが使う。CSPが `style-src 'self'` なので、style 属性は使えない。 */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
+/* ここから、トップ（/ と /en/）だけが使う。CSPが `style-src 'self'` なので、style 属性は使えない（見た目は、すべてこのファイルのクラスで決める）。
+   アイコンは、images/icons/ のSVGを mask にして、色（--accent-ink）で塗る。ライト・ダークで色が変わり、HTMLに図形を書かなくて済む。 */
+
+main.top {
+  max-width: none;
   padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+  word-break: auto-phrase;
+}
+
+.top a {
+  color: var(--accent-ink);
+}
+
+/* 日本語の見出しは、HTMLの <wbr> の位置と句読点でだけ折り返す（keep-all）。英語の単語は、もともと途中で折れない。 */
+.top h1,
+.top h2,
+.top h3,
+.top figcaption,
+.top .lead,
+.top .bridge {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.top h2 {
+  margin: 0 0 0.8rem;
+  padding: 0;
   border: 0;
+  font-size: clamp(1.45rem, 5.4vw, 1.95rem);
+  line-height: 1.4;
+}
+
+.top h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.wrap {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.band {
+  padding: 3.5rem 0;
+}
+
+.band-alt {
+  background: var(--panel);
+}
+
+.band-cta {
+  background: var(--accent-soft);
+  text-align: center;
+}
+
+.kicker {
+  margin: 0 0 0.4rem;
+  color: var(--accent-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.section-head {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.section-head p:last-child {
+  margin-bottom: 0;
+}
+
+.top .lead {
+  margin: 0 0 1.2rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.accent {
+  color: var(--accent-ink);
+}
+
+/* バナー: フィーチャーグラフィックを、いちばん上に。赤い背景を全幅に広げ、絵は中央に置く（絵の背景と --brand が同じ色なので、継ぎ目が見えない）。 */
+.banner {
+  position: relative;
+  background: var(--brand);
+}
+
+.banner img {
+  display: block;
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  margin: 0 auto;
 }
 
 .lang-switch {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
   margin: 0;
-  text-align: right;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1;
 }
 
+.top .lang-switch a {
+  display: inline-block;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.12);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.top .lang-switch a:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ファーストビュー */
 .hero {
-  text-align: center;
-  padding: 1rem 0 0.5rem;
+  padding: 2.2rem 0 3.2rem;
 }
 
-.hero .app-icon {
-  display: block;
-  margin: 0 auto 1rem;
-  width: 96px;
-  height: 96px;
-  border-radius: 22.5%;
-  box-shadow: 0 0 0 1px var(--line);
+.hero .wrap {
+  display: grid;
+  gap: 2.4rem;
+  justify-items: center;
+  text-align: center;
 }
 
 .hero h1 {
-  font-size: 2rem;
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.7rem, 6.6vw, 2.7rem);
+  line-height: 1.35;
 }
 
-/* 日本語は、HTMLの <wbr> の位置と句読点でだけ折り返す（keep-all）。英語の単語は、もともと途中で折れない。 */
 .hero .lead {
-  margin: 0.4rem 0 0;
-  word-break: keep-all;
-  overflow-wrap: break-word;
+  max-width: 32rem;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .hero .store-badges {
@@ -193,44 +311,468 @@ a {
   margin-top: 1.4rem;
 }
 
-/* 画面のギャラリー。横にスクロールして見る（キーボードでも動かせるよう、HTML側で tabindex を付ける）。 */
-.shot-list {
+.hero .muted {
+  margin: 0.4rem 0 0;
+}
+
+.hero .note {
+  max-width: 30rem;
+  margin: 1.2rem auto 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* 家賃は7:3、食費は5:5、の具体例。棒は、アプリのメンバーのアイコンの色（左が、割合の先に書いた人）。 */
+.ratio-chips {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
   list-style: none;
-  margin: 1.8rem -1rem 0;
-  padding: 0.2rem 1rem 0.8rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding: 0 1rem;
 }
 
-.shot-list li {
-  flex: 0 0 auto;
-  width: min(13.5rem, 62vw);
+.ratio-chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   margin: 0;
-  scroll-snap-align: start;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.95rem;
+  line-height: 1.3;
 }
 
-.shot-list figure {
-  margin: 0;
+.ratio-chips strong {
+  font-size: 1.05rem;
 }
 
-.shot-list img {
+.bar {
+  display: block;
+  width: 2.8rem;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+
+.bar-73 {
+  background: linear-gradient(90deg, var(--member-a) 70%, var(--member-b) 70%);
+}
+
+.bar-55 {
+  background: linear-gradient(90deg, var(--member-a) 50%, var(--member-b) 50%);
+}
+
+.bar-64 {
+  background: linear-gradient(90deg, var(--member-a) 60%, var(--member-b) 60%);
+}
+
+/* スマートフォンの枠。中の画像は、実際のアプリの画面（images/shot-*.webp）だけ。枠は、ここで描く。 */
+.phone {
+  padding: 0.42rem;
+  border-radius: 2.1rem;
+  background: var(--phone-frame);
+  box-shadow: var(--shadow);
+}
+
+.phone img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 1.7rem;
+  background: #ffffff;
+}
+
+.hero .phone {
+  width: min(17rem, 74vw);
+}
+
+.shot {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 15rem;
+  margin: 0;
+}
+
+.shot figcaption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.phone-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* アイコン: 薄いピンクの四角の中に、SVGを --accent-ink で塗る。装飾なので、読み上げには出さない（HTML側で aria-hidden）。 */
+.icon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.9rem;
+  background: var(--accent-soft);
+}
+
+.icon::before {
+  content: '';
+  position: absolute;
+  inset: 0.62rem;
+  background: var(--accent-ink);
+  -webkit-mask-image: var(--icon);
+  mask-image: var(--icon);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.icon-pie {
+  --icon: url('/images/icons/pie.svg');
+}
+.icon-calculator {
+  --icon: url('/images/icons/calculator.svg');
+}
+.icon-calendar-check {
+  --icon: url('/images/icons/calendar-check.svg');
+}
+.icon-user-plus {
+  --icon: url('/images/icons/user-plus.svg');
+}
+.icon-pencil {
+  --icon: url('/images/icons/pencil.svg');
+}
+.icon-check-circle {
+  --icon: url('/images/icons/check-circle.svg');
+}
+.icon-list {
+  --icon: url('/images/icons/list.svg');
+}
+.icon-users {
+  --icon: url('/images/icons/users.svg');
+}
+.icon-swap {
+  --icon: url('/images/icons/swap.svg');
+}
+.icon-repeat {
+  --icon: url('/images/icons/repeat.svg');
+}
+.icon-sliders {
+  --icon: url('/images/icons/sliders.svg');
+}
+.icon-arrow-next {
+  --icon: url('/images/icons/arrow-next.svg');
+}
+.icon-devices {
+  --icon: url('/images/icons/devices.svg');
+}
+.icon-coins {
+  --icon: url('/images/icons/coins.svg');
+}
+.icon-contrast {
+  --icon: url('/images/icons/contrast.svg');
+}
+.icon-shield-check {
+  --icon: url('/images/icons/shield-check.svg');
+}
+.icon-eye-off {
+  --icon: url('/images/icons/eye-off.svg');
+}
+.icon-link {
+  --icon: url('/images/icons/link.svg');
+}
+.icon-trash {
+  --icon: url('/images/icons/trash.svg');
+}
+
+/* カード（課題・便利な機能・安心）。アイコンを左、文章を右。 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showcase + .cards {
+  margin-top: 3rem;
+}
+
+.cards-2 {
+  grid-template-columns: 1fr;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: 1.1rem;
+  background: var(--card);
 }
 
-.shot-list figcaption {
-  margin-top: 0.5rem;
+.card p {
+  margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 0.93rem;
+  line-height: 1.7;
 }
 
+.bridge {
+  margin: 2rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 文章と、スマートフォンを、並べる区画（スマートフォンでは、文章が先、画面が下） */
+.showcase {
+  display: grid;
+  gap: 2.4rem;
+  align-items: center;
+  justify-items: center;
+}
+
+.showcase-text {
+  width: 100%;
+}
+
+.showcase-media {
+  width: 100%;
+}
+
+.showcase-media {
+  margin: 0;
+}
+
+.showcase-media .phone {
+  width: min(16rem, 76vw);
+  margin: 0 auto;
+}
+
+.showcase-media .shot .phone {
+  width: auto;
+  margin: 0;
+}
+
+.showcase-media > figcaption {
+  max-width: 18rem;
+  margin: 0.9rem auto 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.showcase-text > p {
+  margin: 0 0 0.8rem;
+}
+
+.showcase-text > .icon {
+  margin-bottom: 1rem;
+}
+
+.top .lead-title {
+  font-size: 1.3rem;
+}
+
+.points {
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0 0 1.1rem;
+}
+
+.points p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.7;
+}
+
+/* 家賃・食費の割合の一覧（棒つき）。画面の中身を写したものではなく、割合の例。 */
+.ratio-list {
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ratio-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 0 0.5rem;
+}
+
+.ratio-list span:first-child {
+  min-width: 3.4rem;
+  font-weight: 700;
+}
+
+.ratio-list strong {
+  min-width: 2.6rem;
+  font-size: 1.05rem;
+}
+
+.ratio-list .bar {
+  flex: 1 1 auto;
+  max-width: 9rem;
+}
+
+/* はじめかた: 3ステップ */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.4rem 1rem;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--card);
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.7;
+}
+
+.step-num {
+  position: absolute;
+  top: -0.7rem;
+  left: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  color: var(--on-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 最後のダウンロード案内と、ページの末尾 */
+.band-cta .store-badges {
+  justify-content: center;
+  margin-top: 1.4rem;
+}
+
+.band-cta .links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.4rem;
+}
+
+.band-cta footer {
+  margin-top: 1.6rem;
+  text-align: center;
+}
+
+.top .safety-note {
+  max-width: 40rem;
+  margin: 1.6rem auto 0;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    padding: 5rem 0;
+  }
+
+  .hero {
+    padding: 3.2rem 0 4.5rem;
+  }
+
+  .hero .wrap {
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: center;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .hero .lead {
+    margin-left: 0;
+  }
+
+  .hero .ratio-chips,
+  .hero .store-badges {
+    justify-content: flex-start;
+  }
+
+  .hero .note {
+    margin-left: 0;
+  }
+
+  .hero .phone {
+    width: 18rem;
+  }
+
+  .showcase {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+
+  .cards-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .showcase-reverse .showcase-media {
+    order: -1;
+  }
+
+  .showcase-wide {
+    grid-template-columns: 1fr 1.25fr;
+  }
+
+  .showcase-media .phone {
+    width: 17rem;
+  }
+
+  .phone-row {
+    gap: 1.4rem;
+  }
+
+  .shot {
+    max-width: 16rem;
+  }
+}
 .links {
   list-style: none;
   padding: 0;

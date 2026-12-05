@@ -378,19 +378,90 @@ describe('worker/public/（静的アセット）', () => {
       assert.doesNotMatch(html, /available in English|English (?:version|UI|interface)/i);
     });
 
-    it('画面のスクリーンショットが、WebPで、画像ごとに幅・高さ・代わりの文字を持つ', () => {
+    // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/ja/）だけ。作り物の画面を、アプリの画面として載せない。
+    // スマートフォンの枠は、CSS（.phone）で描く。画像に枠を焼き込まない。
+    const SHOTS = ['breakdown', 'cap', 'expense', 'home', 'recurring', 'settle', 'shares'];
+
+    it('画面のスクリーンショットが、WebPで、画像ごとに幅・高さ・代わりの文字を持つ。載せるのは、実際の画面の7枚だけ', () => {
       for (const top of tops) {
         const html = read(top.file);
         const images = [...html.matchAll(/<img\b[^>]*\bsrc="(\/images\/shot-[^"]+)"[^>]*>/g)];
-        assert.equal(images.length, 6, top.file);
+        assert.deepEqual(
+          images.map((image) => image[1]).sort(),
+          SHOTS.map((name) => `/images/shot-${name}.webp`),
+          `${top.file}: 載せている画面`,
+        );
         for (const image of images) {
-          assert.match(image[0], /\swidth="480"\sheight="1044"/, image[1]);
+          assert.match(image[0], /\swidth="600"\sheight="1304"/, image[1]);
           assert.match(image[0], /\salt="[^"]{10,}"/, image[1]);
           const bytes = readFileSync(path.join(publicDir, image[1]!));
           assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF', image[1]);
           assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP', image[1]);
         }
+        // 画面の画像は、枠（.phone）の中。1枚目（ファーストビュー）以外は、遅延読み込み。
+        for (const image of images) {
+          const lazy = /\sloading="lazy"/.test(image[0]);
+          assert.equal(lazy, image[1] !== '/images/shot-home.webp', `${top.file}: ${image[1]} の loading`);
+          assert.match(html, new RegExp(`<div class="phone">\\s*<img\\b[^>]*src="${image[1]!.replaceAll('/', '\\/')}"`), `${top.file}: ${image[1]} が .phone の中にある`);
+        }
       }
+      // images/ の shot-*.webp は、トップが使うものだけ（使わない画面を置きっぱなしにしない）。
+      const files = readdirSync(path.join(publicDir, 'images')).filter((name) => name.startsWith('shot-'));
+      assert.deepEqual(files.sort(), SHOTS.map((name) => `shot-${name}.webp`));
+    });
+
+    it('一番上は、フィーチャーグラフィックのバナー（見出しより前）。背景の赤は、CSSの --brand と同じで、全幅に広げられる', () => {
+      for (const top of tops) {
+        const html = read(top.file);
+        const banner = /<header class="banner">([\s\S]*?)<\/header>/.exec(html)?.[1];
+        assert.ok(banner, `${top.file}: バナー`);
+        assert.match(banner, /<img src="\/images\/hero\.webp" width="1024" height="500" alt="[^"]+" fetchpriority="high" \/>/, top.file);
+        assert.ok(html.indexOf('class="banner"') < html.indexOf('<h1'), `${top.file}: バナーは、見出しより前`);
+        // 言語の切り替えは、バナーの上に重ねる（画像より前に置いて、読み上げでも先に出る）。
+        assert.ok(banner.indexOf('class="lang-switch"') < banner.indexOf('<img'), `${top.file}: 言語の切り替え`);
+      }
+      // 画像は、1024x500のWebP（Google Play のフィーチャーグラフィックと同じ絵。切り取らない）。
+      const bytes = readFileSync(path.join(publicDir, 'images', 'hero.webp'));
+      assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF');
+      assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP');
+      // 背景の赤（assets/feature-graphic.png の背景と同じ #c8000c）。画像をロスレスで作るのは、1段階のずれでも、全幅の背景との継ぎ目が見えるため。
+      assert.match(read('site.css'), /--brand: #c8000c;/);
+    });
+
+    it('日本語のトップの見出しは、指定のキャッチコピー', () => {
+      const h1 = /<h1>([\s\S]*?)<\/h1>/.exec(read('index.html'))?.[1];
+      assert.ok(h1);
+      assert.equal(h1.replace(/<[^>]*>/g, ''), 'ふたりの生活費、もっとシンプルに。');
+    });
+
+    it('アイコン: HTMLで使うクラスに、CSSの定義と、SVGのファイルがある。SVGは、スクリプトや外部への参照を含まない', () => {
+      const css = read('site.css');
+      const used = new Set<string>();
+      for (const top of tops) {
+        for (const match of read(top.file).matchAll(/class="icon (icon-[a-z-]+)"/g)) used.add(match[1]!);
+      }
+      assert.ok(used.size >= 15, `使っているアイコンが少なすぎる: ${used.size}`);
+      for (const name of used) {
+        const file = /\.icon-[a-z-]+ \{\s*--icon: url\('\/images\/icons\/([a-z-]+\.svg)'\);/.exec(css.slice(css.indexOf(`.${name} {`)))?.[1];
+        assert.equal(file, `${name.replace(/^icon-/, '')}.svg`, `${name}: CSSの定義`);
+        const svg = readFileSync(path.join(publicDir, 'images', 'icons', file!), 'utf8');
+        assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /, file);
+        assert.doesNotMatch(svg, /<script|\bon[a-z]+=|href=|<image|<foreignObject|<style/i, file);
+      }
+      // 使っていないSVGを置きっぱなしにしない。
+      const files = readdirSync(path.join(publicDir, 'images', 'icons')).map((name) => name.replace(/\.svg$/, ''));
+      assert.deepEqual([...files].sort(), [...used].map((name) => name.replace(/^icon-/, '')).sort());
+    });
+
+    it('日本語と英語で、構成（区画・画面・アイコン・ストアのリンクの並び）が同じ', () => {
+      const outline = (file: string) => {
+        const html = read(file);
+        return [
+          ...html.matchAll(/<section class="([^"]+)"|\bsrc="(\/images\/[^"]+)"|class="icon (icon-[a-z-]+)"|class="(bar bar-\d+)"/g),
+        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]);
+      };
+      // 言語ごとに違うのは、バッジの画像だけ（/badge-*.* は /images/ の外）。
+      assert.deepEqual(outline('en/index.html'), outline('index.html'));
     });
   });
 
