@@ -428,6 +428,29 @@ describe('worker/public/（静的アセット）', () => {
       assert.match(read('site.css'), /--brand: #c8000c;/);
     });
 
+    // 一番の訴求点: iPhoneとAndroidで、同じグループを共同利用できる。検索でも拾われるよう、ページの上（バッジより前）に、本文として書く。
+    it('iPhoneとAndroidで共同利用できることを、ページの上（ストアのバッジより前）に書いている', () => {
+      const phrase = { 'index.html': /iPhoneとAndroidで(?:<wbr \/>)?共同利用できます/, 'en/index.html': /One group for iPhone and Android/ };
+      for (const top of tops) {
+        const html = read(top.file);
+        const at = html.search(phrase[top.file]);
+        assert.ok(at >= 0, `${top.file}: 共同利用の帯`);
+        assert.ok(at < html.indexOf('class="store-badges"'), `${top.file}: バッジより前`);
+        assert.ok(at < html.indexOf('<section class="band'), `${top.file}: 最初の区画より前（ファーストビューの中）`);
+        assert.match(html, /<p class="platform-note"><span class="icon icon-devices" aria-hidden="true"><\/span><span>/, top.file);
+      }
+    });
+
+    // 横並び（アイコンと文章）のカードで、長い見出し（英字と日本語がつながる「iPhoneとAndroidで共同利用」など）が、
+    // 幅320px前後で、枠からはみ出して、ページが横にスクロールした。この2つのどちらが欠けても再発する（画面での確認が要る）。
+    it('カードの文章の枠が縮められて、見出しが最後の手段で折り返せる（幅の狭いスマートフォンで、枠からはみ出さない）', () => {
+      const css = read('site.css');
+      assert.match(css, /\.card > div,\s*\.points li > div,\s*\.step > div \{\s*min-width: 0;/);
+      const headings = /\.top h1,\s*\.top h2,[^{]*\{[^}]*overflow-wrap: anywhere;/.exec(css);
+      assert.ok(headings, '見出しの overflow-wrap は anywhere（break-word だと、最小の幅の計算に効かない）');
+      assert.doesNotMatch(css.slice(css.indexOf('main.top {')), /overflow-wrap: break-word/);
+    });
+
     it('日本語のトップの見出しは、指定のキャッチコピー', () => {
       const h1 = /<h1>([\s\S]*?)<\/h1>/.exec(read('index.html'))?.[1];
       assert.ok(h1);

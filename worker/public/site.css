@@ -180,7 +180,9 @@ main.top {
 .top .lead,
 .top .bridge {
   word-break: keep-all;
-  overflow-wrap: break-word;
+  /* 折り返せる位置が無いときの最後の手段。break-word ではなく anywhere にするのは、anywhere だけが、最小の幅の計算にも効くため
+     （英字と日本語がつながった長い見出しが、横並びの枠を押し広げて、カードからはみ出していた）。 */
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -349,6 +351,36 @@ main.top {
 
 .ratio-chips strong {
   font-size: 1.05rem;
+}
+
+/* 一番の訴求点（iPhoneとAndroidで、同じグループを共同利用できる）。ストアのバッジより上、キャッチコピーのすぐ下に置く。 */
+.platform-note {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.platform-note .icon {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.platform-note .icon::before {
+  inset: 0.45rem;
 }
 
 .bar {
@@ -523,6 +555,12 @@ main.top {
   border: 1px solid var(--line);
   border-radius: 1.1rem;
   background: var(--card);
+}
+
+.card > div,
+.points li > div,
+.step > div {
+  min-width: 0;
 }
 
 .card p {
