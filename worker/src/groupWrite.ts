@@ -39,7 +39,7 @@ export type GroupWriteResult =
   /**
    * 一意制約に違反した（二重締め、すでに参加している、固定費の作成済み、など）。batch 全体（バージョンの
    * 更新も含む）が取り消され、何も変更されていない。バージョンは合っていた（合っていなければ、後続のSQLは
-   * 実行されず、一意制約には触れない）ので、読み直しても同じ結果になる。やり直さない。
+   * 何も書かず、一意制約には触れない）ので、読み直しても同じ結果になる。やり直さない。
    * 業務上どう扱うか（APIなら409、Cronの固定費なら作成済みとして正常）は、呼び出し側が決める。
    */
   | { ok: false; reason: 'unique' };
@@ -155,7 +155,8 @@ export interface GroupVersion {
  * どのグループにも書かれないかのどちらかなので、1つのグループの条件だけで、全グループが揃っていることになる。
  * （グループごとに別々のUPDATEにすると、一部のグループだけ書き込めた状態が残る。8章）
  *
- * - グループ・バージョンは、`json_each` の1つの束縛で渡す（束縛の上限100を、グループの数に制限されないため）。
+ * - グループ・バージョンは、`json_each` の1つの束縛で渡す（グループの数に比例して、束縛の数が増えないようにするため。
+ *   JSONの大きさなど、別の制限は残る）。
  * - `extraCondition`: バージョンを上げる文の WHERE に足す条件（`AND` でつなぐ。プレースホルダーは `?` で、`bindings` の
  *   順）。アカウント削除は、「読んだあとに、新しいグループのメンバーになっていない」ことを、ここで確かめる。
  * - `build` は、token を受け取り、書き込みのSQLを返す。各SQLに GROUP_WRITE_GUARD を付けること。**グループ自体
@@ -240,8 +241,8 @@ export async function writeToGroupWithRetry<T, R>(
  * 一意制約違反（主キーの重複を含む）かどうか。判定はエラーのメッセージ頼み。
  *
  * D1のエラーは、`D1_ERROR: UNIQUE constraint failed: <表>.<列>: SQLITE_CONSTRAINT ...` という
- * メッセージで届き、SQLiteの元のメッセージが `cause` にも入る（ローカルD1で確認。本番D1も同じ形かは、
- * 公開前に確認する。docs/backend-design.md 13章の9）。どちらに入っていても拾えるよう、`cause` をたどる。
+ * メッセージで届き、SQLiteの元のメッセージが `cause` にも入る（ローカルD1と、使い捨てのリモートD1
+ * 〔主キーの重複。2026-12-06〕で確認。一意索引の違反の形は未確認。docs/backend-design.md 13章の9）。どちらに入っていても拾えるよう、`cause` をたどる。
  */
 export function isUniqueViolation(error: unknown): boolean {
   let current: unknown = error;
