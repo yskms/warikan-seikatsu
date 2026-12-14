@@ -157,7 +157,9 @@
 - [ ] 7.16 ホームの支出の一覧に、絞り込み（費目・支払った人のチップ）と並べ替え（日付・金額）を足す（利用者の要望。2026-12-14。ブランチ `feat/expense-list-filter-sort`）。アプリの中だけの変更（Worker・APIは変えない）。詳細は `screens.md` 3章の「支出の一覧の絞り込みと並べ替え」
   - [x] 実装（`src/services/expenseListView.ts`・`ui/home/ExpenseListControls.tsx`・`ui/home/ExpenseSection.tsx`・`HomeScreen.tsx`）とテスト（`src/services/expenseListView.test.ts`）。型検査と `npm test` が通った
   - [x] Androidのエミュレータでの確認（2026-12-14。チップのスクロール・選択の見た目〔ライト・ダーク〕・並べ替えのシート・月の切り替えで絞り込みが解除されて並べ替えが残ること・0件の表示・文字サイズ1.5倍）
-  - [ ] iOS・実機での確認（未確認）
+  - [ ] iOS・実機での確認（未確認。1.0.3 の TestFlight で行う）
+  - [x] 版を1.0.3に上げて（ブランチ `chore/release-1.0.3`）、iOS（build 6）をビルドした（2026-12-15。検査はすべて通った。`release.md`）。新機能の文は `store-listing.md` 2章
+  - [ ] TestFlightへのアップロード → TestFlightでの確認（利用者）→ 審査への提出（利用者）→ Android（versionCode 7）のAABのビルドと、Playへの提出
 - [ ] 7.13 Web版（必要性を感じたら。`plan.md` 2章）
 
 ## 8. 不具合・修正

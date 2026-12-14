@@ -41,6 +41,8 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 
 **iOSの2回目の実績（1.0.2・build 5、2026-12-04）**: `nice -n 10 <eas> build --platform ios --profile production --local --non-interactive --output warikan-seikatsu-1.0.2.ipa` で作り、`<eas> submit --platform ios --path <.ipa> --non-interactive` でTestFlightへ。`.ipa` は17.8MB。空きは、ビルド前が約16.2GB、後が約15.2GB。**1回目は、`pod install` の `hermes-engine`（Maven Centralからのダウンロード）の途中で接続が切れて失敗した**（`curl: (56) Recv failure: Connection reset by peer`。一時的なネットワーク障害で、同じコマンドの再実行で通った。build 4 は欠番）。`expo doctor` が、パッチ版の差（expo・expo-constants・expo-router・expo-splash-screenが、1つ前のパッチ版）を警告するが、ビルドは止まらない（依存は、ライセンスの一覧の作り直しが要るので、版の更新のときにまとめて上げる）。**ビルド前の `node scripts/generate-licenses.mjs --check` が、`androidx.loader:loader:1.1.0: POM からライセンスを1つに決められない` で失敗したら**、Gradleのキャッシュに `.pom` が無いだけ（`.aar` だけが残っている。キャッシュを整理したあとに起きた）。`android/` で `nice -n 10 ./gradlew :app:dependencies --configuration releaseRuntimeClasspath --refresh-dependencies -q` を実行すると、POMを取り直して、直る（依存は変わらない）。
 
+**iOSの3回目の実績（1.0.3・build 6、2026-12-15。支出一覧の絞り込み・並べ替えが入る版）**: 版を `1.0.3` に上げ（ブランチ `chore/release-1.0.3`）、提出前の自動チェック（アプリの型検査・`npm test` 1177件・`release-check` 6件、Workerの型検査・`npm test` 891件、`generate-licenses.mjs --check` 142件）は、すべて通った。同じコマンドで、`--output warikan-seikatsu-1.0.3.ipa`。**1回で通った**（`.ipa` は17.8MB。空きは、ビルド前が約15.5GB、後が約15.6GB）。Worker・APIは変えていないので、デプロイは要らない。
+
 ## 手順
 
 **EAS CLI の版: `27.11.0`**（**この1か所だけに書く**。上げるときは、ここを直す）。`eas` コマンドは、グローバルに入れず、版を固定して `npx eas-cli@27.11.0 <コマンド>` で呼ぶ（グローバルのインストールは、fnmでNodeの版を替えると消え、版も固定できない。retracks と同じ運用）。以下の手順の `<eas>` は、この `npx eas-cli@27.11.0` の意味。
