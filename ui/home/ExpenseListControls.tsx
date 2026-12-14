@@ -1,5 +1,6 @@
 // 支出の一覧の、絞り込みのチップと並べ替えのボタン（docs/screens.md 3章の「支出の一覧の絞り込みと並べ替え」）。
 // 何を出すか・選ぶ規則は `src/services/expenseListView.ts`。ここは並べて、押された選択を伝えるだけ。
+// チップは、支払った人を先に、費目をあとに並べる（人は2、3人で、費目は多いと右へはみ出す。人を後ろに置くと、スクロールしないと見えない）。
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -46,18 +47,6 @@ export function ExpenseFilterChips({
       contentContainerStyle={styles.chips}
       accessibilityLabel="支出の絞り込み"
     >
-      {showCategories
-        ? options.categories.map((option) => (
-            <Chip
-              key={`category-${option.id}`}
-              option={option}
-              kind="費目"
-              selected={filter.categoryIds.includes(option.id)}
-              onPress={() => onToggleCategory(option.id)}
-            />
-          ))
-        : null}
-      {showCategories && showPayers ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
       {showPayers
         ? options.payers.map((option) => (
             <Chip
@@ -66,6 +55,18 @@ export function ExpenseFilterChips({
               kind="支払った人"
               selected={filter.payerIds.includes(option.id)}
               onPress={() => onTogglePayer(option.id)}
+            />
+          ))
+        : null}
+      {showCategories && showPayers ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
+      {showCategories
+        ? options.categories.map((option) => (
+            <Chip
+              key={`category-${option.id}`}
+              option={option}
+              kind="費目"
+              selected={filter.categoryIds.includes(option.id)}
+              onPress={() => onToggleCategory(option.id)}
             />
           ))
         : null}
