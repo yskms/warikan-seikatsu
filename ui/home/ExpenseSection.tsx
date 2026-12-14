@@ -1,33 +1,96 @@
-// 支出の一覧（docs/screens.md 3章）。その月の支出を全件、サーバーの並び（日付の新しい順）で出す。
+// 支出の一覧（docs/screens.md 3章）。その月の支出を全件読み、既定ではサーバーの並び（日付の新しい順）で出す。
+// 上に、絞り込みのチップ（費目・支払った人）と並べ替えのボタンを置く（規則は `src/services/expenseListView.ts`）。
+// **絞り込みの選択は、この部品が持つ。呼び出し側は月ごとに `key` を変えて使う**（月を切り替えたら、絞り込みを解除する。月によって
+// 費目・支払った人が違う）。並べ替えは、月を替えても保つので、呼び出し側（ホーム）が持つ。
 // 行をタップすると、編集のシートを開く（詳細は挟まない。締めた月は、読み取り専用で開く。`ui/expense/ExpenseSheet.tsx`）。
+import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import {
+  expenseCountText,
+  filterExpenseRows,
+  isExpenseFilterActive,
+  NO_EXPENSE_FILTER,
+  pruneExpenseFilter,
+  showSortButton,
+  sortExpenseRows,
+  toggleFilterId,
+  type ExpenseFilter,
+  type ExpenseFilterOptions,
+  type ExpenseSort,
+} from '../../src/services/expenseListView.ts';
 import type { ExpenseRow } from '../../src/services/homeView.ts';
 import { useColors } from '../useColors.ts';
 import { CategoryIcon } from './CategoryIcon.tsx';
+import { ExpenseFilterChips, ExpenseSortButton } from './ExpenseListControls.tsx';
 
 export function ExpenseSection({
   rows,
   registerable,
+  options,
+  sort,
+  onSortChange,
   onOpen,
 }: {
+  /** その月の全件。サーバーの並び（日付の新しい順）のまま渡す（並べ替えの前提） */
   rows: ExpenseRow[];
   /** この月が、支出を登録できる月か（月の一覧の `open`）。締めた月・飛ばした月では、＋の案内を出さない */
   registerable: boolean;
+  /** 絞り込みの選択肢（`buildExpenseFilterOptions`） */
+  options: ExpenseFilterOptions;
+  sort: ExpenseSort;
+  onSortChange(sort: ExpenseSort): void;
   onOpen(expenseId: string): void;
 }) {
   const colors = useColors();
+  const [selected, setSelected] = useState<ExpenseFilter>(NO_EXPENSE_FILTER);
+  // 取り直したあとに、選んでいた費目などが無くなっていたら、選択から外す（チップが無いまま、一覧が空になるのを避ける）
+  const filter = useMemo(() => pruneExpenseFilter(selected, options), [selected, options]);
+  const filtering = isExpenseFilterActive(filter);
+  const visible = useMemo(() => sortExpenseRows(filterExpenseRows(rows, filter), sort), [rows, filter, sort]);
+
   return (
     <View style={styles.section}>
-      <Text style={[styles.heading, { color: colors.textPrimary }]} accessibilityRole="header">
-        支出
-      </Text>
+      <View style={styles.headingRow}>
+        <Text style={[styles.heading, { color: colors.textPrimary }]} accessibilityRole="header">
+          支出
+        </Text>
+        {showSortButton(rows.length) ? <ExpenseSortButton sort={sort} onChange={onSortChange} /> : null}
+      </View>
+      <ExpenseFilterChips
+        options={options}
+        filter={filter}
+        onToggleCategory={(id) => setSelected({ ...filter, categoryIds: toggleFilterId(filter.categoryIds, id) })}
+        onTogglePayer={(id) => setSelected({ ...filter, payerIds: toggleFilterId(filter.payerIds, id) })}
+      />
+      {filtering ? (
+        <View style={styles.countRow}>
+          <Text
+            style={[styles.count, { color: colors.textSecondary }]}
+            accessibilityRole="text"
+            accessibilityLiveRegion="polite"
+          >
+            {expenseCountText(rows.length, visible.length, true)}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="絞り込みを解除"
+            hitSlop={8}
+            onPress={() => setSelected(NO_EXPENSE_FILTER)}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <Text style={[styles.clear, { color: colors.textPrimary }]}>解除</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {rows.length === 0 ? (
         <Text style={[styles.empty, { color: colors.textSecondary }]}>
           {registerable ? '＋から支出を登録できます。' : 'この月の支出は、ありません。'}
         </Text>
+      ) : visible.length === 0 ? (
+        <Text style={[styles.empty, { color: colors.textSecondary }]}>条件に合う支出はありません。</Text>
       ) : (
-        rows.map((row) => (
+        visible.map((row) => (
           <Pressable
             key={row.id}
             accessibilityRole="button"
@@ -64,7 +127,11 @@ export function ExpenseSection({
 
 const styles = StyleSheet.create({
   section: { gap: 4 },
-  heading: { fontSize: 17, fontWeight: '700', marginBottom: 4 },
+  headingRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
+  heading: { fontSize: 17, fontWeight: '700' },
+  countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingTop: 4 },
+  count: { flexShrink: 1, fontSize: 13 },
+  clear: { fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' },
   empty: { fontSize: 14, lineHeight: 20, paddingVertical: 12 },
   row: {
     flexDirection: 'row',

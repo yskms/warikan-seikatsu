@@ -21,6 +21,7 @@ import { expenseNotice } from '../../platform/expenseService.ts';
 import { homeService } from '../../platform/homeService.ts';
 import { formatMonthShort } from '../../src/services/dateFormat.ts';
 import { createHomeLoader, currentMonthData } from '../../src/services/homeLoader.ts';
+import { buildExpenseFilterOptions, DEFAULT_EXPENSE_SORT, type ExpenseSort } from '../../src/services/expenseListView.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
 import {
   buildBreakdown,
@@ -75,6 +76,8 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
   const router = useRouter();
   // 支出を保存して戻ってきたとき、見ている月と違う月に保存したことを知らせる（ホームの月は切り替えない）
   const [savedMonth, setSavedMonth] = useState<string | null>(null);
+  // 支出の一覧の並べ替え。月を切り替えても保つ（絞り込みは、一覧の部品が持ち、月ごとに解除される）
+  const [expenseSort, setExpenseSort] = useState<ExpenseSort>(DEFAULT_EXPENSE_SORT);
 
   // 画面を開いたときと、ホームへ戻ったとき（ほかの画面・シートから）に取り直す
   useFocusEffect(
@@ -98,6 +101,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
     if (groupData === null || current === null) return null;
     const formatters = moneyFormatters(groupData.group);
     const lookup = memberLookup(groupData.group, current.summary);
+    const rows = buildExpenseRows(current.expenses.expenses, groupData.categories, lookup, formatters.money);
     return {
       total: buildTotal(current.summary, formatters.money),
       burdens: buildMemberBurdens(current.summary, lookup, formatters.money),
@@ -106,7 +110,13 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
         members: groupData.group.members,
       }),
       settlement: buildSettlement(current.summary, lookup, formatters.money),
-      rows: buildExpenseRows(current.expenses.expenses, groupData.categories, lookup, formatters.money),
+      rows,
+      filterOptions: buildExpenseFilterOptions(
+        rows,
+        groupData.categories,
+        groupData.group.members.map((item) => item.id),
+        lookup,
+      ),
     };
   }, [groupData, current]);
 
@@ -259,8 +269,12 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
               actionError={transfers.error}
             />
             <ExpenseSection
+              key={selected}
               rows={view.rows}
               registerable={months.find((item) => item.month === selected)?.status === 'open'}
+              options={view.filterOptions}
+              sort={expenseSort}
+              onSortChange={setExpenseSort}
               onOpen={(expenseId) =>
                 router.push({ pathname: '/expense', params: { groupId, expenseId, month: selected } })
               }

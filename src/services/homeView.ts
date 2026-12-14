@@ -18,7 +18,7 @@ import { formatExpenseDate, formatMonth, formatMonthShort, nextMonth, previousMo
 import { formatMoney, formatSignedMoney } from './money.ts';
 
 const UNKNOWN_MEMBER = '不明なメンバー';
-const UNKNOWN_CATEGORY = '不明な費目';
+export const UNKNOWN_CATEGORY = '不明な費目';
 
 /** 金額を、グループの通貨で表示する関数。 */
 export type MoneyFormatter = (amountMinor: number) => string;
@@ -534,6 +534,10 @@ export const CARRY_BLOCKED_TEXT = '脱退するメンバーや削除されたユ
 
 export interface ExpenseRow {
   id: string;
+  /** 絞り込み・並べ替え用（`expenseListView.ts`）。表示には使わない */
+  categoryId: string;
+  payerMemberId: string;
+  amountMinor: number;
   /** 内容。無ければ費目名 */
   title: string;
   /** 内容があるときは費目名、日付、支払った人（内容が無いときは、費目名を出さない） */
@@ -562,6 +566,9 @@ export function buildExpenseRows(
     if (expense.recurringExpenseId !== null) badges.push('固定費');
     return {
       id: expense.id,
+      categoryId: expense.categoryId,
+      payerMemberId: expense.payerMemberId,
+      amountMinor: expense.amountMinor,
       title: description === '' ? categoryName : description,
       subtitle: description === '' ? meta : `${categoryName}・${meta}`,
       icon: category?.icon ?? 'more',

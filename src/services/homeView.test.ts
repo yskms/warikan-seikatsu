@@ -832,6 +832,9 @@ describe('支出の一覧', () => {
     const [row] = buildExpenseRows([expense()], categories, lookup, money);
     assert.deepEqual(row, {
       id: 'e1',
+      categoryId: 'c1',
+      payerMemberId: 'm1',
+      amountMinor: 4280,
       title: 'スーパー',
       subtitle: '食費・11/19(木)・あなた',
       icon: 'cart',
