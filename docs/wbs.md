@@ -154,6 +154,10 @@
   - [x] 次のストア提出（iOS 1.0.2、Android versionCode 6）に載せる。iOSのスクリーンショットの再挑戦と同じ版（**両OSとも、公開された**。2026-12-05）
     - [x] iOS 1.0.2（build 5）をビルドして、TestFlightへアップロードした（2026-12-04。ブランチ `chore/release-1.0.2`。1回目のビルドは、CocoaPodsの `hermes-engine` のダウンロード中に接続が切れて失敗した〔一時的なネットワーク障害。build 4 は欠番〕）。TestFlightで確認して（OK。利用者）、**審査へ提出した**（2026-12-04。利用者。このバージョンの新機能の文は、短い版。`store-listing.md` 2章）。**審査を通って公開された**（2026-12-05。「Ready for Distribution」のメール。スクリーンショットのBも通った）
     - [x] Android 1.0.2（versionCode 6）のAABをビルドした（2026-12-04。`warikan-seikatsu-1.0.2.aab`。TestFlightの確認が済んだので作った。約18.7分・68.3MB。検査は通った。`release.md`）。**Play Consoleへのアップロードと審査への提出は、利用者が行い、2026-12-04に提出した。公開された**（2026-12-05に、利用者が確認。AABは、提出が済んだので削除した）
+- [ ] 7.16 ホームの支出の一覧に、絞り込み（費目・支払った人のチップ）と並べ替え（日付・金額）を足す（利用者の要望。2026-12-14。ブランチ `feat/expense-list-filter-sort`）。アプリの中だけの変更（Worker・APIは変えない）。詳細は `screens.md` 3章の「支出の一覧の絞り込みと並べ替え」
+  - [x] 実装（`src/services/expenseListView.ts`・`ui/home/ExpenseListControls.tsx`・`ui/home/ExpenseSection.tsx`・`HomeScreen.tsx`）とテスト（`src/services/expenseListView.test.ts`）。型検査と `npm test` が通った
+  - [x] Androidのエミュレータでの確認（2026-12-14。チップのスクロール・選択の見た目〔ライト・ダーク〕・並べ替えのシート・月の切り替えで絞り込みが解除されて並べ替えが残ること・0件の表示・文字サイズ1.5倍）
+  - [ ] iOS・実機での確認（未確認）
 - [ ] 7.13 Web版（必要性を感じたら。`plan.md` 2章）
 
 ## 8. 不具合・修正
