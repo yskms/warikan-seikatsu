@@ -21,13 +21,15 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 
 **4回目のAAB（1.0.2・versionCode 6。アイコンの文字が入る版。2026-12-04）**: 同じコマンドで、`--output warikan-seikatsu-1.0.2.aab`。**1回で通った**（約18.7分〔1120秒〕、68.3MB。versionCode は 5 から 6）。アップロード鍵のSHA-1・SHA-256は、1回目と同じ。ABIは4種、DEXは1つ（9.5MB）。権限は `INTERNET`・`VIBRATE`（とandroidx由来のもの）だけで、`AD_ID` なし。`generate-licenses.mjs --check --apk`（142件・`.so` 22種）と `release-check`（6件）は通った。**空きは、ビルド前が約10.9GB（11,383,404KB）で、ビルド中の最低が約3.9GB（4,050,476KB。15秒ごとの計測）。使ったのは約7GB**（上の「空きが12GB前後は要る」は、キャッシュが温まっていれば、約11GBでも通る。見張り〔空きが700MBを切ったらビルドだけを止める〕を付けて実行した）。**AABの中の `AndroidManifest.xml` は protobuf なので、`aapt2 dump` は読めない**（`could not identify format of APK`）。versionCode はビルドのログ（`Version code: 6`）、権限は `unzip -p <AAB> base/manifest/AndroidManifest.xml | strings` で見る。**Playの審査へ提出し**（2026-12-04。利用者）、**公開された**（2026-12-05に、利用者が確認）。AABは削除した。
 
+**5回目のAAB（1.0.3・versionCode 7。支出一覧の絞り込み・並べ替えが入る版。2026-12-15）**: 同じコマンドで、`--output warikan-seikatsu-1.0.3.aab`（`--non-interactive`）。**1回で通った**（68.3MB。versionCode は 6 から 7）。アップロード鍵のSHA-1・SHA-256は、1回目と同じ。ABIは4種、DEXは1つ（9.5MB）。権限は `INTERNET`・`VIBRATE`（とandroidx由来のもの）だけで、`AD_ID` なし。`generate-licenses.mjs --check --apk`（142件・`.so` 22種）と `release-check`（6件）は通った。**空きは、ビルド前が約16.3GB、ビルド中の最低が約7.5GB（7,855,164KB。15秒ごとの計測。キャッシュが温まっていたので、前回より浅い）**。空きが700MBを切ったらビルドだけを止める見張り付きで実行した。**Playへのアップロードと審査への提出は、利用者が行う**（AABは、提出が済んだら削除する）。
+
 **Play App Signing の鍵（アプリ署名鍵。Playが署名し直す鍵）**: 内部テストの版（versionCode 2）を入れたPixel 3の `base.apk` の署名から読んだ（2026-11-28。発行者 `CN=Android, O=Google Inc.`。アップロード鍵とは別の鍵）。Play Consoleの「アプリの署名」の画面の「アプリ署名鍵」と一致するかを、見ておく。
 - SHA-1: `82:41:CD:90:88:C8:89:3E:EF:97:A5:22:65:54:53:86:6B:BD:F1:E9`
 - SHA-256: `C6:86:FE:32:31:74:85:EF:9F:0E:2D:ED:67:A1:3F:A1:67:DF:B3:0C:74:15:6E:A7:16:97:D0:7F:E3:07:E2:A1`
 
 **端末から読む手順**（Playの画面を開かずに分かる）: `adb shell pm path com.yskms.warikanseikatsu` で `base.apk` の場所を出し、`adb pull` で取り、`~/Library/Android/sdk/build-tools/<版>/apksigner verify --print-certs --min-sdk-version 24 --max-sdk-version 36 base.apk` で読む。**`--max-sdk-version 36` が要る**（PlayのAPKには、Android 37 向けのハイブリッド署名〔ML-DSA〕も付き、JDKによっては、それが読めずに失敗する）。`keytool -printcert -jarfile` は使えない（v1の署名が無い）。`Source Stamp Signer` の値は、Playのスタンプで、アプリ署名鍵ではない。R8入りでログインを最後まで通すことは、内部テストの版で確かめる（手順の6のあと）。
 
-アプリの版（`app.json` の `version`）は `1.0.2`（2026-12-04に上げた。iOSは、公開済みの1.0.1と同じ版の番号では出せない。Androidも、1.0.2〔versionCode 6〕でビルドして、同日に提出した）。ビルド番号（iOSの `buildNumber`・Androidの `versionCode`）はEASが持つ（`eas.json` の `appVersionSource: "remote"`・`production` の `autoIncrement`）ので、`app.json` に書かない。
+アプリの版（`app.json` の `version`）は `1.0.3`（2026-12-15に上げた。iOSは build 6、Androidは versionCode 7。1.0.2は、2026-12-04に上げて、公開された。iOSは、公開済みの版と同じ版の番号では出せない）。ビルド番号（iOSの `buildNumber`・Androidの `versionCode`）はEASが持つ（`eas.json` の `appVersionSource: "remote"`・`production` の `autoIncrement`）ので、`app.json` に書かない。
 
 ## ディスク
 

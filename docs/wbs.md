@@ -160,7 +160,10 @@
   - [ ] iOS・実機での確認（未確認。1.0.3 の TestFlight で行う）
   - [x] 版を1.0.3に上げて（ブランチ `chore/release-1.0.3`）、iOS（build 6）をビルドした（2026-12-15。検査はすべて通った。`release.md`）。新機能の文は `store-listing.md` 2章
   - [x] TestFlightへアップロードした（2026-12-15。build 6。`.ipa` は削除済み）
-  - [ ] TestFlightでの確認（利用者）→ 審査への提出（利用者）→ Android（versionCode 7）のAABのビルドと、Playへの提出
+  - [x] **TestFlightでの確認は省いて、審査へ提出した**（2026-12-15。利用者の判断。iOS・実機での確認は、公開後に行う）。**審査への提出は、2026-12-15に済んだ**（利用者）
+  - [x] Android 1.0.3（versionCode 7）のAABをビルドした（2026-12-15。`warikan-seikatsu-1.0.3.aab`。68.3MB。検査は通った。`release.md`）
+  - [ ] AABのPlayへのアップロードと審査への提出（利用者）。提出が済んだらAABを削除する。iOS・Androidの審査結果の確認
+  - [ ] iOS・実機での確認（上の項目。公開された版で行う）
 - [ ] 7.13 Web版（必要性を感じたら。`plan.md` 2章）
 
 ## 8. 不具合・修正
