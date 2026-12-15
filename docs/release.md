@@ -35,8 +35,8 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 | アプリ署名鍵 → 従来の鍵 | Android 17以上 | `AE:E7:EE:9F:C9:51:97:CD:B7:18:85:A6:13:A9:F9:15:C0:3D:53:C7:2A:0C:7C:B7:1D:F4:9C:4A:AB:31:21:B6` | `D1:DE:1F:38:7F:BE:00:6B:C3:98:61:17:2C:3B:30:31:2A:AB:F3:F4` |
 | アプリ署名鍵 → ポスト量子暗号鍵（ML-DSA） | Android 17以上 | `E3:07:EF:32:BD:27:CC:AF:6C:01:D3:62:09:BE:6E:6D:95:D4:CB:F9:BE:3A:A4:6E:33:DE:B2:3C:C1:2D:6B:90` | `9E:19:16:03:37:F4:DD:60:0F:11:57:BD:D7:1E:3E:06:D8:F3:14:89` |
 
-- `worker/src/site.ts` の `ASSET_LINKS` には、3つのSHA-256を入れ、本番へデプロイした（2026-12-16。`/.well-known/assetlinks.json` が3件を返すことを確認）。**Android 17の端末でApp Linksが `verified` になるかは、未確認。**
-- GoogleログインのAndroidのクライアントは、3つの鍵のSHA-1の分がそろった（古典鍵の分は2026-11-28、新しい2つの分は2026-12-16に作成。Google Cloudは、ML-DSA鍵のSHA-1も、Androidのクライアントとして受け付けた）。**Android 17の端末で、Playから入れたアプリのGoogleログインが通るかは、未確認。**
+- `worker/src/site.ts` の `ASSET_LINKS` には、3つのSHA-256を入れ、本番へデプロイした（2026-12-16。`/.well-known/assetlinks.json` が3件を返すことを確認）。Android 17の実機（Playストアから入れた1.0.3）で、設定の「デフォルトで開く」に `warikan-seikatsu.app` が確認済みのリンクとして出た（2026-12-16。利用者の確認）。
+- GoogleログインのAndroidのクライアントは、3つの鍵のSHA-1の分がそろった（古典鍵の分は2026-11-28、新しい2つの分は2026-12-16に作成。Google Cloudは、ML-DSA鍵のSHA-1も、Androidのクライアントとして受け付けた）。同じ実機で、ログアウトしてからGoogleでログインし直せた（2026-12-16。利用者の確認。3つの鍵のうち、Android 17がどれで照合したかは分からない）。
 - 鍵のアップグレード（画面の表示では、2027-11-27以降にできる）をすると、新しい2つの鍵が増える。そのときも、同じように `ASSET_LINKS` とクライアントに足す。
 
 **端末から読む手順**（Playの画面を開かずに分かる）: `adb shell pm path com.yskms.warikanseikatsu` で `base.apk` の場所を出し、`adb pull` で取り、`~/Library/Android/sdk/build-tools/<版>/apksigner verify --print-certs --min-sdk-version 24 --max-sdk-version 36 base.apk` で読む。**`--max-sdk-version 36` が要る**（PlayのAPKには、Android 37 向けのハイブリッド署名〔ML-DSA〕も付き、JDKによっては、それが読めずに失敗する）。`keytool -printcert -jarfile` は使えない（v1の署名が無い）。`Source Stamp Signer` の値は、Playのスタンプで、アプリ署名鍵ではない。R8入りでログインを最後まで通すことは、内部テストの版で確かめる（手順の6のあと）。
