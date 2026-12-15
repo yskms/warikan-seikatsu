@@ -31,10 +31,18 @@ export const ASSET_LINKS = [
     target: {
       namespace: 'android_app',
       package_name: 'com.yskms.warikanseikatsu',
+      // Play App Signing は、量子対応のハイブリッド署名（Play Consoleの「量子対応（ベータ版）」。新規アプリは既定で有効）で、鍵が3つある。
+      // Android 16以下は古典鍵（v3）、Android 17以上は新しい古典鍵とML-DSA鍵（v3.2）で検証する。**3つとも載せる。1つに減らさない**
+      // （Play Consoleが出すスニペットは古い端末用の1件だけだが、公式ヘルプは、App Links・APIの登録に3つとも使うよう書いている。
+      // Android 17の端末で、どれが照合に使われるかは未確認。どれもGoogleが持つ鍵なので、載せても横取りの心配は無い）。値は docs/release.md。
       sha256_cert_fingerprints: [
-        // Play App Signing の鍵（2026-11-28。Playの内部テストから入れたPixel 3の `base.apk` の署名〔v3。`apksigner verify --print-certs`〕から読んだ。
-        // 発行者 `CN=Android, O=Google Inc.`。アップロード鍵〔EASが作った鍵。`1A:AA:DB:…`〕とは別の鍵）
+        // Android 16以下の古典鍵（Play Consoleの「以前のアプリ署名鍵」）。2026-11-28に、Playの内部テストから入れたPixel 3の `base.apk` の
+        // 署名〔v3。`apksigner verify --print-certs`〕から読んだ。発行者 `CN=Android, O=Google Inc.`。アップロード鍵〔`1A:AA:DB:…`〕とは別の鍵
         'C6:86:FE:32:31:74:85:EF:9F:0E:2D:ED:67:A1:3F:A1:67:DF:B3:0C:74:15:6E:A7:16:97:D0:7F:E3:07:E2:A1',
+        // Android 17以上の新しい古典鍵（「アプリ署名鍵」の「従来の鍵」。2026-12-16にPlay Consoleで確認）
+        'AE:E7:EE:9F:C9:51:97:CD:B7:18:85:A6:13:A9:F9:15:C0:3D:53:C7:2A:0C:7C:B7:1D:F4:9C:4A:AB:31:21:B6',
+        // Android 17以上のML-DSA鍵（「アプリ署名鍵」の「ポスト量子暗号鍵」。2026-12-16にPlay Consoleで確認）
+        'E3:07:EF:32:BD:27:CC:AF:6C:01:D3:62:09:BE:6E:6D:95:D4:CB:F9:BE:3A:A4:6E:33:DE:B2:3C:C1:2D:6B:90',
       ],
     },
   },

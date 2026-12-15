@@ -27,6 +27,18 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 - SHA-1: `82:41:CD:90:88:C8:89:3E:EF:97:A5:22:65:54:53:86:6B:BD:F1:E9`
 - SHA-256: `C6:86:FE:32:31:74:85:EF:9F:0E:2D:ED:67:A1:3F:A1:67:DF:B3:0C:74:15:6E:A7:16:97:D0:7F:E3:07:E2:A1`
 
+**Play App Signing は、量子対応のハイブリッド署名で、鍵が3つある**（2026-12-16に、Play Consoleの「アプリの署名」で確認。新規アプリは、アップロード時に既定で有効になる。画面では、使用中の「アプリ署名鍵」が「量子対応（ベータ版）」で、その中に「従来の鍵」と「ポスト量子暗号鍵」がある。上の鍵は「以前のアプリ署名鍵」〔2026-11-27〕として出る）。Android 16以下の端末は、上の古典鍵（v3）で検証し、Android 17（API 37）以上は、新しい古典鍵とML-DSA鍵（APK Signature Scheme v3.2）で検証する。**公式ヘルプは、API提供元（Google CloudのOAuthなど）と `assetlinks.json` に、3つとも登録するよう書いている。** Play Consoleが出す Digital Asset Links のスニペットは、上の古典鍵の1件だけなので、それに合わせて減らさない。
+
+| 鍵（Play Consoleの表示） | 使う端末 | SHA-256 | SHA-1 |
+|---|---|---|---|
+| 以前のアプリ署名鍵（上と同じ） | Android 16以下 | `C6:86:FE:…:E2:A1` | `82:41:CD:…:F1:E9` |
+| アプリ署名鍵 → 従来の鍵 | Android 17以上 | `AE:E7:EE:9F:C9:51:97:CD:B7:18:85:A6:13:A9:F9:15:C0:3D:53:C7:2A:0C:7C:B7:1D:F4:9C:4A:AB:31:21:B6` | `D1:DE:1F:38:7F:BE:00:6B:C3:98:61:17:2C:3B:30:31:2A:AB:F3:F4` |
+| アプリ署名鍵 → ポスト量子暗号鍵（ML-DSA） | Android 17以上 | `E3:07:EF:32:BD:27:CC:AF:6C:01:D3:62:09:BE:6E:6D:95:D4:CB:F9:BE:3A:A4:6E:33:DE:B2:3C:C1:2D:6B:90` | `9E:19:16:03:37:F4:DD:60:0F:11:57:BD:D7:1E:3E:06:D8:F3:14:89` |
+
+- `worker/src/site.ts` の `ASSET_LINKS` には、3つのSHA-256を入れた（2026-12-16）。**本番へのデプロイと、Android 17の端末でApp Linksが `verified` になるかは、未確認。**
+- GoogleログインのAndroidのクライアントは、上の古典鍵のSHA-1の分しか無い（2026-12-16時点）。新しい2つのSHA-1の分を足す（Google Cloudが、ML-DSA鍵のSHA-1を受け付けるかは未確認）。足すまでは、Android 17の端末で、Playから入れたアプリのGoogleログインが失敗する恐れがある（未確認）。
+- 鍵のアップグレード（画面の表示では、2027-11-27以降にできる）をすると、新しい2つの鍵が増える。そのときも、同じように `ASSET_LINKS` とクライアントに足す。
+
 **端末から読む手順**（Playの画面を開かずに分かる）: `adb shell pm path com.yskms.warikanseikatsu` で `base.apk` の場所を出し、`adb pull` で取り、`~/Library/Android/sdk/build-tools/<版>/apksigner verify --print-certs --min-sdk-version 24 --max-sdk-version 36 base.apk` で読む。**`--max-sdk-version 36` が要る**（PlayのAPKには、Android 37 向けのハイブリッド署名〔ML-DSA〕も付き、JDKによっては、それが読めずに失敗する）。`keytool -printcert -jarfile` は使えない（v1の署名が無い）。`Source Stamp Signer` の値は、Playのスタンプで、アプリ署名鍵ではない。R8入りでログインを最後まで通すことは、内部テストの版で確かめる（手順の6のあと）。
 
 アプリの版（`app.json` の `version`）は `1.0.3`（2026-12-15に上げた。iOSは build 6、Androidは versionCode 7。1.0.2は、2026-12-04に上げて、公開された。iOSは、公開済みの版と同じ版の番号では出せない）。ビルド番号（iOSの `buildNumber`・Androidの `versionCode`）はEASが持つ（`eas.json` の `appVersionSource: "remote"`・`production` の `autoIncrement`）ので、`app.json` に書かない。
@@ -55,6 +67,7 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 4. **iOS**: `<eas> build --platform ios --profile production --local` で `.ipa` を作り、`<eas> submit --platform ios --path <.ipa>` でTestFlightへ。Apple Developerの App ID に、Sign in with Apple と Associated Domains が付くか（EASが `app.json` から同期するか）は、**ビルドで確かめる**（未確認。docs/backend-design.md 9章の「公開のWebページ」）。
 5. **Android**: `nice -n 10 <eas> build --local --platform android --profile production` で、全アーキテクチャのAABを作る（署名鍵〔アップロード鍵〕は、EASが初回のビルドで作って保管する）。Play Consoleでアプリを作り、AABを内部テストへ上げる。
 6. **Play App Signing の鍵を、アプリの設定へ反映する**（Playから入れたアプリは、この鍵で署名し直される）。Play Consoleの「アプリの署名」（メニュー: 「Google Play による保護」→「Google Play ストアの保護」→「Play アプリ署名の管理」→「アプリの署名」。各項目は閉じていて、開かないとSHA-1が出ない。ページ下の Digital Asset Links の値はSHA-256で、SHA-1が要る用途には使えない）で、
+   - **ハイブリッド署名（「量子対応」）なら、鍵は3つある**（上の「Play App Signing は、量子対応のハイブリッド署名で」）。下のSHA-256・SHA-1は、3つとも登録する。
    - SHA-256を、`worker/src/site.ts` の `ASSET_LINKS` に入れ、**debug鍵のSHA-256を外す**。`npm run deploy`（`worker/`）で本番へ出す（本番への操作なので、出す前に確認する）。そのあと `npm run release-check` が通ること。
    - SHA-1（アプリ署名鍵・アップロード鍵の両方）で、Google Cloudのプロジェクトに、リリース用のAndroidのクライアントを作る（コードには入れない。docs/backend-design.md 12章）。同意画面を「In production」にするのも、ここ。
 7. **提出の直前**: `node scripts/generate-licenses.mjs --check --apk <AAB>`（ライセンスの一覧が今の依存と同じことと、把握していない `.so` が入っていないこと）。Play Consoleで、DEXコードの最適化（難読化・最適化・縮小の3つの率）と、権限の一覧が想定どおりかを見る。
