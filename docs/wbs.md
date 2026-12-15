@@ -157,15 +157,16 @@
 - [ ] 7.16 ホームの支出の一覧に、絞り込み（費目・支払った人のチップ）と並べ替え（日付・金額）を足す（利用者の要望。2026-12-14。ブランチ `feat/expense-list-filter-sort`）。アプリの中だけの変更（Worker・APIは変えない）。詳細は `screens.md` 3章の「支出の一覧の絞り込みと並べ替え」
   - [x] 実装（`src/services/expenseListView.ts`・`ui/home/ExpenseListControls.tsx`・`ui/home/ExpenseSection.tsx`・`HomeScreen.tsx`）とテスト（`src/services/expenseListView.test.ts`）。型検査と `npm test` が通った
   - [x] Androidのエミュレータでの確認（2026-12-14。チップのスクロール・選択の見た目〔ライト・ダーク〕・並べ替えのシート・月の切り替えで絞り込みが解除されて並べ替えが残ること・0件の表示・文字サイズ1.5倍）
-  - [ ] iOS・実機での確認（未確認。1.0.3 の TestFlight で行う）
+  - [ ] iOS・実機での確認（TestFlightでの確認は省いたので、公開された版で行う。最後の項目）
   - [x] 版を1.0.3に上げて（ブランチ `chore/release-1.0.3`）、iOS（build 6）をビルドした（2026-12-15。検査はすべて通った。`release.md`）。新機能の文は `ios-app-store-listing.md`
   - [x] TestFlightへアップロードした（2026-12-15。build 6。`.ipa` は削除済み）
   - [x] **TestFlightでの確認は省いて、審査へ提出した**（2026-12-15。利用者の判断。iOS・実機での確認は、公開後に行う）。**審査への提出は、2026-12-15に済んだ**（利用者）
   - [x] Android 1.0.3（versionCode 7）のAABをビルドした（2026-12-15。`warikan-seikatsu-1.0.3.aab`。68.3MB。検査は通った。`release.md`）
   - [x] AABのPlayへのアップロードと審査への提出は、2026-12-15に済んだ（利用者）。AABは削除した
   - [x] **Android 1.0.3は、審査を通って公開された**（2026-12-15 14:33。Play Consoleの表示。利用者の報告）
-  - [ ] iOS 1.0.3の審査結果の確認
-  - [ ] iOS・実機での確認（上の項目。公開された版で行う）
+  - [x] **iOS 1.0.3は、審査を通って公開された**（2026-12-15 19:26。App Store Connect の「Ready for Distribution」のメール）
+  - [x] Androidの実機での確認はOK（2026-12-16。利用者の報告。確認した項目の内訳は聞いていない）
+  - [ ] iOS・実機での確認（公開された1.0.3で行う）
 - [ ] 7.13 Web版（必要性を感じたら。`plan.md` 2章）
 
 ## 8. 不具合・修正
