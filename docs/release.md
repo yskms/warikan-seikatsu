@@ -35,7 +35,7 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 | アプリ署名鍵 → 従来の鍵 | Android 17以上 | `AE:E7:EE:9F:C9:51:97:CD:B7:18:85:A6:13:A9:F9:15:C0:3D:53:C7:2A:0C:7C:B7:1D:F4:9C:4A:AB:31:21:B6` | `D1:DE:1F:38:7F:BE:00:6B:C3:98:61:17:2C:3B:30:31:2A:AB:F3:F4` |
 | アプリ署名鍵 → ポスト量子暗号鍵（ML-DSA） | Android 17以上 | `E3:07:EF:32:BD:27:CC:AF:6C:01:D3:62:09:BE:6E:6D:95:D4:CB:F9:BE:3A:A4:6E:33:DE:B2:3C:C1:2D:6B:90` | `9E:19:16:03:37:F4:DD:60:0F:11:57:BD:D7:1E:3E:06:D8:F3:14:89` |
 
-- `worker/src/site.ts` の `ASSET_LINKS` には、3つのSHA-256を入れた（2026-12-16）。**本番へのデプロイと、Android 17の端末でApp Linksが `verified` になるかは、未確認。**
+- `worker/src/site.ts` の `ASSET_LINKS` には、3つのSHA-256を入れ、本番へデプロイした（2026-12-16。`/.well-known/assetlinks.json` が3件を返すことを確認）。**Android 17の端末でApp Linksが `verified` になるかは、未確認。**
 - GoogleログインのAndroidのクライアントは、上の古典鍵のSHA-1の分しか無い（2026-12-16時点）。新しい2つのSHA-1の分を足す（Google Cloudが、ML-DSA鍵のSHA-1を受け付けるかは未確認）。足すまでは、Android 17の端末で、Playから入れたアプリのGoogleログインが失敗する恐れがある（未確認）。
 - 鍵のアップグレード（画面の表示では、2027-11-27以降にできる）をすると、新しい2つの鍵が増える。そのときも、同じように `ASSET_LINKS` とクライアントに足す。
 
