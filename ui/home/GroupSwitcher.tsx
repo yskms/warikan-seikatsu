@@ -1,5 +1,7 @@
 // ホームの上部のグループ名と、グループの切り替え（docs/screens.md 1章）。複数のグループに入っている人は、グループ名をタップして、
-// 下から出る一覧（月のピッカー `MonthHeader.tsx` は、のちに中央のカードへ変えた。こちらは下から出るまま）から選ぶ。**グループが1つの人には、切り替えの操作を見せない**
+// 画面の中央に出すカードの一覧（月のピッカー `MonthHeader.tsx` と同じ作り）から選ぶ。下端のシートにしない: 暗転した画面の下端に
+// 一覧が出るだけで、上部のグループ名をタップした結果だと気づけない（月のピッカーでの利用者の指摘と同じ。2026-12-17）。
+// **グループが1つの人には、切り替えの操作を見せない**
 // （グループ名を、ただの見出しとして出す）。
 // 選ぶと、一覧を閉じる指示と `onSelect` を、**同時に**行う（`GroupGate` が、ホームごと作り直す）ので、`Modal` は、表示中のまま外れる
 // （閉じるアニメーションは走らない）。RN 0.86 のiOSは、`Modal` が外れたとき、表示中のモーダルを閉じる処理を持つ
@@ -12,7 +14,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { GroupOption } from '../CurrentGroup.tsx';
 import { useColors } from '../useColors.ts';
@@ -65,7 +66,7 @@ export function GroupSwitcher({ name, currentId, groups, onSelect, disabled = fa
             style={StyleSheet.absoluteFill}
             onPress={() => setPickerOpen(false)}
           />
-          <SafeAreaView edges={['bottom']} style={[styles.sheet, { backgroundColor: colors.background }]}>
+          <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
               グループを選ぶ
             </Text>
@@ -99,7 +100,7 @@ export function GroupSwitcher({ name, currentId, groups, onSelect, disabled = fa
                 );
               })}
             </ScrollView>
-          </SafeAreaView>
+          </View>
         </View>
       </Modal>
     </View>
@@ -113,8 +114,8 @@ const styles = StyleSheet.create({
   // 長い名前は、矢印を押し出さず、名前のほうを省略する
   buttonName: { flexShrink: 1 },
   dimmed: { opacity: 0.4 },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 16, paddingHorizontal: 20 },
+  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: 24, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { maxHeight: '70%', borderRadius: 20, borderWidth: 1, paddingTop: 16, paddingBottom: 8, paddingHorizontal: 20 },
   sheetTitle: { fontSize: 17, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
   list: { flexGrow: 0 },
   option: {
