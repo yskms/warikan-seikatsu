@@ -14,9 +14,11 @@ interface PrimaryButtonProps {
   variant?: 'primary' | 'secondary' | 'destructive';
   /** 小さい見た目（カードの中の操作など）。高さは、押しやすさのために44以上を保つ */
   compact?: boolean;
+  /** 文字の幅に合わせた小さいボタン（見出しの行の端に置く）。見た目の高さは34で、押せる範囲は44に広げる */
+  inline?: boolean;
 }
 
-export function PrimaryButton({ label, onPress, busy = false, disabled = false, variant = 'primary', compact = false }: PrimaryButtonProps) {
+export function PrimaryButton({ label, onPress, busy = false, disabled = false, variant = 'primary', compact = false, inline = false }: PrimaryButtonProps) {
   const colors = useColors();
   const inactive = disabled || busy;
   const primary = variant === 'primary';
@@ -27,10 +29,12 @@ export function PrimaryButton({ label, onPress, busy = false, disabled = false, 
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
+      hitSlop={inline ? { top: 5, bottom: 5 } : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         compact && styles.compact,
+        inline && styles.inline,
         primary
           ? { backgroundColor: colors.accent, borderColor: colors.accent }
           : { backgroundColor: colors.surface, borderColor: variant === 'destructive' ? colors.error : colors.border },
@@ -41,7 +45,7 @@ export function PrimaryButton({ label, onPress, busy = false, disabled = false, 
       {busy ? (
         <ActivityIndicator color={textColor} />
       ) : (
-        <Text style={[styles.label, compact && styles.labelCompact, { color: textColor }]}>{label}</Text>
+        <Text style={[styles.label, (compact || inline) && styles.labelCompact, { color: textColor }]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -56,6 +60,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   compact: { height: 44, borderRadius: 10 },
+  inline: { height: 34, borderRadius: 10, paddingHorizontal: 14, flexShrink: 0 },
   label: { fontSize: 17, fontWeight: '600' },
   labelCompact: { fontSize: 15 },
   dimmed: { opacity: 0.5 },

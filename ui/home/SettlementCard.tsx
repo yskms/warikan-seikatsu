@@ -2,7 +2,8 @@
 //
 // - 締める前（見込み）: 「この月を締める」。押せるかは、サーバーが返す `close.closable`（`SettlementModel` の `closable`）。
 //   押せないときは、ボタンを押せなくして、理由（`blockedText`）を添える。押すと、締めの確認のシート（`app/close.tsx`）を開く。
-//   今月（`midMonth`）のあいだは、塗らない小さなボタンにする（月の途中は主張しない）。過去の月は、塗った主ボタンのまま。
+//   今月（`midMonth`）のあいだは、見出し（「いまの精算見込み」）と同じ行の右端に、塗らない小さなボタンを置く（月の途中は主張しない。
+//   押せない理由は、これまでどおり、カードの中の文言）。過去の月（締め忘れ）は、カードの下に、塗った主ボタンのまま。
 // - 締めた後: 未処理の送金ごとに「精算完了」「繰越」。繰り越せない送金（`canCarry` が false。サーバーが返す）には、「繰越」を
 //   出さず、理由を添える。確認（取り消せないことの確認ダイアログ）と、実行は、呼び出し側（`useTransferActions`）。
 //   通信の最中（`busy`）は、すべての操作ボタンを押せなくする（1つずつ処理する）。
@@ -33,16 +34,20 @@ interface SettlementCardProps {
 export function SettlementCard({ model, onClose, onSettle, onCarry, busy, actionError }: SettlementCardProps) {
   const colors = useColors();
   const done = model.kind === 'closed' && model.doneText !== null;
+  const closeInTitle = model.kind === 'estimate' && model.midMonth;
   return (
     <View
       style={[styles.card, done && styles.cardDone, { backgroundColor: colors.surface, borderColor: colors.border }]}
     >
-      <View style={styles.titleRow}>
+      <View style={[styles.titleRow, closeInTitle && styles.titleRowCenter]}>
         <Text style={[styles.title, done && styles.titleDone, { color: colors.textPrimary }]} accessibilityRole="header">
           {model.title}
         </Text>
         {model.kind === 'closed' && model.pendingText ? (
           <Text style={[styles.pending, { color: colors.textPrimary }]}>{model.pendingText}</Text>
+        ) : null}
+        {model.kind === 'estimate' && closeInTitle ? (
+          <PrimaryButton inline variant="secondary" label="この月を締める" disabled={!model.closable} onPress={onClose} />
         ) : null}
       </View>
 
@@ -103,15 +108,8 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
       {model.kind === 'estimate' && model.blockedText ? (
         <Text style={[styles.note, { color: colors.textSecondary }]}>{model.blockedText}</Text>
       ) : null}
-      {model.kind === 'estimate' ? (
-        // 今月（月の途中）は、塗らない控えめな見た目にする（押し間違えを避ける）。過去の月の締め忘れは、目立たせる
-        <PrimaryButton
-          label="この月を締める"
-          variant={model.midMonth ? 'secondary' : 'primary'}
-          compact={model.midMonth}
-          disabled={!model.closable}
-          onPress={onClose}
-        />
+      {model.kind === 'estimate' && !model.midMonth ? (
+        <PrimaryButton label="この月を締める" disabled={!model.closable} onPress={onClose} />
       ) : null}
     </View>
   );
@@ -121,7 +119,8 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 10 },
   cardDone: { padding: 12, gap: 6 },
   titleRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
-  title: { fontSize: 17, fontWeight: '700' },
+  titleRowCenter: { alignItems: 'center' },
+  title: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
   titleDone: { fontSize: 15 },
   pending: { fontSize: 14, fontWeight: '600' },
   note: { fontSize: 14, lineHeight: 20 },
