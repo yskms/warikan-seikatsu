@@ -1,9 +1,10 @@
 // 月の切り替え（docs/screens.md 3章）。「◀ 2026年11月 ⌄ ▶」。矢印で前後の月へ、月の表示をタップすると月のピッカーを開く。
 // 選べる月は、サーバーの一覧（`GET /groups/:id/months`）をそのまま使う（アプリで計算しない）。
+// ピッカーは、画面の中央に出すカード（下端のシートにしない）。下端だと、暗転した画面の下に「月を選ぶ」が出るだけで、
+// 押したものの結果だと気づけない（利用者の指摘。2026-12-17）。
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import type { MonthOption } from '../../src/services/homeView.ts';
@@ -45,7 +46,7 @@ export function MonthHeader({ month, previous, next, options, onSelect }: MonthH
             style={StyleSheet.absoluteFill}
             onPress={() => setPickerOpen(false)}
           />
-          <SafeAreaView edges={['bottom']} style={[styles.sheet, { backgroundColor: colors.background }]}>
+          <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
               月を選ぶ
             </Text>
@@ -74,7 +75,7 @@ export function MonthHeader({ month, previous, next, options, onSelect }: MonthH
                 </Pressable>
               ))}
             </ScrollView>
-          </SafeAreaView>
+          </View>
         </View>
       </Modal>
     </View>
@@ -117,8 +118,8 @@ const styles = StyleSheet.create({
   monthButton: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 44 },
   month: { fontSize: 20, fontWeight: '700' },
   dimmed: { opacity: 0.3 },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 16, paddingHorizontal: 20 },
+  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: 24, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { maxHeight: '70%', borderRadius: 20, borderWidth: 1, paddingTop: 16, paddingBottom: 8, paddingHorizontal: 20 },
   sheetTitle: { fontSize: 17, fontWeight: '700', textAlign: 'center', marginBottom: 8 },
   list: { flexGrow: 0 },
   option: {
