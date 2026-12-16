@@ -416,6 +416,11 @@ export type SettlementModel =
       blockedText: string | null;
       /** 「この月を締める」を押せるか（サーバーが返す `close.closable`） */
       closable: boolean;
+      /**
+       * 今月（サーバーが返す `currentMonth`）の見込みか。月の途中は、締めるボタンを控えめに出す（表示のためだけ。
+       * 締められるかの判断には使わない。`closeView.ts` の `midMonthNote` と同じ）。`currentMonth` を渡さないときは false
+       */
+      midMonth: boolean;
     }
   | {
       kind: 'closed';
@@ -456,6 +461,7 @@ export function buildSettlement(
   summary: MonthView,
   lookup: MemberLookup,
   money: MoneyFormatter,
+  currentMonth: string | null = null,
 ): SettlementModel {
   const lines: TransferLine[] = summary.transfers.map((transfer, index) => {
     const pending = transfer.kind === 'closed' && transfer.status === 'pending';
@@ -495,6 +501,7 @@ export function buildSettlement(
     emptyText: lines.length === 0 ? 'いまのところ精算はありません' : null,
     blockedText: closeBlockedText(summary.close),
     closable: summary.close.closable,
+    midMonth: currentMonth !== null && currentMonth === summary.month,
   };
 }
 

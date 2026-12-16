@@ -109,7 +109,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
         shares: current.shares,
         members: groupData.group.members,
       }),
-      settlement: buildSettlement(current.summary, lookup, formatters.money),
+      settlement: buildSettlement(current.summary, lookup, formatters.money, groupData.months.currentMonth),
       rows,
       filterOptions: buildExpenseFilterOptions(
         rows,

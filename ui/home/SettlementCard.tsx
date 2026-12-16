@@ -2,6 +2,7 @@
 //
 // - 締める前（見込み）: 「この月を締める」。押せるかは、サーバーが返す `close.closable`（`SettlementModel` の `closable`）。
 //   押せないときは、ボタンを押せなくして、理由（`blockedText`）を添える。押すと、締めの確認のシート（`app/close.tsx`）を開く。
+//   今月（`midMonth`）のあいだは、塗らない小さなボタンにする（月の途中は主張しない）。過去の月は、塗った主ボタンのまま。
 // - 締めた後: 未処理の送金ごとに「精算完了」「繰越」。繰り越せない送金（`canCarry` が false。サーバーが返す）には、「繰越」を
 //   出さず、理由を添える。確認（取り消せないことの確認ダイアログ）と、実行は、呼び出し側（`useTransferActions`）。
 //   通信の最中（`busy`）は、すべての操作ボタンを押せなくする（1つずつ処理する）。
@@ -103,7 +104,14 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
         <Text style={[styles.note, { color: colors.textSecondary }]}>{model.blockedText}</Text>
       ) : null}
       {model.kind === 'estimate' ? (
-        <PrimaryButton label="この月を締める" disabled={!model.closable} onPress={onClose} />
+        // 今月（月の途中）は、塗らない控えめな見た目にする（押し間違えを避ける）。過去の月の締め忘れは、目立たせる
+        <PrimaryButton
+          label="この月を締める"
+          variant={model.midMonth ? 'secondary' : 'primary'}
+          compact={model.midMonth}
+          disabled={!model.closable}
+          onPress={onClose}
+        />
       ) : null}
     </View>
   );
