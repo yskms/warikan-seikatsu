@@ -14,7 +14,7 @@ interface PrimaryButtonProps {
   variant?: 'primary' | 'secondary' | 'destructive';
   /** 小さい見た目（カードの中の操作など）。高さは、押しやすさのために44以上を保つ */
   compact?: boolean;
-  /** 文字の幅に合わせた小さいボタン（見出しの行の端に置く）。見た目の高さは34で、押せる範囲は44に広げる */
+  /** 文字の幅に合わせた小さいボタン（見出しの行の端に置く）。見た目の高さは34以上（文字を大きくすると、高さが伸びる）で、押せる範囲は上下に5ずつ広げる */
   inline?: boolean;
 }
 
@@ -33,6 +33,7 @@ export function PrimaryButton({ label, onPress, busy = false, disabled = false, 
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        !compact && !inline && styles.regular,
         compact && styles.compact,
         inline && styles.inline,
         primary
@@ -53,14 +54,15 @@ export function PrimaryButton({ label, onPress, busy = false, disabled = false, 
 
 const styles = StyleSheet.create({
   button: {
-    height: 50,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  regular: { height: 50 },
   compact: { height: 44, borderRadius: 10 },
-  inline: { height: 34, borderRadius: 10, paddingHorizontal: 14, flexShrink: 0 },
+  // `height` ではなく `minHeight`: 文字を大きくしたとき、文字の上下が切れないように
+  inline: { minHeight: 34, borderRadius: 10, paddingVertical: 6, paddingHorizontal: 14, flexShrink: 0 },
   label: { fontSize: 17, fontWeight: '600' },
   labelCompact: { fontSize: 15 },
   dimmed: { opacity: 0.5 },

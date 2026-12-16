@@ -634,15 +634,17 @@ describe('精算（締める前）の「この月を締める」', () => {
     assert.equal(closable({ closable: false, reason: 'unknown', month: null }), false);
   });
 
-  it('今月（currentMonth と同じ月）の見込みだけ midMonth。渡さない・別の月なら false（表示のためだけ。締められるかは変えない）', () => {
-    const midMonth = (currentMonth?: string) => {
-      const model = buildSettlement(view({ month: '2026-11' }), lookup, money, currentMonth);
-      return model.kind === 'estimate' ? model.midMonth : undefined;
+  it('今月と、今月より後の月（翌月。押せない）の見込みは quietClose。前の月（締め忘れ）・渡さないときは false（表示のためだけ。締められるかは変えない）', () => {
+    const quiet = (month: string, currentMonth?: string) => {
+      const model = buildSettlement(view({ month }), lookup, money, currentMonth);
+      return model.kind === 'estimate' ? model.quietClose : undefined;
     };
-    assert.equal(midMonth('2026-11'), true);
-    assert.equal(midMonth('2026-12'), false);
-    assert.equal(midMonth('2026-10'), false);
-    assert.equal(midMonth(), false);
+    assert.equal(quiet('2026-11', '2026-11'), true);
+    assert.equal(quiet('2026-12', '2026-11'), true);
+    assert.equal(quiet('2027-01', '2026-12'), true);
+    assert.equal(quiet('2026-10', '2026-11'), false);
+    assert.equal(quiet('2025-12', '2026-01'), false);
+    assert.equal(quiet('2026-11'), false);
     const model = buildSettlement(view({ month: '2026-11' }), lookup, money, '2026-11');
     assert.equal(model.kind === 'estimate' && model.closable, true);
   });

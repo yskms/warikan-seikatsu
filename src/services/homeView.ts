@@ -417,10 +417,12 @@ export type SettlementModel =
       /** 「この月を締める」を押せるか（サーバーが返す `close.closable`） */
       closable: boolean;
       /**
-       * 今月（サーバーが返す `currentMonth`）の見込みか。月の途中は、締めるボタンを控えめに出す（表示のためだけ。
-       * 締められるかの判断には使わない。`closeView.ts` の `midMonthNote` と同じ）。`currentMonth` を渡さないときは false
+       * 「この月を締める」を控えめに出すか（今月、または今月より後の月。サーバーが返す `currentMonth` との比較）。月の途中は、
+       * 締めるボタンを主張させない。今月を早めに締めたあとの翌月（サーバーが `month_not_started` で断る。押せない）は、
+       * 押せないボタンが、押せる今月より目立たないよう、同じ扱いにする。表示のためだけで、締められるかの判断には使わない
+       * （`closeView.ts` の `midMonthNote` とは別）。`currentMonth` を渡さないときは false
        */
-      midMonth: boolean;
+      quietClose: boolean;
     }
   | {
       kind: 'closed';
@@ -501,7 +503,8 @@ export function buildSettlement(
     emptyText: lines.length === 0 ? 'いまのところ精算はありません' : null,
     blockedText: closeBlockedText(summary.close),
     closable: summary.close.closable,
-    midMonth: currentMonth !== null && currentMonth === summary.month,
+    // 月は YYYY-MM なので、文字列のまま比べられる
+    quietClose: currentMonth !== null && summary.month >= currentMonth,
   };
 }
 
