@@ -173,6 +173,14 @@
 
 不具合や小さな修正は、ここに、日付と一行で足す。直したら `[x]` にして、コミットを添える。大きくなるものは、7章へ移して番号をつける。
 
+- [ ] **ホームの「この月を締める」ボタンを、月の途中は控えめにする。月のピッカー・グループの切り替えを、画面中央のカードにする**（2026-12-16〜17。利用者が使っていて、「月中に主張しすぎて、押し間違えそう」「月のピッカーが下端のシートで、気づけない」と指摘。ブランチ `fix/quiet-close-button`。2026-12-17に、mainへマージ・pushした）: アプリの中だけの変更（Worker・APIは変えない）。判断（締められるか）は、サーバーの `close.closable` のまま。詳細は `screens.md` 3章・1章
+  - [x] 実装（`src/services/homeView.ts` の `quietClose`・`ui/home/SettlementCard.tsx`・`ui/PrimaryButton.tsx`・`ui/home/MonthHeader.tsx`・`ui/home/GroupSwitcher.tsx`）とテスト（`homeView.test.ts`）。型検査と `npm test`（1178件）が通った
+  - [x] レビュー指摘への対応（翌月でも控えめにする・大きい文字で切れない・見出しが割れない。`currentMonth` が古くなりうることは `screens.md` に記載）
+  - [x] Androidのエミュレータでの確認（ライト・ダーク、文字サイズ1.0・1.5・2倍、今月・翌月・過去の未締めの月）
+  - [ ] iOS・実機での確認（未確認。1.0.4 の TestFlight で行う。グループの切り替えのカードから選んで切り替わること、戻る操作での閉じ方も、未確認）
+  - [x] 版を1.0.4に上げて（ブランチ `chore/release-1.0.4`）、iOS（build 7）と Android（versionCode 8）をビルドし、iOSは TestFlight へアップロードした（2026-12-17。検査はすべて通った。`release.md`）。新機能の文は `ios-app-store-listing.md`・`google-play-listing.md`
+  - [ ] TestFlightでの確認（利用者）→ iOSの審査への提出（利用者）→ AABをPlayへアップロードして提出（利用者）
+
 - [ ] **公式サイトのトップのリニューアル**（2026-12-05。ブランチ `feat/site-renewal`。「文字ばかりで読まれない」ので、実際の画面を中心にした、紹介用のページにする。利用者の方針）: 一番上にフィーチャーグラフィック、ファーストビュー（キャッチコピー・割合の例・バッジ・ホームの画面）、課題、ホーム画面、負担割合、使い方（3ステップ）、便利な機能、安心、ダウンロード案内の順。アプリの機能・仕様は変えず、ないものは載せない。ストアのリンク・法務のリンク・SEO・メタデータ・英語のページは、維持。詳細は `backend-design.md` 9章の「公開のWebページ」。
   - [x] 実装（`worker/public/index.html`・`en/index.html`・`site.css`・`images/hero.webp`・`images/icons/`・`shot-*.webp`〔幅600pxに。内訳の画面を追加〕・`scripts/generate-site-images.sh`）とテスト（`worker/test/site.test.ts`）。ヘッドレスChromeで、見た目を確認〔日本語は幅390px・1280pxのライト/ダーク、英語は同じ幅のライト〕。`wrangler dev`（本番と同じCSP）で、アイコン・画像が表示され、CSP違反が出ないことを確認
   - [x] mainへマージして、本番へデプロイした（2026-12-05。Version `9ccc6073`。デプロイの前に、Workerのテスト888件と型検査が通った）。本番の静的ファイル46個が、手元と一致すること、CSP・`X-Robots-Tag`（招待のURL）・`.well-known`・APIが変わらないことを確かめた。本番の日本語のトップを、ヘッドレスChrome（幅520px）で撮って、アイコン・画像・スマートフォンの枠が出ることを確かめた。ハブ（`yskms.github.io`）は、リンク先が同じなので、変更なし
