@@ -138,8 +138,8 @@ make_slide() {
 typeset -A headline subhead background
 # App Storeの1枚目は、1.0.1で、Androidの名前を出す書き方（B）を申請する（利用者の方針。2026-12-03）。1.0.0は、2026-11-28に、
 # ガイドライン 2.3.10（他のプラットフォームへの言及）で却下され、名前を出さない '機種が違っても、\n2人で同じグループ。' で通った。
-# Bが 2.3.10 で却下されたら、予備の案（A）'相手がiPhoneじゃなくても、\n同じグループ。' に差し替えて、同じビルドで出し直す。
-# 案と経緯は docs/store-listing.md の4章。
+# Bは、1.0.2で、通って公開された（2026-12-05）。名前なしへ戻さない。
+# 経緯は docs/store-listing.md の4章。
 headline[01-home]='iPhoneとAndroidの\n組み合わせでも使える。'
 subhead[01-home]='同じアプリで、記録も精算もいっしょに。'
 headline[02-shares]='家賃は7:3、\n食費は半分ずつ。'
