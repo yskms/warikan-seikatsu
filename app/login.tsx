@@ -1,6 +1,8 @@
 // ログイン画面（docs/screens.md 2章）。AppleとGoogleの両方を、両OSで出す（iOSはAppleが上、AndroidはGoogleが上）。
 // ログインの下に、「ログインせずに画面を見てみる」（テストモード。`src/demo/demoMode.ts`。docs/screens.md 1章）の入口を置く。
-// 招待URLから来たとき（`pendingInvite` を持っているとき）は、上部にログインが要る理由を出す。ログイン後は、ルート（`app/_layout.tsx`）が、
+// **招待URLから来たとき（`pendingInvite` を持っているとき）は、この入口を出さない**（押しても、ルートが招待を見て、すぐテストモードを
+// 出てしまい、押していないように見える。ルートの `demo && pending` の `useEffect`。それは、テストモード中に招待URLが開かれたときのために残す）。
+// 招待を持っているときは、上部にログインが要る理由を出す。ログイン後は、ルート（`app/_layout.tsx`）が、
 // 持っている招待を見て、参加確認（`app/join.tsx`）だけを出す（ここでは、招待を扱わない）。
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -80,9 +82,9 @@ export default function LoginScreen() {
     }
   }
 
-  // テストモードへ入る（ログインしていないときだけ。ログインの最中は入らない）。画面は、状態の変化で、メインへ切り替わる
+  // テストモードへ入る（ログインしていないときだけ。ログインの最中と、招待を持っているあいだは入らない）。画面は、状態の変化で、メインへ切り替わる
   function enterDemo() {
-    if (signingIn.current || state.status !== 'signed-out') return;
+    if (signingIn.current || invited || state.status !== 'signed-out') return;
     demoMode.enter();
   }
 
@@ -158,20 +160,22 @@ export default function LoginScreen() {
           />
         ))}
 
-        {/* ログインせずに、見本のデータで画面を見るだけのモード。ログインのボタンより控えめにする（主役はログイン） */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={DEMO_ENTRY_LABEL}
-          accessibilityHint={DEMO_ENTRY_HINT}
-          accessibilityState={{ disabled: busy !== null }}
-          disabled={busy !== null}
-          hitSlop={8}
-          onPress={enterDemo}
-          style={({ pressed }) => [styles.demoEntry, busy !== null && styles.dimmed, pressed && styles.pressed]}
-        >
-          <Text style={[styles.demoEntryLabel, { color: colors.textPrimary }]}>{DEMO_ENTRY_LABEL}</Text>
-          <Ionicons name="chevron-forward" size={16} color={colors.textPrimary} />
-        </Pressable>
+        {/* ログインせずに、見本のデータで画面を見るだけのモード。ログインのボタンより控えめにする（主役はログイン）。招待を持っているあいだは出さない（上の説明） */}
+        {!invited ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={DEMO_ENTRY_LABEL}
+            accessibilityHint={DEMO_ENTRY_HINT}
+            accessibilityState={{ disabled: busy !== null }}
+            disabled={busy !== null}
+            hitSlop={8}
+            onPress={enterDemo}
+            style={({ pressed }) => [styles.demoEntry, busy !== null && styles.dimmed, pressed && styles.pressed]}
+          >
+            <Text style={[styles.demoEntryLabel, { color: colors.textPrimary }]}>{DEMO_ENTRY_LABEL}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.textPrimary} />
+          </Pressable>
+        ) : null}
 
         {LEGAL_LINKS.length > 0 ? (
           <View style={styles.legal}>

@@ -8,24 +8,15 @@
 // 画面・APIを呼ぶ層から状態を直接変えない**（個別に呼ぶと漏れる）。認証が要るAPIは、必ず `sessionAccess.withSession` を
 // 通すこと。**ログイン済みにする側は別**: ログイン画面が、`signIn` の成功（と `already-signed-in`）で `markSignedIn` を呼ぶ。
 // ログインの成否は、その場で分かるので、通知に寄せない（`markSignedIn` を外さない）。
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { accountService, onSessionLost } from '../platform/accountService.ts';
 import { demoMode } from '../platform/demoMode.ts';
+import { applyDemoChange, type AuthState } from '../src/services/authState.ts';
 import { checkSession, checkSessionOnce, type SessionCheck } from '../src/services/sessionCheck.ts';
 
-export type AuthState =
-  /** 端末のログイン情報を調べている（画面は何も出さない） */
-  | { status: 'checking' }
-  /**
-   * ログインしていない。`unreadable` は、端末の保存先を読めなかった（読み直しても直らなかった）ことを表す。
-   * ログイン画面を出す。ログインすれば、読めない値は上書きされる。
-   */
-  | { status: 'signed-out'; unreadable: boolean }
-  | { status: 'signed-in' }
-  /** デモ（テスト）モード。ログインはしていない。メインの画面を、見本のデータで見せる（上の説明） */
-  | { status: 'demo' };
+export type { AuthState };
 
 interface AuthContextValue {
   state: AuthState;
@@ -93,16 +84,23 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  // デモに入る・出る（`platform/demoMode.ts`）。入るのは、ログインしていないとき（ログイン画面の入口）だけ。出ると、ログイン画面へ戻る。
-  // 出るときの状態は、`checking` を経ない（端末のログイン情報は、デモのあいだも読み直していない。入る前の「ログインしていない」のまま）
+  // デモに入る・出る（`platform/demoMode.ts`）。遷移の規則は `src/services/authState.ts` の `applyDemoChange`（入る前の
+  // `unreadable` を持ち越して戻す）。入るのは、ログインしていないとき（ログイン画面の入口）だけ。そうでないときに印だけが入ったら
+  // （押した瞬間に、別の経路で状態が変わった）、印を戻す（残すと、ログイン済みになっても、通信が偽のサーバーへ回り続ける）。
+  // 戻すかの判断は、状態の更新関数（副作用を持たせない）の外で、最後に描いた状態を見て行う。
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
   useEffect(
     () =>
       demoMode.subscribe(() => {
-        if (demoMode.isActive()) {
-          setState((current) => (current.status === 'signed-out' ? { status: 'demo' } : current));
+        const active = demoMode.isActive();
+        if (applyDemoChange(stateRef.current, active).abandon) {
+          demoMode.exit();
           return;
         }
-        setState((current) => (current.status === 'demo' ? { status: 'signed-out', unreadable: false } : current));
+        setState((current) => applyDemoChange(current, active).state);
       }),
     [],
   );

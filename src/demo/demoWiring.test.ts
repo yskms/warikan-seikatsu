@@ -39,9 +39,9 @@ describe('書き込みの入口で、デモを止める（blockedInDemo）', () 
   // [ファイル, 入口の関数のうち、少なくとも1つの数]
   const entries: Array<[string, number]> = [
     ['ui/expense/ExpenseSheet.tsx', 2], // 保存・削除の確認
-    ['ui/close/CloseSheet.tsx', 1], // 締める
+    ['ui/close/CloseSheet.tsx', 2], // 締める（確認の前の `requestClose` と、`close`）
     ['ui/home/useTransferActions.ts', 2], // 精算完了・繰越
-    ['ui/home/useSharesResetAck.ts', 1], // 「確認した」「全費目を均等にする」
+    ['ui/home/useSharesResetAck.ts', 2], // 「確認した」（`run`）、「全費目を均等にする」（確認の前の `equalize`）
     ['ui/settings/CategoryEditSheet.tsx', 2], // 保存・使わなくする
     ['ui/settings/CategoriesScreen.tsx', 1], // 並べ替えの保存
     ['ui/settings/RecurringEditSheet.tsx', 4], // 保存・再開・止める・削除

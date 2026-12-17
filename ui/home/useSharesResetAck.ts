@@ -71,6 +71,8 @@ export function useSharesResetAck({ groupId, reload, month }: UseSharesResetAckO
   const equalize = useCallback(
     (targetMonth: string) => {
       if (running.current) return;
+      // デモ（テスト）モードでは、確認を出す前に、案内を出して止める（確認のあとの `run` でも止めるが、確認を出さない）
+      if (blockedInDemo()) return;
       const text = equalizeConfirmText(formatMonthShort(targetMonth));
       Alert.alert(text.title, text.message, [
         { text: 'キャンセル', style: 'cancel' },

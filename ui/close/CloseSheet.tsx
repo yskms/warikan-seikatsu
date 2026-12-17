@@ -143,6 +143,8 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
   /** 「締める」を押したとき。締めるとグループが消える月は、確認ダイアログを挟む（取り消せない）。 */
   function requestClose() {
     if (running.current || model === null || model.state !== 'ready') return;
+    // デモ（テスト）モードでは、確認を出す前に、案内を出して止める（確認のあとの `close` でも止めるが、確認を出さない）
+    if (blockedInDemo()) return;
     const confirm = model.deleteConfirm;
     if (confirm === null) {
       void close();
