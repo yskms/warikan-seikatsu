@@ -6,10 +6,11 @@ import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createSettlementRepository } from '../src/repositories/settlementRepository.ts';
 import { createSettlementService, type SettlementService } from '../src/services/settlementService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const settlementService: SettlementService = createSettlementService({
-  groups: createGroupRepository(fetch),
-  months: createMonthRepository(fetch),
-  settlements: createSettlementRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  settlements: createSettlementRepository(apiFetch),
   access: sessionAccess,
 });

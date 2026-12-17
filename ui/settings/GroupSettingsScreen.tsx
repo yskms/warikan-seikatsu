@@ -33,6 +33,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { groupService } from '../../platform/groupService.ts';
 import { CURRENCIES, MEMBER_COLORS } from '../../src/domain/group.ts';
 import { AVATAR_TEXT_UNUSABLE } from '../../src/services/avatarText.ts';
@@ -187,6 +188,8 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
 
   async function save() {
     if (load.status !== 'ready' || running.current || !mounted.current) return;
+    // デモ（テスト）モードでは、案内を出して止める（入力は消えない。`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     const { context, draft } = load;
     const check = checkSettings(draft, context);
     if (!check.ok) {

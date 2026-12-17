@@ -8,12 +8,13 @@ import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createRecurringRepository } from '../src/repositories/recurringRepository.ts';
 import { createInviteService, type InviteService } from '../src/services/inviteService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const inviteService: InviteService = createInviteService({
-  groups: createGroupRepository(fetch),
-  invites: createInviteRepository(fetch),
-  months: createMonthRepository(fetch),
-  categories: createCategoryRepository(fetch),
-  recurring: createRecurringRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  invites: createInviteRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  categories: createCategoryRepository(apiFetch),
+  recurring: createRecurringRepository(apiFetch),
   access: sessionAccess,
 });

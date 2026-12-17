@@ -23,10 +23,12 @@ import {
   type AccountService,
   type SessionAccess,
 } from '../src/services/accountService.ts';
+import { DEMO_SESSION } from '../src/demo/demoMode.ts';
 import { withSessionLostNotice } from '../src/services/sessionLost.ts';
 import { signInWithGoogle } from '../modules/warikan-google-signin/index.ts';
 import { authBrowser } from './authBrowser.ts';
 import { authCrypto } from './authCrypto.ts';
+import { demoMode } from './demoMode.ts';
 import { installMarker } from './installMarker.ts';
 import { secureStorage } from './secureStorage.ts';
 
@@ -53,8 +55,15 @@ export const accountService: AccountService = notifier.account;
 /**
  * APIを呼ぶ層だけが使う（セッションを `Authorization` に付ける）。画面には渡さない。認証が要る呼び出しは、必ず、これの
  * `withSession` を通す（通さないと、セッションが失効したことが、画面へ伝わらない）。
+ *
+ * **デモ（テスト）モード中は、端末のセッションを見ず、見せかけのセッションを渡す**（`src/demo/demoMode.ts`）。ログインしていない
+ * ので、本物の `withSession` は `not-signed-in` を投げ、それを「セッションが無くなった」と受けて、ログイン画面へ戻してしまう。
+ * この通信は、`platform/apiFetch.ts` が偽のサーバーへ回すので、外へは出ない。判断は呼ぶたびに行う（デモに入る・出るたびに、
+ * このオブジェクトは作り直さない）。
  */
-export const sessionAccess: SessionAccess = notifier.access;
+export const sessionAccess: SessionAccess = {
+  withSession: (task) => (demoMode.isActive() ? task(DEMO_SESSION) : notifier.access.withSession(task)),
+};
 
 /** 端末のセッションが無くなったときの通知を受ける（`ui/AuthStateProvider.tsx` が使う）。戻り値で解除する。 */
 export const onSessionLost: (listener: () => void) => () => void = notifier.subscribe;

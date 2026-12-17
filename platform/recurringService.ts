@@ -7,11 +7,12 @@ import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createRecurringRepository } from '../src/repositories/recurringRepository.ts';
 import { createRecurringService, type RecurringService } from '../src/services/recurringService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const recurringService: RecurringService = createRecurringService({
-  groups: createGroupRepository(fetch),
-  months: createMonthRepository(fetch),
-  categories: createCategoryRepository(fetch),
-  recurring: createRecurringRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  categories: createCategoryRepository(apiFetch),
+  recurring: createRecurringRepository(apiFetch),
   access: sessionAccess,
 });

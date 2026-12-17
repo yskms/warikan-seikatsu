@@ -26,6 +26,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { expenseNotice, expenseService } from '../../platform/expenseService.ts';
 import { loadLastCategory, saveLastCategory } from '../../platform/lastCategory.ts';
 import { newId } from '../../platform/randomId.ts';
@@ -233,6 +234,8 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
   async function save(monthOverride?: string) {
     // 外れたあとに、開いたままのダイアログ（「登録しますか？」）から呼ばれたときは、何もしない
     if (running.current || ctx.readOnly || !mounted.current) return;
+    // デモ（テスト）モードでは、案内を出して止める（入力は消えない。`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     const target = monthOverride === undefined ? draft : syncForMonth({ ...draft, monthChoice: monthOverride }, ctx);
     const targetMonth = targetMonthOf(target, ctx);
     running.current = true;
@@ -305,6 +308,8 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
 
   function confirmRemove() {
     if (editing === null || running.current) return;
+    // デモ（テスト）モードでは、確認を出さずに、案内を出して止める
+    if (blockedInDemo()) return;
     Alert.alert('この支出を削除しますか？', '削除すると、元に戻せません。', [
       { text: 'キャンセル', style: 'cancel' },
       { text: '削除', style: 'destructive', onPress: () => void remove(editing.id) },

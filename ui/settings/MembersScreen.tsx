@@ -37,6 +37,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { groupService } from '../../platform/groupService.ts';
 import { inviteService } from '../../platform/inviteService.ts';
 import type { LeaveRequested } from '../../src/repositories/groupRepository.ts';
@@ -199,6 +200,8 @@ export function MembersScreen({ groupId }: { groupId: string }) {
   }
 
   function issue() {
+    // デモ（テスト）モードでは、案内を出して止める（`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     void exclusive({ kind: 'issue' }, async () => {
       let issued;
       try {
@@ -230,6 +233,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
 
   function confirmRevoke(inviteId: string) {
     if (busyRef.current) return;
+    if (blockedInDemo()) return;
     Alert.alert('招待を取り消しますか？', '送った招待URLは、使えなくなります。', [
       { text: 'やめる', style: 'cancel' },
       { text: '取り消す', style: 'destructive', onPress: () => revoke(inviteId) },
@@ -258,6 +262,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
 
   function confirmLeave(section: Extract<LeaveSection, { kind: 'request' }>) {
     if (busyRef.current) return;
+    if (blockedInDemo()) return;
     const { confirm, deletesGroup } = section;
     Alert.alert(confirm.title, confirm.message, [
       { text: 'やめる', style: 'cancel' },
@@ -304,6 +309,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
   }
 
   function cancelLeave() {
+    if (blockedInDemo()) return;
     void exclusive({ kind: 'cancel-leave' }, async () => {
       setLeaveError(null);
       try {

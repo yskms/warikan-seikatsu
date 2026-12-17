@@ -35,6 +35,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { categoryService } from '../../platform/categoryService.ts';
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { newId } from '../../platform/randomId.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import {
@@ -255,6 +256,8 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
 
   function save() {
     if (load.status !== 'ready' || ctx === null) return;
+    // デモ（テスト）モードでは、案内を出して止める（入力は消えない。`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     const { data } = load;
     const current = load.draft;
     const check = checkDraft(current, ctx);
@@ -317,6 +320,7 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
 
   function confirmArchive(archived: boolean) {
     if (ctx?.editing == null) return;
+    if (blockedInDemo()) return;
     const editing = ctx.editing;
     const title = archived ? 'このカテゴリを使わなくしますか？' : 'このカテゴリをまた使いますか？';
     const base = archived

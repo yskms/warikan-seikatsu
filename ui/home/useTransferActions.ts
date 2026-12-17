@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { settlementService } from '../../platform/settlementService.ts';
 import { carryConfirmText, settleConfirmText, type TransferLine } from '../../src/services/homeView.ts';
 import { settlementErrorMessage, shouldReloadAfter } from '../../src/services/settlementMessage.ts';
@@ -58,6 +59,8 @@ export function useTransferActions({ reload, month, carryMonthLabel }: UseTransf
   const settle = useCallback(
     (line: TransferLine) => {
       if (running.current || line.transferId === null) return;
+      // デモ（テスト）モードでは、確認を出さずに、案内を出して止める（`platform/demoGuard.ts`）
+      if (blockedInDemo()) return;
       const transferId = line.transferId;
       const text = settleConfirmText(line);
       Alert.alert(text.title, text.message, [
@@ -71,6 +74,7 @@ export function useTransferActions({ reload, month, carryMonthLabel }: UseTransf
   const carry = useCallback(
     (line: TransferLine) => {
       if (running.current || line.transferId === null) return;
+      if (blockedInDemo()) return;
       const transferId = line.transferId;
       const text = carryConfirmText(line, carryMonthLabel);
       Alert.alert(text.title, text.message, [

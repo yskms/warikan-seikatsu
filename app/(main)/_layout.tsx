@@ -6,6 +6,7 @@ import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { CurrentGroupProvider, useCurrentGroup } from '../../ui/CurrentGroup.tsx';
+import { DemoEntryNotice } from '../../ui/demo/DemoEntryNotice.tsx';
 import { GroupGate } from '../../ui/GroupGate.tsx';
 import { useColors } from '../../ui/useColors.ts';
 
@@ -14,6 +15,8 @@ export default function MainLayout() {
     <GroupGate>
       {(group) => (
         <CurrentGroupProvider value={group}>
+          {/* デモ（テスト）モードに入った直後の案内。グループが読めて、ホームが出るところで、1回出す */}
+          <DemoEntryNotice />
           <MainTabs />
         </CurrentGroupProvider>
       )}

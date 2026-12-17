@@ -36,6 +36,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { newId } from '../../platform/randomId.ts';
 import { recurringService } from '../../platform/recurringService.ts';
 import type { RecurringExpense, RecurringSaved, UpdateRecurringRequest } from '../../src/domain/recurring.ts';
@@ -287,6 +288,8 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
   }
 
   function save() {
+    // デモ（テスト）モードでは、案内を出して止める（入力は消えない。`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     void perform(
       editing === null ? 'create' : 'update',
       'save',
@@ -309,6 +312,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
   /** 再開（入力の変更も一緒に送る）。個別の負担は、送る負担の分け方を確認ダイアログに出してから送る。 */
   function resume() {
     if (editing === null || running.current) return;
+    if (blockedInDemo()) return;
     const blocker = check.blocker ?? resumeBlocker(draft, ctx);
     if (blocker !== null) {
       setError(blocker);
@@ -345,6 +349,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
 
   function confirmPause() {
     if (editing === null || running.current) return;
+    if (blockedInDemo()) return;
     Alert.alert('この固定費を止めますか？', '止めているあいだは、毎月の登録をしません。あとで再開できます（止めていた月の分は、作られません）。', [
       { text: 'キャンセル', style: 'cancel' },
       {
@@ -362,6 +367,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
 
   function confirmRemove() {
     if (editing === null || running.current) return;
+    if (blockedInDemo()) return;
     Alert.alert(
       'この固定費を削除しますか？',
       '削除すると、元に戻せません。まだ一度も支出を作っていない固定費だけ、削除できます。作った固定費は、「止める」か、終了する月を決めてください。',

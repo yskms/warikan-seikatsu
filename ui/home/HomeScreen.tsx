@@ -39,6 +39,7 @@ import {
 } from '../../src/services/homeView.ts';
 import { buildRecurringNotices } from '../../src/services/recurringView.ts';
 import type { GroupOption } from '../CurrentGroup.tsx';
+import { DemoBadge } from '../demo/DemoBadge.tsx';
 import { PrimaryButton } from '../PrimaryButton.tsx';
 import { useColors } from '../useColors.ts';
 import { ExpenseSection } from './ExpenseSection.tsx';
@@ -201,6 +202,9 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loader.reload(true)} />}
       >
+        {/* デモ（テスト）モードのときだけ、「テストモード（見るだけ）」を出す（`ui/demo/DemoBadge.tsx`） */}
+        <DemoBadge />
+
         <GroupSwitcher
           name={groupData?.group.name ?? groupName}
           currentId={groupId}

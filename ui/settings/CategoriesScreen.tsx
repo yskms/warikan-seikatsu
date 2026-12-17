@@ -29,6 +29,7 @@ import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, Sty
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { categoryService } from '../../platform/categoryService.ts';
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import type { CategorySettingsData } from '../../src/services/categoryService.ts';
 import {
@@ -227,6 +228,8 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
 
   async function saveReorder() {
     if (load.status !== 'ready' || reorder === null || saving || savingRef.current) return;
+    // デモ（テスト）モードでは、案内を出して止める（並べ替えの状態は残る。`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     const ids = buildReorderIds(load.data.categories, reorder);
     if (ids === null) {
       // 並べ替えているあいだに、読み込んだ費目が変わった（送っても、断られる）

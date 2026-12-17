@@ -9,13 +9,14 @@ import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createRecurringRepository } from '../src/repositories/recurringRepository.ts';
 import { createHomeService, type HomeService } from '../src/services/homeService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const homeService: HomeService = createHomeService({
-  groups: createGroupRepository(fetch),
-  months: createMonthRepository(fetch),
-  expenses: createExpenseRepository(fetch),
-  categories: createCategoryRepository(fetch),
-  categoryShares: createCategorySharesRepository(fetch),
-  recurring: createRecurringRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  expenses: createExpenseRepository(apiFetch),
+  categories: createCategoryRepository(apiFetch),
+  categoryShares: createCategorySharesRepository(apiFetch),
+  recurring: createRecurringRepository(apiFetch),
   access: sessionAccess,
 });

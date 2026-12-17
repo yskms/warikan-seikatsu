@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { demoMode } from '../platform/demoMode.ts';
 import { startInviteLinks } from '../platform/inviteLink.ts';
 import { keypadLayoutPreference } from '../platform/keypadLayout.ts';
 import { AuthStateProvider, useAuth } from '../ui/AuthStateProvider.tsx';
@@ -50,21 +51,30 @@ function RootNavigator() {
   // 書き込みの最中の画面（支出・月締め・カテゴリ編集のシート、グループ作成）があるあいだは、切り替えを遅らせる（`ui/inviteHold.ts`）。
   // 終わったら切り替わる。**参加確認を出しているあいだは、遅らせない**（そこには、書き込みの最中の画面は無い）
   const held = useInviteSwapHeld();
-  const showJoin = pending && !held;
+  // デモ（テスト）モードでは、参加確認を出さない（参加確認は、本物のWorkerへ通信するログイン済みの画面）。招待を持ったら、下の
+  // `useEffect` がデモを出て、ログイン画面へ移す（ログイン画面は、招待の案内を出し、ログイン後に参加確認へ進む）
+  const demo = state.status === 'demo';
+  const showJoin = pending && !held && !demo;
   const checking = state.status === 'checking' || !linksReady;
   useEffect(() => {
     if (!checking) void SplashScreen.hideAsync().catch(() => {});
   }, [checking]);
+  useEffect(() => {
+    if (demo && pending) demoMode.exit();
+  }, [demo, pending]);
   if (checking) return null;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      {/* メインの画面は、ログイン済みと、デモ（テスト）モード（ログインせずに、見本のデータで見るだけ。`src/demo/demoMode.ts`）の両方で出す。
+          デモでは、書き込みを始める操作の入口で案内を出して止める（`platform/demoGuard.ts` の `blockedInDemo`）。ログインしていないので、
+          認証の画面（ログイン）へは、デモを出て戻る */}
       {/* 招待を持っているあいだ（`pendingInvite`）は、ログイン済みでも、参加確認（`join`）だけを出す。**この切り替えを、`GroupGate` や
           画面ごとの `Redirect` に移さない**: `Redirect` は、その画面にフォーカスがあるときしか動かない（グループ作成の画面や、設定の
           先の画面・シートが開いていると、参加確認へ移らない）。ここで外せば、どの画面にいても、参加確認が出る（開いていた画面・シートは
           閉じられ、入力中のものは失われる。招待URLを開くのは、アプリの外から来る操作なので、割り込みを許す。ただし、書き込みの最中の
           画面があるあいだは、終わるまで遅らせる）。招待を手放すと（参加・キャンセルなど）、最初の画面（メイン、またはグループの作成）
           からやり直す。 */}
-      <Stack.Protected guard={state.status === 'signed-in' && !showJoin}>
+      <Stack.Protected guard={(state.status === 'signed-in' || demo) && !showJoin}>
         <Stack.Screen name="(main)" />
         <Stack.Screen name="create-group" />
         {/* 招待URLを貼り付けて参加確認へ進む画面。入口は、グループ作成の「招待を受け取った方はこちら」だけ。`dangerouslySingular` で、2枚重ねない

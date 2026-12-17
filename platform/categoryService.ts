@@ -8,11 +8,12 @@ import { createGroupRepository } from '../src/repositories/groupRepository.ts';
 import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createCategoryService, type CategoryService } from '../src/services/categoryService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const categoryService: CategoryService = createCategoryService({
-  groups: createGroupRepository(fetch),
-  months: createMonthRepository(fetch),
-  categories: createCategoryRepository(fetch),
-  shares: createCategorySharesRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  categories: createCategoryRepository(apiFetch),
+  shares: createCategorySharesRepository(apiFetch),
   access: sessionAccess,
 });

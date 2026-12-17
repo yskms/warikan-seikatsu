@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { settlementService } from '../../platform/settlementService.ts';
 import { buildCloseConfirm } from '../../src/services/closeView.ts';
 import { formatMonthShort } from '../../src/services/dateFormat.ts';
@@ -102,6 +103,8 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
 
   async function close() {
     if (running.current || model === null || model.state !== 'ready') return;
+    // デモ（テスト）モードでは、案内を出して止める（`platform/demoGuard.ts`）
+    if (blockedInDemo()) return;
     running.current = true;
     setBusy(true);
     setError(null);

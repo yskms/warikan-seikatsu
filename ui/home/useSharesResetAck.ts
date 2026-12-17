@@ -14,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { categoryService } from '../../platform/categoryService.ts';
+import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { categoryErrorMessage, shouldReloadAfter, type CategoryAction } from '../../src/services/categoryMessage.ts';
 import { formatMonthShort } from '../../src/services/dateFormat.ts';
 import { equalizeConfirmText } from '../../src/services/homeView.ts';
@@ -42,6 +43,8 @@ export function useSharesResetAck({ groupId, reload, month }: UseSharesResetAckO
   const run = useCallback(
     async (action: CategoryAction, call: () => Promise<void>) => {
       if (running.current || !mounted.current) return;
+      // デモ（テスト）モードでは、案内を出して止める（`platform/demoGuard.ts`）
+      if (blockedInDemo()) return;
       running.current = true;
       setBusy(true);
       setError(null);

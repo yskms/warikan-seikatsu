@@ -8,12 +8,13 @@ import { createMonthRepository } from '../src/repositories/monthRepository.ts';
 import { createExpenseService, type ExpenseService } from '../src/services/expenseService.ts';
 import { createExpenseNoticeStore } from '../src/services/expenseNotice.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const expenseService: ExpenseService = createExpenseService({
-  groups: createGroupRepository(fetch),
-  months: createMonthRepository(fetch),
-  expenses: createExpenseRepository(fetch),
-  categories: createCategoryRepository(fetch),
+  groups: createGroupRepository(apiFetch),
+  months: createMonthRepository(apiFetch),
+  expenses: createExpenseRepository(apiFetch),
+  categories: createCategoryRepository(apiFetch),
   access: sessionAccess,
 });
 

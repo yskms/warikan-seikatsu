@@ -12,6 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AppState } from 'react-native';
 
 import { accountService, onSessionLost } from '../platform/accountService.ts';
+import { demoMode } from '../platform/demoMode.ts';
 import { checkSession, checkSessionOnce, type SessionCheck } from '../src/services/sessionCheck.ts';
 
 export type AuthState =
@@ -22,7 +23,9 @@ export type AuthState =
    * ログイン画面を出す。ログインすれば、読めない値は上書きされる。
    */
   | { status: 'signed-out'; unreadable: boolean }
-  | { status: 'signed-in' };
+  | { status: 'signed-in' }
+  /** デモ（テスト）モード。ログインはしていない。メインの画面を、見本のデータで見せる（上の説明） */
+  | { status: 'demo' };
 
 interface AuthContextValue {
   state: AuthState;
@@ -82,7 +85,25 @@ export function AuthStateProvider({ children }: { children: ReactNode }) {
 
   // 端末のセッションが無くなった（上の説明）。ログイン画面へ戻る。
   useEffect(
-    () => onSessionLost(() => setState({ status: 'signed-out', unreadable: false })),
+    () =>
+      onSessionLost(() => {
+        demoMode.exit();
+        setState({ status: 'signed-out', unreadable: false });
+      }),
+    [],
+  );
+
+  // デモに入る・出る（`platform/demoMode.ts`）。入るのは、ログインしていないとき（ログイン画面の入口）だけ。出ると、ログイン画面へ戻る。
+  // 出るときの状態は、`checking` を経ない（端末のログイン情報は、デモのあいだも読み直していない。入る前の「ログインしていない」のまま）
+  useEffect(
+    () =>
+      demoMode.subscribe(() => {
+        if (demoMode.isActive()) {
+          setState((current) => (current.status === 'signed-out' ? { status: 'demo' } : current));
+          return;
+        }
+        setState((current) => (current.status === 'demo' ? { status: 'signed-out', unreadable: false } : current));
+      }),
     [],
   );
 

@@ -1,4 +1,5 @@
 // ログイン画面（docs/screens.md 2章）。AppleとGoogleの両方を、両OSで出す（iOSはAppleが上、AndroidはGoogleが上）。
+// ログインの下に、「ログインせずに画面を見る」（テストモード。`src/demo/demoMode.ts`。docs/screens.md 1章）の入口を置く。
 // 招待URLから来たとき（`pendingInvite` を持っているとき）は、上部にログインが要る理由を出す。ログイン後は、ルート（`app/_layout.tsx`）が、
 // 持っている招待を見て、参加確認（`app/join.tsx`）だけを出す（ここでは、招待を扱わない）。
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -19,6 +20,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { accountService } from '../platform/accountService.ts';
+import { demoMode } from '../platform/demoMode.ts';
+import { DEMO_ENTRY_HINT, DEMO_ENTRY_LABEL } from '../src/demo/demoMessages.ts';
 import type { AuthProvider } from '../src/domain/types.ts';
 import { CONTACT_URL, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../src/legal/legalUrls.ts';
 import { buildLegalLinks } from '../src/services/aboutView.ts';
@@ -75,6 +78,12 @@ export default function LoginScreen() {
       signingIn.current = false;
       setBusy(null);
     }
+  }
+
+  // テストモードへ入る（ログインしていないときだけ。ログインの最中は入らない）。画面は、状態の変化で、メインへ切り替わる
+  function enterDemo() {
+    if (signingIn.current || state.status !== 'signed-out') return;
+    demoMode.enter();
   }
 
   return (
@@ -148,6 +157,21 @@ export default function LoginScreen() {
             onPress={() => void signIn(provider)}
           />
         ))}
+
+        {/* ログインせずに、見本のデータで画面を見るだけのモード。ログインのボタンより控えめにする（主役はログイン） */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={DEMO_ENTRY_LABEL}
+          accessibilityHint={DEMO_ENTRY_HINT}
+          accessibilityState={{ disabled: busy !== null }}
+          disabled={busy !== null}
+          hitSlop={8}
+          onPress={enterDemo}
+          style={({ pressed }) => [styles.demoEntry, busy !== null && styles.dimmed, pressed && styles.pressed]}
+        >
+          <Text style={[styles.demoEntryLabel, { color: colors.textPrimary }]}>{DEMO_ENTRY_LABEL}</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.textPrimary} />
+        </Pressable>
 
         {LEGAL_LINKS.length > 0 ? (
           <View style={styles.legal}>
@@ -303,6 +327,8 @@ const styles = StyleSheet.create({
   dimmed: { opacity: 0.5 },
   pressed: { opacity: 0.8 },
   error: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  demoEntry: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  demoEntryLabel: { fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
   legal: { flexDirection: 'row', justifyContent: 'center', gap: 20, paddingTop: 8 },
   legalLink: { fontSize: 13, textDecorationLine: 'underline' },
 });

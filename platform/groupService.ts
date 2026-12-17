@@ -4,8 +4,9 @@
 import { createGroupRepository } from '../src/repositories/groupRepository.ts';
 import { createGroupService, type GroupService } from '../src/services/groupService.ts';
 import { sessionAccess } from './accountService.ts';
+import { apiFetch } from './apiFetch.ts';
 
 export const groupService: GroupService = createGroupService({
-  groups: createGroupRepository(fetch),
+  groups: createGroupRepository(apiFetch),
   access: sessionAccess,
 });
