@@ -28,7 +28,7 @@ export const DEMO_BUTTONS = {
 } as const;
 
 /** ログイン画面の、テストモードの入口。 */
-export const DEMO_ENTRY_LABEL = 'ログインせずに画面を見る';
+export const DEMO_ENTRY_LABEL = 'ログインせずに画面を見てみる';
 export const DEMO_ENTRY_HINT = 'テストモードで、見本のデータの画面を見ます。記録などはできません';
 
 /** ホームの上の、テストモードの表示（押すと、案内のダイアログ）。 */

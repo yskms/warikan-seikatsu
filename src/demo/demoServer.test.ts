@@ -157,11 +157,11 @@ describe('偽のサーバー: 読み込みが、アプリのRepositoryで読め�
     );
   });
 
-  it('外食の上限額: あなたが1万円まで全額、超えた分はゆうなが負担する', async () => {
+  it('外食の上限額: 自分が1万円まで全額、超えた分は相手が負担する', async () => {
     const { months } = setup(NOW);
     const summary = await months.summary(DEMO_SESSION, DEMO_GROUP_ID, '2026-12');
     const eatingOut = summary.categories.find((category) => category.categoryId === 'c5');
-    // 今月の外食は、3,600円と7,800円（合計11,400円）。上限1万円まで、あなた。残り1,400円は、ゆうな
+    // 今月の外食は、3,600円と7,800円（合計11,400円）。上限1万円まで、自分。残り1,400円は、相手
     assert.equal(eatingOut?.totalMinor, 11400);
     assert.deepEqual(
       eatingOut?.burdens.map((burden) => burden.burdenMinor),

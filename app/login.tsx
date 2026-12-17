@@ -1,5 +1,5 @@
 // ログイン画面（docs/screens.md 2章）。AppleとGoogleの両方を、両OSで出す（iOSはAppleが上、AndroidはGoogleが上）。
-// ログインの下に、「ログインせずに画面を見る」（テストモード。`src/demo/demoMode.ts`。docs/screens.md 1章）の入口を置く。
+// ログインの下に、「ログインせずに画面を見てみる」（テストモード。`src/demo/demoMode.ts`。docs/screens.md 1章）の入口を置く。
 // 招待URLから来たとき（`pendingInvite` を持っているとき）は、上部にログインが要る理由を出す。ログイン後は、ルート（`app/_layout.tsx`）が、
 // 持っている招待を見て、参加確認（`app/join.tsx`）だけを出す（ここでは、招待を扱わない）。
 import Ionicons from '@expo/vector-icons/Ionicons';

@@ -19,6 +19,9 @@ import type { ApiFetchLike } from '../repositories/apiClient.ts';
 export const DEMO_GROUP_ID = 'demo-group';
 const ME = 'demo-m1';
 const PARTNER = 'demo-m2';
+// 自分の名前を「あなた」にすると、メンバーの一覧で「あなた（あなた）」と並ぶ（自分には、画面が「（あなた）」を足す）ので、仮名にする
+const ME_NAME = 'たくみ';
+const PARTNER_NAME = 'ゆうな';
 
 type Body = Record<string, unknown>;
 interface Reply {
@@ -60,11 +63,11 @@ interface Cap {
   capMinor: number;
 }
 interface Rule {
-  /** あなた : ゆうな（1万分率） */
+  /** 自分（たくみ） : 相手（ゆうな）（1万分率） */
   shares: [number, number];
   cap: Cap | null;
 }
-// 費目ごとの負担割合。外食だけ、あなたが月1万円まで全額を負担し、超えた分はゆうなが負担する
+// 費目ごとの負担割合。外食だけ、自分が月1万円まで全額を負担し、超えた分は相手が負担する
 const RULES: Record<string, Rule> = {
   c1: { shares: [7000, 3000], cap: null },
   c2: { shares: [5000, 5000], cap: null },
@@ -131,8 +134,8 @@ interface DemoExpense {
 }
 
 /**
- * 1件の支出を、費目の負担割合（と上限額）で、あなた・ゆうなの負担額に分ける。`capUsed` は、同じ費目のそれまでの合計
- * （上限額は、月の費目の合計に対する）。端数は、あなたに1円ずつ寄せる。
+ * 1件の支出を、費目の負担割合（と上限額）で、自分・相手の負担額に分ける。`capUsed` は、同じ費目のそれまでの合計
+ * （上限額は、月の費目の合計に対する）。端数は、自分に1円ずつ寄せる。
  */
 function allocate(categoryId: string, amount: number, capUsed: number): [number, number] {
   const rule = RULES[categoryId] as Rule;
@@ -208,7 +211,7 @@ function memberList(world: World) {
   return [
     {
       id: ME,
-      displayName: 'あなた',
+      displayName: ME_NAME,
       color: 'pink',
       avatarText: null,
       status: 'active',
@@ -220,7 +223,7 @@ function memberList(world: World) {
     },
     {
       id: PARTNER,
-      displayName: 'ゆうな',
+      displayName: PARTNER_NAME,
       color: 'blue',
       avatarText: null,
       status: 'active',
@@ -295,8 +298,8 @@ function monthView(month: MonthData) {
     ];
   });
   const members = [
-    { id: ME, name: 'あなた' },
-    { id: PARTNER, name: 'ゆうな' },
+    { id: ME, name: ME_NAME },
+    { id: PARTNER, name: PARTNER_NAME },
   ].map(({ id, name }) => {
     const difference = (paid[id] ?? 0) - (burden[id] ?? 0);
     return {
