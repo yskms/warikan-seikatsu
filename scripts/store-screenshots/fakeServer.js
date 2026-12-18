@@ -1,5 +1,7 @@
-// ストア用のスクリーンショットを撮るための、偽のサーバー（読み取りだけ）。アプリの `fetch` をこれに差し替えて、
-// 本番のWorkerに通信せずに、仮名のデータで画面を出す。`fake.js` が差し込む（使い方は docs/store-listing.md 4章）。
+// ストア用のスクリーンショットを撮るための、偽のサーバー。アプリの `fetch` をこれに差し替えて、
+// 本番のWorkerに通信せずに、仮名のデータで画面を出す。`GET` には固定のデータを返し、撮影の操作の `POST`
+// （月を締める・精算完了・繰越）は、メモリ上の状態だけを更新する（サーバーへは何も書かない）。
+// `fake.js` が差し込む（使い方は docs/store-listing.md 4章）。
 //
 // **出荷するビルドには入れない。** `package.json` の `main` を `scripts/store-screenshots/entry.js` に替えたときだけ、
 // アプリに入る（`fake-mode.sh`。ふだんの `main` は `expo-router/entry`。`src/appConfig.test.ts` が固定している）。

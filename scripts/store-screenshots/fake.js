@@ -1,8 +1,10 @@
 // ストア用のスクリーンショットを撮るときだけ、アプリの `fetch` とログイン状態を、偽のものに差し替える（`entry.js` が最初に読む）。
 // 出荷するビルドには入れない（`fakeServer.js` の先頭）。
 //
-// 順序が大事: `platform/*Service.ts` は、読み込まれたときの `fetch` を Repository に渡して持つ。だから、`fetch` の差し替えは、
-// それらを読み込むより前に済ませる（ここで `require` するのは、そのため。`import` は巻き上げられて、順序を保てない）。
+// 順序が大事: `platform/accountService.ts` は、読み込まれたときの `fetch` を認証の Repository に渡して持つ（API用の `platform/*Service.ts` は、
+// 呼ぶたびに `fetch` を参照する `apiFetch` を渡すので、順序に左右されない）。だから、`fetch` の差し替えは、
+// それを読み込むより前に済ませる（ここで `require` するのは、そのため。静的な `import` は、このファイルの本体が実行される
+// より前に評価されるので、`globalThis.fetch` を差し替える前に読み込まれてしまう。`require` は、書いた位置で読み込む）。
 /* eslint-disable @typescript-eslint/no-require-imports */
 const { fakeFetch } = require('./fakeServer.js');
 
