@@ -62,6 +62,23 @@ describe('端数の配り方（2章）', () => {
     }
   });
 
+  it('均等割りは、Number の割り算でも、BigInt で割った結果と一致する（5人まで・安全な整数の上限まで）', () => {
+    const totals = [0, 1, 2, 7, 99, 100, 101, 12345, 999999, 1_000_000_000_000, Number.MAX_SAFE_INTEGER];
+    for (let i = 1; i <= 200; i++) totals.push(Number.MAX_SAFE_INTEGER - i, 1_000_000_000_000 - i);
+    for (const total of totals) {
+      for (let count = 1; count <= 5; count++) {
+        const ids = Array.from({ length: count }, (_, index) => `m-${index}`);
+        const base = BigInt(total) / BigInt(count);
+        const remainder = BigInt(total) % BigInt(count);
+        const expected = ids.map((_, index) => Number(base) + (BigInt(index) < remainder ? 1 : 0));
+        assert.deepEqual(
+          allocateEqually(total, ids).map((item) => item.amount),
+          expected,
+        );
+      }
+    }
+  });
+
   it('1件の上限（10^12）に割合をかけても、精度が落ちない（BigIntで計算する）', () => {
     // 999,803,000,841 × 9239 は 2^53 を超える。Numberで計算すると、相手の切り捨ての値が
     // 923,717,992,477 になる（正しくは ...476。1円ずれる）。端数の1円は先頭（自分）に配る。
