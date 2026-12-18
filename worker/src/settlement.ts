@@ -1,8 +1,11 @@
 // 負担額・精算額の計算。DBに依存しない純粋な関数だけを置く（D1の読み書きは呼び出し側）。
 // 仕様は docs/backend-design.md 2章（端数）・3章（負担・精算）・4章（繰越）。
 //
-// - 金額は通貨の最小単位の整数、割合は1万分率の整数（10000 = 100%）。浮動小数点で計算しない。
+// - 金額は通貨の最小単位の整数、割合は1万分率の整数（10000 = 100%）。小数では計算しない。
+//   JavaScript の number は浮動小数点数だが、安全な整数の範囲（2^53 - 1 まで）の足し算・引き算は正確なので、
+//   範囲を超えたら（足したあとも）投げる。均等割りの Math.floor(total / 人数) も、人数が数人（5人まで）なら、この範囲で正確。
 // - 割合をかける掛け算は BigInt で行う。1件の上限 10^12 に 10000 をかけると、2^53 を超えるため。
+//   送金の組み合わせの前の、精算する額の合計も BigInt で数える（途中の合計が 2^53 を超えうるため）。
 // - 「固定のメンバー順」は、メンバーIDの文字列の昇順（compareIds）。端末やリクエストの順に依存させない。
 // - 入力の不整合（割合の合計が10000でない、知らないメンバー、など）は、黙って直さず SettlementInputError を投げる。
 //   APIの検証で先に弾く前提で、ここに来たら実装の誤り。
@@ -301,6 +304,10 @@ export function computeMonth(input: MonthInput): MonthResult {
     const burdenMinor = burden.get(memberId) ?? 0;
     const differenceMinor = paidMinor - burdenMinor;
     const carriedInMinor = carried.get(memberId) ?? 0;
+    // 支払額・負担額・繰越は、それぞれ安全な整数だが、足すと超えうる（超えた値は丸められて、正しくない）。
+    if (!Number.isSafeInteger(differenceMinor + carriedInMinor)) {
+      throw new SettlementInputError('精算する額が安全な整数の範囲を超えた');
+    }
     return {
       memberId,
       paidMinor,
@@ -329,8 +336,16 @@ export function computeMonth(input: MonthInput): MonthResult {
  */
 export function matchTransfers(members: readonly Pick<MemberSummary, 'memberId' | 'netMinor'>[]): Transfer[] {
   const ordered = [...members].sort((a, b) => compareIds(a.memberId, b.memberId));
-  const total = ordered.reduce((acc, member) => acc + member.netMinor, 0);
-  if (total !== 0) throw new SettlementInputError(`精算する額の合計が0でない: ${total}`);
+  // 合計は BigInt で数える。Number で足すと、各人が安全な整数でも、途中の合計が 2^53 を超えて丸められ、
+  // 合計が0の正しい入力を、0でないと取り違えうる。
+  let total = 0n;
+  for (const member of ordered) {
+    if (!Number.isSafeInteger(member.netMinor)) {
+      throw new SettlementInputError(`精算する額が安全な整数でない: ${member.netMinor}`);
+    }
+    total += BigInt(member.netMinor);
+  }
+  if (total !== 0n) throw new SettlementInputError(`精算する額の合計が0でない: ${total}`);
 
   const payers = ordered.filter((m) => m.netMinor < 0).map((m) => ({ id: m.memberId, rest: -m.netMinor }));
   const receivers = ordered.filter((m) => m.netMinor > 0).map((m) => ({ id: m.memberId, rest: m.netMinor }));

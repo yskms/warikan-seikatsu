@@ -339,4 +339,56 @@ describe('送金の組み合わせ（3章）', () => {
   it('精算する額の合計が0でないときは、投げる', () => {
     assert.throws(() => matchTransfers([{ memberId: ME, netMinor: 1 }]), SettlementInputError);
   });
+
+  it('途中の合計が安全な整数を超えても、合計が0なら、投げない（合計は BigInt で数える）', () => {
+    // Number で足すと、(2^53 - 1) + 2 が 2^53 に丸められ、合計が -1 になる（正しくは0）。
+    const max = Number.MAX_SAFE_INTEGER;
+    const transfers = matchTransfers([
+      { memberId: 'm-1', netMinor: max },
+      { memberId: 'm-2', netMinor: 2 },
+      { memberId: 'm-3', netMinor: -max },
+      { memberId: 'm-4', netMinor: -2 },
+    ]);
+    assert.deepEqual(transfers, [
+      { fromMemberId: 'm-3', toMemberId: 'm-1', amountMinor: max },
+      { fromMemberId: 'm-4', toMemberId: 'm-2', amountMinor: 2 },
+    ]);
+  });
+
+  it('精算する額が安全な整数でないときは、投げる', () => {
+    const unsafe = Number.MAX_SAFE_INTEGER + 1;
+    assert.throws(
+      () =>
+        matchTransfers([
+          { memberId: ME, netMinor: unsafe },
+          { memberId: PARTNER, netMinor: -unsafe },
+        ]),
+      SettlementInputError,
+    );
+  });
+});
+
+describe('精算する額の範囲', () => {
+  it('差額に繰越を足して、安全な整数を超えるときは、投げる', () => {
+    // a は支払 2^53 - 1 で負担0、b は負担 2^53 - 1。a は繰越で +1 されて、2^53 になる。
+    const max = Number.MAX_SAFE_INTEGER;
+    const input = {
+      memberIds: [ME, PARTNER],
+      categories: [],
+      expenses: [
+        {
+          amountMinor: max,
+          categoryId: 'food',
+          payerMemberId: ME,
+          splitMethod: 'single' as const,
+          allocations: [{ memberId: PARTNER, amount: max }],
+        },
+      ],
+    };
+    assert.doesNotThrow(() => computeMonth({ ...input, carriedIn: [] }));
+    assert.throws(
+      () => computeMonth({ ...input, carriedIn: [{ fromMemberId: PARTNER, toMemberId: ME, amountMinor: 1 }] }),
+      SettlementInputError,
+    );
+  });
 });
