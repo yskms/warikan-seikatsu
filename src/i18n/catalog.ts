@@ -4,6 +4,7 @@
 import { app as jaApp } from './ja/app.ts';
 import { auth as jaAuth } from './ja/auth.ts';
 import { categoryMessages as jaCategoryMessages } from './ja/categoryMessages.ts';
+import { categoryUi as jaCategoryUi } from './ja/categoryUi.ts';
 import { common as jaCommon } from './ja/common.ts';
 import { errors as jaErrors } from './ja/errors.ts';
 import { expenseUi as jaExpenseUi } from './ja/expenseUi.ts';
@@ -19,6 +20,7 @@ import { views as jaViews } from './ja/views.ts';
 import { app as enApp } from './en/app.ts';
 import { auth as enAuth } from './en/auth.ts';
 import { categoryMessages as enCategoryMessages } from './en/categoryMessages.ts';
+import { categoryUi as enCategoryUi } from './en/categoryUi.ts';
 import { common as enCommon } from './en/common.ts';
 import { errors as enErrors } from './en/errors.ts';
 import { expenseUi as enExpenseUi } from './en/expenseUi.ts';
@@ -48,6 +50,7 @@ export const ja = {
   ...jaHomeUi,
   ...jaSettings,
   ...jaExpenseUi,
+  ...jaCategoryUi,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -69,4 +72,5 @@ export const en: Record<MessageKey, string> = {
   ...enHomeUi,
   ...enSettings,
   ...enExpenseUi,
+  ...enCategoryUi,
 };

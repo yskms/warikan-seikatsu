@@ -1,0 +1,66 @@
+import type { Translation } from '../types.ts';
+import type { categoryUi as ja } from '../ja/categoryUi.ts';
+
+export const categoryUi: Translation<typeof ja> = {
+  'categoryUi.list.reorderTitle': 'Reorder',
+  'categoryUi.list.reorderButton': 'Reorder',
+  'categoryUi.list.reorderNote':
+    'Use the up and down arrows to change the order. This order is also used when you record an expense, and it is shared by everyone in the group.',
+  'categoryUi.list.reorderDiscardTitle': 'Discard the new order?',
+  'categoryUi.list.reorderDiscardMessage': "The order you changed won't be saved.",
+  'categoryUi.list.reorderKeep': 'Keep reordering',
+  'categoryUi.list.moved': 'Moved {name} to position {position}',
+  'categoryUi.list.orderSaved': 'Order saved',
+  'categoryUi.list.moveUp': 'Move {name} up',
+  'categoryUi.list.moveDown': 'Move {name} down',
+  'categoryUi.list.noOpenMonth':
+    "There is no open month, so you can't change the splits. You can still change category names and other settings.",
+  'categoryUi.list.monthHeading': 'Splits for {month}',
+  'categoryUi.list.monthLocked': "The splits for this month can't be changed.",
+  'categoryUi.list.add': 'Add category',
+  'categoryUi.list.archivedHeading': 'Archived categories',
+  'categoryUi.list.archivedLabel': 'Archived category',
+  'categoryUi.list.rowHint': 'Opens the editor',
+  'categoryUi.list.footer':
+    'Changes to splits apply to the selected month and the months after it. Closed months are not affected. Months that were reset to equal splits because members joined or left are left as they are.',
+
+  'categoryUi.edit.loadError': "Couldn't load this category. Go back and try again.",
+  'categoryUi.edit.discardTitle': 'Discard your changes?',
+  'categoryUi.edit.keep': 'Keep editing',
+  'categoryUi.edit.overriddenTitle': 'Saved',
+  'categoryUi.edit.overriddenMessage': "{months} has its own settings, so it wasn't changed.",
+  'categoryUi.edit.archiveTitle': 'Archive this category?',
+  'categoryUi.edit.archiveMessage':
+    'Past expenses and splits are kept. You will no longer be able to choose it for new expenses. You can restore it later.',
+  'categoryUi.edit.archiveConfirm': 'Archive',
+  'categoryUi.edit.restoreTitle': 'Restore this category?',
+  'categoryUi.edit.restoreMessage': 'You will be able to choose it for new expenses again.',
+  'categoryUi.edit.restoreConfirm': 'Restore',
+  'categoryUi.edit.titleAdd': 'Add category',
+  'categoryUi.edit.titleEdit': 'Edit category',
+  'categoryUi.edit.name': 'Name',
+  'categoryUi.edit.namePlaceholder': 'e.g. Beauty',
+  'categoryUi.edit.noOpenMonth': "There is no open month, so you can't change the splits.",
+  'categoryUi.edit.noRuleForMonth': 'This category has no split for {month}.',
+  'categoryUi.edit.monthLocked': "The split for {month} can't be changed.",
+  'categoryUi.edit.newNote': 'The split starts out equal. After you add the category, you can change it from the list.',
+  'categoryUi.edit.icon': 'Icon',
+  'categoryUi.edit.color': 'Color',
+  'categoryUi.edit.archiveButton': 'Archive this category',
+  'categoryUi.edit.restoreButton': 'Restore this category',
+  'categoryUi.edit.archiveNote': 'Past expenses are kept. You will no longer be able to choose it for new expenses.',
+  'categoryUi.edit.submitAdd': 'Add',
+  'categoryUi.edit.submitSave': 'Save',
+
+  'categoryUi.share.headingRatio': 'Split (from {month})',
+  'categoryUi.share.headingOverCap': 'Split for the amount over the cap (from {month})',
+  'categoryUi.share.presetNote': '{name}: {percent}%',
+  'categoryUi.share.percentOf': "{name}'s share (percent)",
+  'categoryUi.share.equalize': 'Make equal',
+  'categoryUi.share.capSwitch': 'Set a cap',
+  'categoryUi.share.capNote':
+    'Until the monthly total reaches the cap, the person you choose pays the full amount. The amount over the cap is split using the ratio above.',
+  'categoryUi.share.capPayer': 'Person who pays up to the cap',
+  'categoryUi.share.capAmount': 'Cap (per month, {currency})',
+  'categoryUi.share.capPlaceholder': 'e.g. 100',
+};

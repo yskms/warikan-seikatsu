@@ -5,6 +5,8 @@ export const common: Translation<typeof ja> = {
   'common.cancel': 'Cancel',
   'common.back': 'Back',
   'common.close': 'Close',
+  'common.discard': 'Discard',
+  'common.save': 'Save',
   'common.retry': 'Try again',
   'common.loading': 'Loading',
   'common.signOut': 'Sign out',

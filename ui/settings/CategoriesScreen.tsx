@@ -28,6 +28,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { categoryService } from '../../platform/categoryService.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
@@ -177,10 +178,10 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
         exitReorder();
         return;
       }
-      Alert.alert('並べ替えを破棄しますか？', '変えた並びは保存されません。', [
-        { text: '並べ替えを続ける', style: 'cancel' },
+      Alert.alert(t('categoryUi.list.reorderDiscardTitle'), t('categoryUi.list.reorderDiscardMessage'), [
+        { text: t('categoryUi.list.reorderKeep'), style: 'cancel' },
         {
-          text: '破棄する',
+          text: t('common.discard'),
           style: 'destructive',
           onPress: () => {
             // 外れたあとに開いたままだったダイアログから、何もしない（`ui/useMounted.ts`）
@@ -215,7 +216,7 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
     // 動かした行は、押したボタンの位置から離れる。スクリーンリーダーには、移った位置を伝える
     const row = view?.active.find((candidate) => candidate.categoryId === reorder[index]);
     if (row !== undefined) {
-      AccessibilityInfo.announceForAccessibility(`${row.name}を${next.indexOf(row.categoryId) + 1}番目に移しました`);
+      AccessibilityInfo.announceForAccessibility(t('categoryUi.list.moved', { name: row.name, position: next.indexOf(row.categoryId) + 1 }));
     }
   }
 
@@ -252,7 +253,7 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
           : current,
       );
       setReorder(null);
-      AccessibilityInfo.announceForAccessibility('並べ替えを保存しました');
+      AccessibilityInfo.announceForAccessibility(t('categoryUi.list.orderSaved'));
     } catch (e) {
       // 外れたあと（セッション切れ）は、何も続けない（読み直しの通信を、余分に出さない）
       if (!mounted.current) return;
@@ -296,24 +297,24 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          {reorder !== null ? '並べ替え' : 'カテゴリと負担割合'}
+          {reorder !== null ? t('categoryUi.list.reorderTitle') : t('settings.row.categories')}
         </Text>
       </View>
 
       {load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => void reload()} />
+          <PrimaryButton label={t('common.retry')} onPress={() => void reload()} />
         </View>
       ) : data !== null && view !== null ? (
         <>
@@ -327,7 +328,7 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
             {reorder !== null ? (
               <>
                 <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  上下の矢印で、並びを変えます。この並びは、支出を登録するときのカテゴリの並びになります（グループのみんなで共通です）。
+                  {t('categoryUi.list.reorderNote')}
                 </Text>
                 {reorderError !== null ? (
                   <Text style={[styles.error, { color: colors.error }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
@@ -356,12 +357,12 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
               <>
                 {data.month === null ? (
                   <Text style={[styles.note, { color: colors.textSecondary }]}>
-                    締めていない月がないため、負担割合は変えられません。カテゴリの名前などは、変えられます。
+                    {t('categoryUi.list.noOpenMonth')}
                   </Text>
                 ) : (
                   <View style={styles.monthBlock}>
                     <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                      {formatMonth(data.month)}の負担割合
+                      {t('categoryUi.list.monthHeading', { month: formatMonth(data.month) })}
                     </Text>
                     {view.months.length > 1 ? (
                       <Chips
@@ -377,7 +378,7 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
                       </Text>
                     ) : null}
                     {data.shares !== null && !data.shares.editable ? (
-                      <Text style={[styles.note, { color: colors.textSecondary }]}>この月の割合は、変えられません。</Text>
+                      <Text style={[styles.note, { color: colors.textSecondary }]}>{t('categoryUi.list.monthLocked')}</Text>
                     ) : null}
                   </View>
                 )}
@@ -388,15 +389,15 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
                   ))}
                 </View>
 
-                <PrimaryButton label="カテゴリを追加" variant="secondary" disabled={switching} onPress={() => openEdit(null)} />
+                <PrimaryButton label={t('categoryUi.list.add')} variant="secondary" disabled={switching} onPress={() => openEdit(null)} />
                 {view.active.length >= 2 ? (
-                  <PrimaryButton label="並べ替え" variant="secondary" disabled={switching || refreshing} onPress={startReorder} />
+                  <PrimaryButton label={t('categoryUi.list.reorderButton')} variant="secondary" disabled={switching || refreshing} onPress={startReorder} />
                 ) : null}
 
                 {view.archived.length > 0 ? (
                   <View style={styles.archivedBlock}>
                     <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                      使わないカテゴリ
+                      {t('categoryUi.list.archivedHeading')}
                     </Text>
                     <View style={styles.list}>
                       {view.archived.map((row) => (
@@ -407,8 +408,7 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
                 ) : null}
 
                 <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  負担割合の変更は、選んだ月とそれ以降の月に反映されます。締めた月は変わりません。
-                  メンバーが増えたり減ったりして均等に戻した月は、そのままです。
+                  {t('categoryUi.list.footer')}
                 </Text>
               </>
             )}
@@ -417,8 +417,8 @@ export function CategoriesScreen({ groupId }: { groupId: string }) {
           {reorder !== null ? (
             // 下端に置く（カテゴリが多いと、一覧の下までスクロールしないと届かなくなる）。文字を大きくしたときのため、縦に並べる
             <View style={[styles.bar, { borderTopColor: colors.border, backgroundColor: colors.background }]}>
-              <PrimaryButton label="保存" busy={saving} disabled={!changed} onPress={() => void saveReorder()} />
-              <PrimaryButton label="キャンセル" variant="secondary" disabled={saving} onPress={exitReorder} />
+              <PrimaryButton label={t('common.save')} busy={saving} disabled={!changed} onPress={() => void saveReorder()} />
+              <PrimaryButton label={t('common.cancel')} variant="secondary" disabled={saving} onPress={exitReorder} />
             </View>
           ) : null}
         </>
@@ -432,8 +432,8 @@ function CategoryRowView({ row, disabled, onPress }: { row: CategoryRow; disable
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={row.archived ? `${row.summary}、使わないカテゴリ` : row.summary}
-      accessibilityHint="編集します"
+      accessibilityLabel={row.archived ? formats().list([row.summary, t('categoryUi.list.archivedLabel')]) : row.summary}
+      accessibilityHint={t('categoryUi.list.rowHint')}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -478,8 +478,8 @@ function ReorderRowView({
       <Text style={[styles.rowName, styles.rowBody, { color: colors.textPrimary }]} numberOfLines={1}>
         {row.name}
       </Text>
-      <MoveButton label={`${row.name}を上へ`} icon="chevron-up" disabled={disabled || first} onPress={() => onMove('up')} />
-      <MoveButton label={`${row.name}を下へ`} icon="chevron-down" disabled={disabled || last} onPress={() => onMove('down')} />
+      <MoveButton label={t('categoryUi.list.moveUp', { name: row.name })} icon="chevron-up" disabled={disabled || first} onPress={() => onMove('up')} />
+      <MoveButton label={t('categoryUi.list.moveDown', { name: row.name })} icon="chevron-down" disabled={disabled || last} onPress={() => onMove('down')} />
     </View>
   );
 }

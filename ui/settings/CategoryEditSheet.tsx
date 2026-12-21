@@ -34,6 +34,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { categoryService } from '../../platform/categoryService.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { newId } from '../../platform/randomId.ts';
@@ -146,7 +147,7 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
         if (cancelled) return;
         const ctx = contextOf(data, categoryId);
         if (ctx === null) {
-          setLoad({ status: 'error', message: 'このカテゴリを確認できませんでした。戻って、もう一度お試しください。' });
+          setLoad({ status: 'error', message: t('categoryUi.edit.loadError') });
           return;
         }
         const draft = initialDraft(data, ctx);
@@ -181,10 +182,10 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
       }
       if (!dirty.current) return;
       event.preventDefault();
-      Alert.alert('変更を破棄しますか？', unsavedNote(), [
-        { text: '編集を続ける', style: 'cancel' },
+      Alert.alert(t('categoryUi.edit.discardTitle'), unsavedNote(), [
+        { text: t('categoryUi.edit.keep'), style: 'cancel' },
         {
-          text: '破棄する',
+          text: t('common.discard'),
           style: 'destructive',
           onPress: () => {
             if (!mounted.current) return;
@@ -306,9 +307,9 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
       if (plan.shares !== null && data.month !== null) {
         const result = await categoryService.saveShare(groupId, data.month, editing.id, plan.shares);
         if (result.overriddenMonths.length > 0) {
-          const months = result.overriddenMonths.map(formatMonth).join('、');
+          const months = formats().list(result.overriddenMonths.map(formatMonth));
           await new Promise<void>((resolve) => {
-            Alert.alert('保存しました', `${months}には、別の設定があるため、変えていません。`, [{ text: 'OK', onPress: () => resolve() }], {
+            Alert.alert(t('categoryUi.edit.overriddenTitle'), t('categoryUi.edit.overriddenMessage', { months }), [{ text: 'OK', onPress: () => resolve() }], {
               onDismiss: () => resolve(),
             });
           });
@@ -322,16 +323,16 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
     if (ctx?.editing == null) return;
     if (blockedInDemo()) return;
     const editing = ctx.editing;
-    const title = archived ? 'このカテゴリを使わなくしますか？' : 'このカテゴリをまた使いますか？';
+    const title = archived ? t('categoryUi.edit.archiveTitle') : t('categoryUi.edit.restoreTitle');
     const base = archived
-      ? '過去の支出と割合は残ります。新しい支出では選べなくなります。あとから、また使えるようにできます。'
-      : '新しい支出で、選べるようになります。';
+      ? t('categoryUi.edit.archiveMessage')
+      : t('categoryUi.edit.restoreMessage');
     // 入力を直したあとに押すと、そのまま閉じて、直した内容は保存されない（破棄の確認は出ない）ので、ここで伝える
     const body = dirty.current ? `${base}\n\n${unsavedNote()}` : base;
     Alert.alert(title, body, [
-      { text: 'キャンセル', style: 'cancel' },
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: archived ? '使わなくする' : 'また使う',
+        text: archived ? t('categoryUi.edit.archiveConfirm') : t('categoryUi.edit.restoreConfirm'),
         style: archived ? 'destructive' : 'default',
         onPress: () => {
           void run(async () => {
@@ -343,7 +344,7 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
     ]);
   }
 
-  const title = categoryId === null ? 'カテゴリを追加' : 'カテゴリを編集';
+  const title = categoryId === null ? t('categoryUi.edit.titleAdd') : t('categoryUi.edit.titleEdit');
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -353,7 +354,7 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="閉じる"
+          accessibilityLabel={t('common.close')}
           hitSlop={8}
           disabled={busy}
           onPress={() => router.back()}
@@ -365,27 +366,27 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
 
       {load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
-          <PrimaryButton label="閉じる" variant="secondary" onPress={() => router.back()} />
+          <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
+          <PrimaryButton label={t('common.close')} variant="secondary" onPress={() => router.back()} />
         </View>
       ) : ctx !== null && draft !== null ? (
         // アプリは edge-to-edge なので、Androidでも `padding` を指定する（CLAUDE.md）
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <TextField
-              label="名前"
+              label={t('categoryUi.edit.name')}
               value={draft.name}
               onChangeText={(name) => update({ ...draft, name })}
               maxLength={MAX_CATEGORY_NAME_LENGTH * 2}
               editable={!busy}
-              placeholder="例: 美容"
+              placeholder={t('categoryUi.edit.namePlaceholder')}
             />
 
             {canEditShares(ctx) && load.data.month !== null ? (
@@ -400,19 +401,19 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
             ) : ctx.editing !== null ? (
               <Text style={[styles.note, { color: colors.textSecondary }]}>
                 {load.data.month === null
-                  ? '締めていない月がないため、負担割合は変えられません。'
+                  ? t('categoryUi.edit.noOpenMonth')
                   : ctx.rule === null
-                    ? `${formatMonth(load.data.month)}には、このカテゴリの負担割合がありません。`
-                    : `${formatMonth(load.data.month)}の負担割合は、変えられません。`}
+                    ? t('categoryUi.edit.noRuleForMonth', { month: formatMonth(load.data.month) })
+                    : t('categoryUi.edit.monthLocked', { month: formatMonth(load.data.month) })}
               </Text>
             ) : (
               <Text style={[styles.note, { color: colors.textSecondary }]}>
-                負担割合は、はじめは均等になります。追加したあと、一覧から変えられます。
+                {t('categoryUi.edit.newNote')}
               </Text>
             )}
 
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>アイコン</Text>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>{t('categoryUi.edit.icon')}</Text>
               <View style={styles.grid} accessibilityRole="radiogroup">
                 {CATEGORY_ICON_KEYS.map((key) => (
                   <Swatch
@@ -429,7 +430,7 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
             </View>
 
             <View style={styles.section}>
-              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>色</Text>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>{t('categoryUi.edit.color')}</Text>
               <View style={styles.grid} accessibilityRole="radiogroup">
                 {CATEGORY_COLOR_KEYS.map((key) => (
                   <Swatch
@@ -448,14 +449,14 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
             {ctx.editing !== null ? (
               <View style={styles.section}>
                 <PrimaryButton
-                  label={ctx.editing.archived ? 'このカテゴリをまた使う' : 'このカテゴリを使わない'}
+                  label={ctx.editing.archived ? t('categoryUi.edit.restoreButton') : t('categoryUi.edit.archiveButton')}
                   variant="secondary"
                   disabled={busy}
                   onPress={() => confirmArchive(!ctx.editing!.archived)}
                 />
                 {!ctx.editing.archived ? (
                   <Text style={[styles.note, { color: colors.textSecondary }]}>
-                    過去の支出は残ります。新しい支出では選べなくなります。
+                    {t('categoryUi.edit.archiveNote')}
                   </Text>
                 ) : null}
               </View>
@@ -468,8 +469,8 @@ export function CategoryEditSheet({ groupId, categoryId, month }: CategoryEditSh
                 {error}
               </Text>
             ) : null}
-            <PrimaryButton label={categoryId === null ? '追加する' : '保存する'} busy={busy} onPress={save} />
-            <PrimaryButton label="キャンセル" variant="secondary" disabled={busy} onPress={() => router.back()} />
+            <PrimaryButton label={categoryId === null ? t('categoryUi.edit.submitAdd') : t('categoryUi.edit.submitSave')} busy={busy} onPress={save} />
+            <PrimaryButton label={t('common.cancel')} variant="secondary" disabled={busy} onPress={() => router.back()} />
           </View>
         </KeyboardAvoidingView>
       ) : null}
@@ -503,7 +504,9 @@ function ShareEditor({
   return (
     <View style={styles.section}>
       <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-        {draft.capEnabled ? `上限を超えた分の割合（${formatMonth(month)}から）` : `負担割合（${formatMonth(month)}から）`}
+        {draft.capEnabled
+          ? t('categoryUi.share.headingOverCap', { month: formatMonth(month) })
+          : t('categoryUi.share.headingRatio', { month: formatMonth(month) })}
       </Text>
 
       {two ? (
@@ -511,7 +514,7 @@ function ShareEditor({
           options={RATIO_PRESETS.map((basisPoints) => ({
             key: String(basisPoints),
             label: `${basisPoints / 1000}:${(10000 - basisPoints) / 1000}`,
-            note: `${nameOf(ctx.memberOrder[0]!)}が${basisPoints / 100}%`,
+            note: t('categoryUi.share.presetNote', { name: nameOf(ctx.memberOrder[0]!), percent: basisPoints / 100 }),
           }))}
           selected={selectedPreset === undefined ? null : String(selectedPreset)}
           disabled={disabled}
@@ -529,7 +532,7 @@ function ShareEditor({
               {name}
             </Text>
             <TextInput
-              accessibilityLabel={`${name}の割合（パーセント）`}
+              accessibilityLabel={t('categoryUi.share.percentOf', { name })}
               value={draft.percents[memberId] ?? ''}
               onChangeText={(text) => onChange(setPercentText(draft, ctx, memberId, text))}
               editable={!disabled}
@@ -544,18 +547,18 @@ function ShareEditor({
       })}
 
       {!two ? (
-        <PrimaryButton label="均等にする" variant="secondary" compact disabled={disabled} onPress={() => onChange(applyEqual(draft, ctx))} />
+        <PrimaryButton label={t('categoryUi.share.equalize')} variant="secondary" compact disabled={disabled} onPress={() => onChange(applyEqual(draft, ctx))} />
       ) : null}
 
       <View style={styles.switchRow}>
         <View style={styles.switchText}>
-          <Text style={[styles.switchLabel, { color: colors.textPrimary }]}>上限額をつける</Text>
+          <Text style={[styles.switchLabel, { color: colors.textPrimary }]}>{t('categoryUi.share.capSwitch')}</Text>
           <Text style={[styles.note, { color: colors.textSecondary }]}>
-            月の合計が上限額までは、選んだ人が全額を負担します。超えた分を、上の割合で分けます。
+            {t('categoryUi.share.capNote')}
           </Text>
         </View>
         <Switch
-          accessibilityLabel="上限額をつける"
+          accessibilityLabel={t('categoryUi.share.capSwitch')}
           value={draft.capEnabled}
           disabled={disabled}
           onValueChange={(on) => onChange(on ? enableCap(draft, ctx) : disableCap(draft))}
@@ -564,7 +567,7 @@ function ShareEditor({
 
       {draft.capEnabled ? (
         <View style={styles.section}>
-          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>上限まで負担する人</Text>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>{t('categoryUi.share.capPayer')}</Text>
           <Chips
             wrap
             options={ctx.memberOrder.map((id) => ({ key: id, label: nameOf(id) }))}
@@ -573,14 +576,14 @@ function ShareEditor({
             onSelect={(id) => onChange(setCapMember(draft, ctx, id))}
           />
           <TextField
-            label={`上限額（月あたり。${ctx.currencyCode}）`}
+            label={t('categoryUi.share.capAmount', { currency: ctx.currencyCode })}
             value={draft.capAmount}
             onChangeText={(capAmount) => onChange({ ...draft, capAmount: capAmount.replace(/,/g, '.').replace(/[^0-9.]/g, '') })}
             editable={!disabled}
             // 小数のある通貨（USDなど）は、小数点のある数字キーボード
             keyboardType={ctx.minorUnit > 0 ? 'decimal-pad' : 'number-pad'}
             maxLength={16}
-            placeholder="例: 10000"
+            placeholder={t('categoryUi.share.capPlaceholder')}
           />
         </View>
       ) : null}
