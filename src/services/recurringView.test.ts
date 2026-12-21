@@ -9,7 +9,7 @@ import type { RecurringExpense } from '../domain/recurring.ts';
 import {
   buildRecurringNotices,
   buildRecurringSections,
-  CATEGORY_ARCHIVED_TEXT,
+  categoryArchivedText,
   dayNote,
   dayText,
   describeSplit,
@@ -140,7 +140,7 @@ describe('buildRecurringSections', () => {
     const sections = buildRecurringSections(data([item({ categoryId: 'c2', categoryArchived: true })]));
     assert.equal(sections.paused.length, 0);
     const [row] = sections.active;
-    assert.equal(row.statusText, CATEGORY_ARCHIVED_TEXT);
+    assert.equal(row.statusText, categoryArchivedText());
     assert.equal(row.attention, true);
   });
 

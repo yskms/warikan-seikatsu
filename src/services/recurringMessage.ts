@@ -4,6 +4,7 @@
 // （`ui/AuthStateProvider.tsx`）ので、ここの文言は、ほとんど見えない。
 import type { RecurringSaved, UpdateRecurringRequest } from '../domain/recurring.ts';
 import { AuthError } from '../repositories/authError.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { RecurringRejectedError } from '../repositories/recurringRepository.ts';
 
 /**
@@ -11,8 +12,6 @@ import { RecurringRejectedError } from '../repositories/recurringRepository.ts';
  * （伝えないと、登録できなかったと思ってシートを閉じる）。
  */
 export type RecurringWriteAction = 'create' | 'create-update' | 'update' | 'pause' | 'resume' | 'remove';
-
-const CREATED_BUT_NOT_UPDATED = '固定費は登録されましたが、直した内容を反映できていません。';
 
 function codeOf(error: unknown): string {
   return error instanceof AuthError ? error.code : 'unexpected';
@@ -38,64 +37,67 @@ export function saveRecurringErrorMessage(
   context: RecurringSaveContext = {},
 ): string {
   if (action === 'create-update') {
-    return `${CREATED_BUT_NOT_UPDATED}${saveRecurringErrorMessage(error, 'update', memberName, context)}`;
+    return sentences(t('recurring.createdButNotUpdated'), saveRecurringErrorMessage(error, 'update', memberName, context));
   }
-  const verb = action === 'remove' ? '削除' : action === 'pause' ? '止める操作' : action === 'resume' ? '再開' : '保存';
+  const verb =
+    action === 'remove'
+      ? t('recurring.verb.remove')
+      : action === 'pause'
+        ? t('recurring.verb.pause')
+        : action === 'resume'
+          ? t('recurring.verb.resume')
+          : t('recurring.verb.save');
   if (error instanceof RecurringRejectedError) {
     switch (error.reason) {
       case 'conflict':
         // 読み直して1回やり直しても、他のメンバーの書き込みと競合した（docs/backend-design.md 8章）
         return action === 'pause' || action === 'resume' || action === 'remove'
-          ? '他のメンバーが更新しました。画面を閉じて、固定費の一覧で状態を確認してください。'
-          : `他のメンバーが更新しました。もう一度${verb}してください。`;
+          ? t('recurring.error.conflictClose')
+          : t('recurring.error.conflict', { verb });
       case 'member_not_available': {
         const memberId = error.memberId;
         const name = memberId === null ? undefined : memberName(memberId);
         const asPayer = memberId !== null && memberId === context.payerMemberId;
         const inSplit = memberId !== null && (context.splitMemberIds ?? []).includes(memberId);
-        const who = name === undefined ? '使えないメンバー' : `${name}さん`;
-        if (asPayer && inSplit) return `${who}は、支払う人にも負担の対象にもできません。支払う人と負担の分け方を変えてください。`;
-        if (asPayer) return `${who}は、支払う人にできません。支払う人を選び直してください。`;
-        return name === undefined
-          ? '負担の対象に、使えないメンバーが含まれています。負担の分け方を変えてください。'
-          : `${name}さんは負担の対象にできません。負担の分け方を変えてください。`;
+        const who = name === undefined ? t('recurring.error.memberUnnamed') : t('recurring.error.memberNamed', { name });
+        if (asPayer && inSplit) return t('recurring.error.memberAsPayerAndSplit', { who });
+        if (asPayer) return t('recurring.error.memberAsPayer', { who });
+        return name === undefined ? t('recurring.error.memberUnnamedInSplit') : t('recurring.error.memberNamedInSplit', { name });
       }
       case 'category_not_available':
-        return 'このカテゴリは、使わない設定になっています。別のカテゴリを選ぶか、カテゴリを「また使う」に戻してください。';
+        return t('recurring.error.categoryNotAvailable');
       case 'currency_mismatch':
-        return 'グループの通貨が変わりました。シートを閉じて、開き直してください。';
+        return t('recurring.error.currencyMismatch');
       case 'too_many_recurring_expenses':
-        return '登録できる固定費の数の上限に達しました。使わない固定費を削除してから、もう一度お試しください（まだ一度も支出を作っていない固定費は、削除できます）。';
+        return t('recurring.error.tooMany');
       case 'recurring_expense_in_use':
-        return '支出をすでに作った固定費は、削除できません。「止める」か、終了する月を決めてください。';
+        return t('recurring.error.inUse');
       case 'not_found':
-        return action === 'remove'
-          ? 'この固定費は、すでに削除されています。シートを閉じて、一覧で確認してください。'
-          : 'この固定費は、すでに削除されたか、見られない状態です。シートを閉じて、一覧で確認してください。';
+        return action === 'remove' ? t('recurring.error.notFoundRemove') : t('recurring.error.notFound');
       case 'forbidden':
-        return 'このグループでは、固定費を登録・変更できません。';
+        return t('recurring.error.forbidden');
       default:
         // 400（形の違う入力）など。入力は画面で検査済みなので、残るのは、アプリとサーバーの食い違い
-        return `${verb}できませんでした。アプリを最新の版に更新して、お試しください。`;
+        return t('recurring.error.invalidRequest', { verb });
     }
   }
   switch (codeOf(error)) {
     case 'network':
-      return '通信できませんでした。入力内容はそのままです。電波のよいところで、もう一度お試しください。';
+      return t('recurring.error.network');
     case 'unavailable':
-      return 'サーバーが混み合っています。入力内容はそのままです。しばらくしてから、もう一度お試しください。';
+      return t('recurring.error.serverBusy');
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
     case 'invalid-request':
-      return `${verb}できませんでした。アプリを最新の版に更新して、お試しください。`;
+      return t('recurring.error.invalidRequest', { verb });
     case 'invalid-response':
       // 応答が読めない。サーバーでは済んでいるかもしれない。同じ内容でやり直しても、二重にはならない
-      return `結果を確認できませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度${action === 'pause' ? '操作' : verb}しても、二重にはなりません。`;
+      return t('recurring.error.invalidResponse', { verb: action === 'pause' ? t('recurring.verb.pauseRetry') : verb });
     default:
-      return `${verb}できませんでした。時間をおいて、もう一度お試しください。`;
+      return t('recurring.error.generic', { verb });
   }
 }
 
@@ -120,5 +122,5 @@ export function skippedNotice(change: 'create' | UpdateRecurringRequest, saved: 
     change.dayOfMonth !== undefined ||
     change.startMonth !== undefined ||
     change.endMonth !== undefined;
-  return relevant ? { title: '今月の分は作られません', body: '必要なら、支出を直接登録してください。' } : null;
+  return relevant ? { title: t('recurring.skipped.title'), body: t('recurring.skipped.body') } : null;
 }

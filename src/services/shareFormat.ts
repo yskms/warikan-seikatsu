@@ -8,6 +8,7 @@
 // - 2人の「5:5」は、10%単位の割合なので「5:5」と出す（「均等」にしない。割合を選ぶボタンも「5:5」）
 // 並びは、呼び出し側が決めた表示順（自分が先）。
 import { BASIS_POINTS_TOTAL } from '../domain/categoryShare.ts';
+import { t } from '../i18n/index.ts';
 
 /** 1万分率を%で。整数の%はそのまま、端数は小数第2位まで（末尾の0は落とす）。`3334` → `33.34%`、`6500` → `65%`。 */
 export function formatPercent(basisPoints: number): string {
@@ -23,6 +24,11 @@ function isEqualSplit(basisPoints: readonly number[]): boolean {
   return total === BASIS_POINTS_TOTAL && Math.max(...basisPoints) - Math.min(...basisPoints) <= 1;
 }
 
+/** 「均等」の文字（3人以上で、ほぼ均等なときの割合の文字）。 */
+export function equalRatioText(): string {
+  return t('home.share.equal');
+}
+
 /** 割合の文字。`basisPoints` は表示順。 */
 export function formatShareRatio(basisPoints: readonly number[]): string {
   if (basisPoints.length === 0) return '';
@@ -32,6 +38,6 @@ export function formatShareRatio(basisPoints: readonly number[]): string {
     if (first % 1000 === 0 && second % 1000 === 0) return `${first / 1000}:${second / 1000}`;
     return `${formatPercent(first)} : ${formatPercent(second)}`;
   }
-  if (isEqualSplit(basisPoints)) return '均等';
+  if (isEqualSplit(basisPoints)) return equalRatioText();
   return basisPoints.map(formatPercent).join(' / ');
 }

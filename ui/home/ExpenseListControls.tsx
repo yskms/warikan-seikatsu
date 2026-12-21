@@ -7,7 +7,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  EXPENSE_SORT_OPTIONS,
+  expenseSortOptions,
   expenseSortLabel,
   showFilterGroup,
   type ExpenseFilter,
@@ -149,7 +149,7 @@ export function ExpenseSortButton({ sort, onChange }: { sort: ExpenseSort; onCha
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
               並べ替え
             </Text>
-            {EXPENSE_SORT_OPTIONS.map((option) => {
+            {expenseSortOptions().map((option) => {
               const selected = option.value === sort;
               return (
                 <Pressable

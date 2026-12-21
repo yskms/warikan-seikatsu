@@ -7,12 +7,12 @@ import { describe, it } from 'node:test';
 import type { GroupDetail, GroupMember } from '../domain/group.ts';
 import type { MonthList, MonthView } from '../domain/month.ts';
 import {
-  ALREADY_CLOSED_TEXT,
+  alreadyClosedText,
   buildCloseConfirm,
-  CLOSE_LABEL,
-  CLOSE_NOTICE,
-  DELETE_GROUP_CLOSE_LABEL,
-  DELETE_GROUP_WARNING,
+  closeLabel,
+  closeNotice,
+  deleteGroupCloseLabel,
+  deleteGroupWarning,
 } from './closeView.ts';
 
 const member = (id: string, displayName: string, patch: Partial<GroupMember> = {}): GroupMember => ({
@@ -78,7 +78,7 @@ describe('buildCloseConfirm', () => {
     assert.equal(model.statusText, null);
     assert.deepEqual(model.lines.map((line) => [line.fromName, line.toName, line.amountText]), [['彼女', 'あなた', '¥13,450']]);
     assert.equal(model.emptyText, null);
-    assert.equal(model.notice, CLOSE_NOTICE);
+    assert.equal(model.notice, closeNotice());
     assert.equal(model.midMonthNote, null);
     assert.deepEqual(model.leaveNotes, []);
   });
@@ -182,7 +182,7 @@ describe('buildCloseConfirm', () => {
       summary: closed,
     });
     assert.equal(model.state, 'closed');
-    assert.equal(model.statusText, ALREADY_CLOSED_TEXT);
+    assert.equal(model.statusText, alreadyClosedText());
     // 締めた結果の送金や、月の途中・脱退の注意は、出さない（確認の対象ではない）
     assert.deepEqual(model.lines, []);
     assert.equal(model.midMonthNote, null);
@@ -197,8 +197,8 @@ describe('buildCloseConfirm', () => {
     });
     assert.equal(model.state, 'ready', '締めるボタンは押せる（確認ダイアログを挟む）');
     assert.equal(model.deletesGroup, true);
-    assert.equal(model.deleteWarning, DELETE_GROUP_WARNING);
-    assert.equal(model.closeLabel, DELETE_GROUP_CLOSE_LABEL);
+    assert.equal(model.deleteWarning, deleteGroupWarning());
+    assert.equal(model.closeLabel, deleteGroupCloseLabel());
     assert.deepEqual(model.deleteConfirm, {
       title: 'グループを削除して脱退しますか？',
       message: 'このグループの支出・精算の記録はすべて削除され、元に戻せません。',
@@ -218,7 +218,7 @@ describe('buildCloseConfirm', () => {
     assert.equal(model.deletesGroup, false);
     assert.equal(model.deleteWarning, null);
     assert.equal(model.deleteConfirm, null);
-    assert.equal(model.closeLabel, CLOSE_LABEL);
+    assert.equal(model.closeLabel, closeLabel());
   });
 
   it('開いているあいだに他のメンバーが先に締めた（closed）ときは、削除の警告を出さない', () => {
@@ -232,7 +232,7 @@ describe('buildCloseConfirm', () => {
   });
 
   it('文言に長いダッシュを含まない', () => {
-    const texts = [CLOSE_NOTICE, ALREADY_CLOSED_TEXT, DELETE_GROUP_WARNING, DELETE_GROUP_CLOSE_LABEL];
+    const texts = [closeNotice(), alreadyClosedText(), deleteGroupWarning(), deleteGroupCloseLabel()];
     for (const text of texts) assert.ok(!/[—―⸺⸻]/.test(text), text);
   });
 });

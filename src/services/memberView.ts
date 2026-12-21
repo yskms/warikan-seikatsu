@@ -2,6 +2,7 @@
 // 人数の判定・脱退の確定の判断はしない（`canInvite`・各メンバーの `status` は、サーバーの値。CLAUDE.md）。
 import type { GroupDetail, GroupMember } from '../domain/group.ts';
 import type { Invite } from '../domain/invite.ts';
+import { t } from '../i18n/index.ts';
 import { formatMonthShort, nextMonth } from './dateFormat.ts';
 import { memberInitial } from './homeView.ts';
 
@@ -37,15 +38,16 @@ export function memberStatusLabel(
     case 'active': {
       if (member.leaveRequestedMonth === null) return null;
       const month = formatMonthShort(member.leaveRequestedMonth);
-      if (member.leaveEffective) return `${month}で脱退が確定`;
+      if (member.leaveEffective) return t('member.status.leaveEffective', { month });
       const next = nextMonth(member.leaveRequestedMonth);
-      const confirmDay = next === null ? '翌月1日' : `${formatMonthShort(next)}1日`;
-      return `${month}で脱退予定（${month}を締めるか、${confirmDay}に確定）`;
+      const confirmDay =
+        next === null ? t('member.status.confirmDayNext') : t('member.status.confirmDay', { month: formatMonthShort(next) });
+      return t('member.status.leaveRequested', { month, confirmDay });
     }
     case 'leaving':
-      return '脱退が確定（精算が残っています）';
+      return t('member.status.leaving');
     case 'left':
-      return '脱退済み';
+      return t('member.status.left');
     case 'deleted':
       // 名前は、サーバーが「削除されたユーザー」にしている。文言を重ねない
       return null;
@@ -101,7 +103,7 @@ export function buildInviteSection(group: Pick<GroupDetail, 'memberId' | 'member
   return {
     visible: true,
     canInvite: false,
-    note: full ? `1つのグループは${group.maxMembers}人までです。` : 'いまは、招待できません。',
+    note: full ? t('member.invite.full', { max: group.maxMembers }) : t('member.invite.unavailable'),
   };
 }
 
@@ -113,16 +115,16 @@ const MINUTE = 60_000;
  */
 export function formatInviteExpiry(expiresAt: number, now: number): string {
   const left = expiresAt - now;
-  if (left <= 0) return '期限切れ';
-  if (left < MINUTE) return 'まもなく期限切れ';
+  if (left <= 0) return t('member.expiry.expired');
+  if (left < MINUTE) return t('member.expiry.soon');
   const minutes = Math.ceil(left / MINUTE);
   if (minutes >= 24 * 60) {
     const days = Math.floor(minutes / (24 * 60));
     const hours = Math.floor((minutes % (24 * 60)) / 60);
-    return hours === 0 ? `あと${days}日` : `あと${days}日${hours}時間`;
+    return hours === 0 ? t('member.expiry.days', { days }) : t('member.expiry.daysHours', { days, hours });
   }
-  if (minutes >= 60) return `あと${Math.floor(minutes / 60)}時間`;
-  return `あと${minutes}分`;
+  if (minutes >= 60) return t('member.expiry.hours', { hours: Math.floor(minutes / 60) });
+  return t('member.expiry.minutes', { minutes });
 }
 
 /** 招待の一覧の並び（新しく発行したものが上）。 */

@@ -4,6 +4,7 @@
 // 読み込みの失敗は、ホームと同じ文言（`loadHomeErrorMessage`）。
 import { AuthError } from '../repositories/authError.ts';
 import { GroupRejectedError } from '../repositories/groupRepository.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { AVATAR_TEXT_UNUSABLE } from './avatarText.ts';
 import type { SaveStep } from './groupSettingsSave.ts';
 
@@ -54,12 +55,12 @@ export function saveResultUnknown(error: unknown): boolean {
 function failedHead(step: SaveStep, saved: boolean, meNotSent: boolean): string {
   if (step === 'group') {
     return meNotSent
-      ? 'グループ名・通貨を保存できませんでした。自分の設定も、まだ保存していません。'
-      : 'グループ名・通貨を保存できませんでした。';
+      ? t('groupSettings.failed.groupAndMeNotSent')
+      : t('groupSettings.failed.group');
   }
   return saved
-    ? 'グループ名・通貨は保存しました。自分の設定を保存できませんでした。'
-    : '自分の設定を保存できませんでした。';
+    ? t('groupSettings.failed.meAfterGroup')
+    : t('groupSettings.failed.me');
 }
 
 /** 保存できなかったときの文言。`step` は失敗した段階、`saved` は、その前に済んだ段階があるか、`meNotSent` は、送らずに止めた段階があるか（`SaveResult`）。 */
@@ -67,37 +68,37 @@ export function saveErrorMessage(error: unknown, step: SaveStep, saved: boolean,
   const failed = failedHead(step, saved, meNotSent);
   switch (codeOf(error)) {
     case 'network':
-      return `${failed}通信できませんでした。電波のよいところで、もう一度お試しください。`;
+      return sentences(failed, t('error.network'));
     case 'unavailable':
-      return `${failed}サーバーが混み合っています。しばらくしてから、もう一度お試しください。`;
+      return sentences(failed, t('error.serverBusy'));
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
   }
   if (error instanceof GroupRejectedError) {
     // 自分の設定（表示名・色・アイコンの文字）は1回の `PATCH` なので、アイコンの文字が断られると、同時に変えた表示名・色も保存されない
-    if (rejectedAvatarText(error)) return `${failed}アイコンの文字を直して、もう一度お試しください。`;
+    if (rejectedAvatarText(error)) return sentences(failed, t('groupSettings.error.avatarText'));
     switch (error.reason) {
       case 'forbidden':
-        return `${failed}脱退が確定した人は、グループ名と通貨を変えられません。`;
+        return sentences(failed, t('groupSettings.error.forbidden'));
       case 'currency_locked':
-        return `${failed}支出・固定費・上限額つきの負担・締めた月のどれかがあるあいだは、通貨を変えられません。`;
+        return sentences(failed, t('groupSettings.error.currencyLocked'));
       case 'not_found':
-        return `${failed}このグループを開けませんでした。グループの状態が変わったかもしれません。`;
+        return sentences(failed, t('groupSettings.error.notFound'));
       case 'conflict':
-        return `${failed}他の操作と重なりました。もう一度お試しください。`;
+        return sentences(failed, t('error.conflict'));
       default:
         // 400（入力は画面で検査済みなので、アプリとサーバーの食い違い）。やり直しても直らないので、時間をおく案内はしない
-        return `${failed}アプリを最新の版に更新して、お試しください。`;
+        return sentences(failed, t('error.updateApp'));
     }
   }
   if (codeOf(error) === 'invalid-response') {
     // 応答が読めない（JSONでない200、たとえば宿のWi-Fiの認証画面）。サーバーでは、済んでいないかもしれない
-    return `${failed}サーバーの応答を読み取れませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度お試しください。`;
+    return sentences(failed, t('groupSettings.error.invalidResponse'));
   }
-  return `${failed}時間をおいて、もう一度お試しください。`;
+  return sentences(failed, t('error.tryAgainLater'));
 }
 
 /**
@@ -106,7 +107,5 @@ export function saveErrorMessage(error: unknown, step: SaveStep, saved: boolean,
  * （いま入力している名前は、保存されていない）。
  */
 export function discardNote(saved: boolean): string {
-  return saved
-    ? 'さきほど保存したグループ名・通貨は、元に戻りません。いま入力している変更は、保存されません。'
-    : '入力した内容は保存されません。';
+  return saved ? t('groupSettings.discard.partlySaved') : t('groupSettings.discard.default');
 }

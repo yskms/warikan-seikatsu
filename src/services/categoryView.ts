@@ -3,6 +3,7 @@
 import type { CategoryShareRule, CategoryShares } from '../domain/categoryShare.ts';
 import type { GroupMember } from '../domain/group.ts';
 import type { Category, MonthListItem } from '../domain/month.ts';
+import { formats, t } from '../i18n/index.ts';
 import { formatMonth } from './dateFormat.ts';
 import { formatShareRatio } from './shareFormat.ts';
 
@@ -95,9 +96,12 @@ export function capTextOf(
   ratioText: string = ratioOf(rule, ctx.memberOrder),
 ): string | null {
   if (rule.cap === null) return null;
-  const head = `月${ctx.money(rule.cap.capMinor)}まで${ctx.memberName(rule.cap.memberId)}`;
+  const money = ctx.money(rule.cap.capMinor);
+  const name = ctx.memberName(rule.cap.memberId);
   // 割合が空（割合の行が無い）のときは、「超えた分」を付けない（末尾が欠けた文字にしない）
-  return ratioText === '' ? head : `${head}、超えた分 ${ratioText}`;
+  return ratioText === ''
+    ? t('home.share.capSummaryNoRatio', { money, name })
+    : t('home.share.capSummary', { money, name, ratio: ratioText });
 }
 
 /**
@@ -123,7 +127,7 @@ export function buildCategoryRows(
       archived: category.archived,
       ratioText,
       capText,
-      summary: detail === null ? category.name : `${category.name}、${detail}`,
+      summary: detail === null ? category.name : formats().list([category.name, detail]),
     };
   });
 }

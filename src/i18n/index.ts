@@ -7,6 +7,7 @@
 // 決める前かもしれず、決めたあとに言語が変わっても、古いままになる）。関数の中で `t()` を呼ぶ。
 import { en, ja, type JaMessages, type MessageKey } from './catalog.ts';
 import { formatMessage, type Params } from './format.ts';
+import { FORMATS, type Formats } from './formats.ts';
 import { DEFAULT_LOCALE, type Locale } from './locales.ts';
 import type { ParamNames } from './types.ts';
 
@@ -34,6 +35,11 @@ type ParamArgs<K extends MessageKey> = [ParamNames<JaMessages[K]>] extends [neve
 /** いまの言語の文言。 */
 export function t<K extends MessageKey>(key: K, ...args: ParamArgs<K>): string {
   return translate(current, key, ...args);
+}
+
+/** いまの言語の書式（月名・曜日・日付・区切り。`formats.ts`）。 */
+export function formats(): Formats {
+  return FORMATS[current];
 }
 
 /** 文を並べるときの区切り（日本語は句点で終わるので、そのまま続ける。英語は、空白を挟む）。 */

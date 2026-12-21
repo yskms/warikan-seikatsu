@@ -6,9 +6,9 @@ import { describe, it } from 'node:test';
 import type { GroupMember } from '../domain/group.ts';
 import {
   buildLeaveSection,
-  CANCEL_LEAVE_BUTTON_LABEL,
-  LEAVE_AND_DELETE_BUTTON_LABEL,
-  LEAVE_BUTTON_LABEL,
+  cancelLeaveButtonLabel,
+  leaveAndDeleteButtonLabel,
+  leaveButtonLabel,
   payerRecurringNote,
 } from './leaveView.ts';
 
@@ -40,7 +40,7 @@ describe('buildLeaveSection', () => {
     const section = buildLeaveSection(group({}));
     assert.equal(section.kind, 'request');
     if (section.kind !== 'request') return;
-    assert.equal(section.buttonLabel, LEAVE_BUTTON_LABEL);
+    assert.equal(section.buttonLabel, leaveButtonLabel());
     assert.equal(section.confirm.title, 'このグループから脱退しますか？');
     assert.equal(section.confirm.confirmLabel, '脱退する');
     assert.ok(section.confirm.message.includes('確定するまでは、取り消せます'));
@@ -52,7 +52,7 @@ describe('buildLeaveSection', () => {
     const section = buildLeaveSection(group({}, true));
     assert.equal(section.kind, 'request');
     if (section.kind !== 'request') return;
-    assert.equal(section.buttonLabel, LEAVE_AND_DELETE_BUTTON_LABEL);
+    assert.equal(section.buttonLabel, leaveAndDeleteButtonLabel());
     assert.equal(section.confirm.title, 'グループを削除して脱退しますか？');
     assert.equal(section.confirm.confirmLabel, 'グループを削除して脱退');
     assert.ok(section.confirm.message.includes('すべて削除され、元に戻せません'));
@@ -63,14 +63,14 @@ describe('buildLeaveSection', () => {
   it('最後の1人かは、人数ではなく、サーバーの値だけで決める（1人だけのグループでも、値が false なら普通の文言）', () => {
     const solo = { memberId: 'm1', leaveDeletesGroup: false, members: [member({ id: 'm1', isMe: true })] };
     const section = buildLeaveSection(solo);
-    assert.equal(section.kind === 'request' && section.buttonLabel, LEAVE_BUTTON_LABEL);
+    assert.equal(section.kind === 'request' && section.buttonLabel, leaveButtonLabel());
   });
 
   it('脱退を選んでいて、まだ確定していなければ、「脱退を取り消す」を出す。最後の1人なら、警告も添える', () => {
     const normal = buildLeaveSection(group({ leaveRequestedMonth: '2026-11' }));
     assert.deepEqual(normal, {
       kind: 'cancel',
-      buttonLabel: CANCEL_LEAVE_BUTTON_LABEL,
+      buttonLabel: cancelLeaveButtonLabel(),
       note: '取り消すと、このグループに残ります。',
       payerNote: null,
     });

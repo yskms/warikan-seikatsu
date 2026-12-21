@@ -4,6 +4,7 @@
 // ここでやるのは、表示の文言と、「月の途中」「脱退が確定する」の注意書きの出し分けだけ。
 import type { GroupDetail } from '../domain/group.ts';
 import type { MonthList, MonthView } from '../domain/month.ts';
+import { t } from '../i18n/index.ts';
 import { formatMonthShort, nextMonth } from './dateFormat.ts';
 import { buildSettlement, memberLookup, moneyFormatters, type TransferLine } from './homeView.ts';
 
@@ -49,15 +50,24 @@ export interface CloseConfirmModel {
   deleteConfirm: { title: string; message: string; confirmLabel: string } | null;
 }
 
-export const CLOSE_NOTICE = '締めた後は、この月の支出を追加・変更・削除できません。';
-export const CLOSE_LABEL = '締める';
-export const DELETE_GROUP_CLOSE_LABEL = 'グループを削除して脱退';
-export const DELETE_GROUP_WARNING =
-  'あなたが、このグループの最後のメンバーです。この月を締めると、脱退が確定し、月は締めずに、このグループのデータがすべて削除されます。元に戻せません。';
-export const ALREADY_CLOSED_TEXT = 'この月は、すでに締められています。ホームで、結果を確認してください。';
+export function closeNotice(): string {
+  return t('close.notice');
+}
+export function closeLabel(): string {
+  return t('close.label');
+}
+export function deleteGroupCloseLabel(): string {
+  return t('leave.button.leaveAndDelete');
+}
+export function deleteGroupWarning(): string {
+  return t('close.deleteWarning');
+}
+export function alreadyClosedText(): string {
+  return t('close.alreadyClosed');
+}
 
 export function buildCloseConfirm({ group, months, summary }: CloseConfirmInput): CloseConfirmModel {
-  const title = `${formatMonthShort(summary.month)}を締める`;
+  const title = t('close.title', { month: formatMonthShort(summary.month) });
   const lookup = memberLookup(group, summary);
   const { money } = moneyFormatters(group);
   const settlement = buildSettlement(summary, lookup, money);
@@ -66,16 +76,16 @@ export function buildCloseConfirm({ group, months, summary }: CloseConfirmInput)
     return {
       title,
       state: 'closed',
-      statusText: ALREADY_CLOSED_TEXT,
+      statusText: alreadyClosedText(),
       lines: [],
       emptyText: null,
       carryNote: null,
-      notice: CLOSE_NOTICE,
+      notice: closeNotice(),
       midMonthNote: null,
       leaveNotes: [],
       deletesGroup: false,
       deleteWarning: null,
-      closeLabel: CLOSE_LABEL,
+      closeLabel: closeLabel(),
       deleteConfirm: null,
     };
   }
@@ -93,12 +103,12 @@ export function buildCloseConfirm({ group, months, summary }: CloseConfirmInput)
       midMonthNote: null,
       leaveNotes: [],
       deletesGroup: true,
-      deleteWarning: DELETE_GROUP_WARNING,
-      closeLabel: DELETE_GROUP_CLOSE_LABEL,
+      deleteWarning: deleteGroupWarning(),
+      closeLabel: deleteGroupCloseLabel(),
       deleteConfirm: {
-        title: 'グループを削除して脱退しますか？',
-        message: 'このグループの支出・精算の記録はすべて削除され、元に戻せません。',
-        confirmLabel: 'グループを削除して脱退',
+        title: t('leave.deleteConfirm.title'),
+        message: t('close.deleteConfirm.message'),
+        confirmLabel: deleteGroupCloseLabel(),
       },
     };
   }
@@ -118,15 +128,17 @@ export function buildCloseConfirm({ group, months, summary }: CloseConfirmInput)
     lines: settlement.lines,
     emptyText: settlement.emptyText,
     carryNote: settlement.carryNote,
-    notice: CLOSE_NOTICE,
+    notice: closeNotice(),
     midMonthNote: midMonth
-      ? `まだ月の途中です。この月の残りの支出は、${following === null ? '次の月' : formatMonthShort(following)}分として登録します。`
+      ? t('close.midMonth', { month: following === null ? t('home.nextMonth') : formatMonthShort(following) })
       : null,
     // 自分が脱退を選んでいるときは、「あなた」と言う（自分の名前に「さん」を付けない）
-    leaveNotes: leaving.map((member) => `${member.isMe ? 'あなた' : `${member.displayName}さん`}の脱退は、この月を締めると確定します。`),
+    leaveNotes: leaving.map((member) =>
+      member.isMe ? t('close.leaveNoteMe') : t('close.leaveNoteOther', { name: member.displayName }),
+    ),
     deletesGroup: false,
     deleteWarning: null,
-    closeLabel: CLOSE_LABEL,
+    closeLabel: closeLabel(),
     deleteConfirm: null,
   };
 }

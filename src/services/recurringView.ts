@@ -4,6 +4,7 @@ import type { SplitRequest } from '../domain/expense.ts';
 import type { GroupMember } from '../domain/group.ts';
 import type { Category } from '../domain/month.ts';
 import type { RecurringExpense } from '../domain/recurring.ts';
+import { formats, sentences, t } from '../i18n/index.ts';
 import { formatMonth } from './dateFormat.ts';
 import { memberLookup, moneyFormatters, type MoneyFormatter } from './homeView.ts';
 import type { RecurringData } from './recurringService.ts';
@@ -47,12 +48,12 @@ export interface RecurringSections {
 
 /** 毎月の日の文言（「毎月25日」）。 */
 export function dayText(dayOfMonth: number): string {
-  return `毎月${dayOfMonth}日`;
+  return t('recurring.view.day', { day: dayOfMonth });
 }
 
 /** 29〜31日の添え書き（その日が無い月の扱い）。それ以外は `null`。 */
 export function dayNote(dayOfMonth: number): string | null {
-  return dayOfMonth >= 29 ? 'その日がない月は、月末日に登録します。' : null;
+  return dayOfMonth >= 29 ? t('recurring.view.dayNote') : null;
 }
 
 /** 止めた理由の文言。止まっていなければ `null`。 */
@@ -60,27 +61,29 @@ export function pausedReasonText(item: Pick<RecurringExpense, 'pausedAt' | 'paus
   if (item.pausedAt === null) return null;
   switch (item.pausedReason) {
     case 'manual':
-      return '止めています';
+      return t('recurring.view.paused.manual');
     case 'payer_left':
-      return '支払う人が脱退しました。支払う人を選び直してください';
+      return t('recurring.view.paused.payerLeft');
     case 'member_changed':
-      return 'メンバーが変わったため、負担の見直しが必要です';
+      return t('recurring.view.paused.memberChanged');
     default:
       // 理由が無い・知らない理由（サーバーが足した値）
-      return '止まっています';
+      return t('recurring.view.paused.other');
   }
 }
 
 /** カテゴリを使わない設定にしている固定費の案内（一覧の行と、編集のシート）。 */
-export const CATEGORY_ARCHIVED_TEXT = '自動登録されていません（カテゴリが「使わない」設定です）';
+export function categoryArchivedText(): string {
+  return t('recurring.view.categoryArchived');
+}
 
 /**
  * カテゴリを使わない設定にしている固定費の、編集のシートの説明。見送られていた今月の分は、カテゴリを戻しても、選び直しても、
  * すぐあとに作られる（docs/backend-design.md 9章の「固定費API」）。手で入力済みなら二重になる。
  */
-export const CATEGORY_ARCHIVED_HELP =
-  'カテゴリを「また使う」に戻すか、別のカテゴリに選び直してください。今月の分が見送られていた場合は、そのあとすぐに登録されます。' +
-  '手で入力した分があれば、あとで片方を削除してください。';
+export function categoryArchivedHelp(): string {
+  return t('recurring.view.categoryArchivedHelp');
+}
 
 export function statusOf(
   item: Pick<RecurringExpense, 'endMonth' | 'pausedAt'>,
@@ -90,14 +93,16 @@ export function statusOf(
   return item.pausedAt !== null ? 'paused' : 'active';
 }
 
-const UNKNOWN_CATEGORY_NAME = '不明なカテゴリ';
+function unknownCategoryName(): string {
+  return t('recurring.view.unknownCategory');
+}
 
 /** 固定費の題。内容が無ければ、カテゴリの名前（一覧の行・ホームのお知らせ・脱退の欄の添え書きで同じにする）。 */
 export function recurringTitle(
   item: Pick<RecurringExpense, 'description' | 'categoryId'>,
   categories: ReadonlyMap<string, Pick<Category, 'name'>>,
 ): string {
-  return item.description ?? categories.get(item.categoryId)?.name ?? UNKNOWN_CATEGORY_NAME;
+  return item.description ?? categories.get(item.categoryId)?.name ?? unknownCategoryName();
 }
 
 export function buildRecurringSections(data: RecurringData): RecurringSections {
@@ -107,22 +112,27 @@ export function buildRecurringSections(data: RecurringData): RecurringSections {
   const sections: RecurringSections = { paused: [], active: [], ended: [] };
   for (const item of data.recurring) {
     const category = categories.get(item.categoryId);
-    const categoryName = category?.name ?? UNKNOWN_CATEGORY_NAME;
+    const categoryName = category?.name ?? unknownCategoryName();
     const status = statusOf(item, data.months.currentMonth);
     let statusText: string | null = null;
     let attention = false;
     if (status === 'ended') {
-      statusText = item.endMonth === null ? null : `${formatMonth(item.endMonth)}で終了しました`;
+      statusText = item.endMonth === null ? null : t('recurring.view.ended', { month: formatMonth(item.endMonth) });
     } else if (status === 'paused') {
       statusText = pausedReasonText(item);
       attention = true;
     } else if (item.categoryArchived) {
-      statusText = CATEGORY_ARCHIVED_TEXT;
+      statusText = categoryArchivedText();
       attention = true;
     }
     const title = recurringTitle(item, categories);
     const amountText = money(item.amountMinor);
-    const detailText = `${dayText(item.dayOfMonth)}・支払う人 ${lookup.name(item.payerMemberId)}・${categoryName}`;
+    const { dot } = formats();
+    const detailText = [
+      dayText(item.dayOfMonth),
+      t('recurring.view.payer', { name: lookup.name(item.payerMemberId) }),
+      categoryName,
+    ].join(dot);
     const customSplit = item.split === null || item.split.method !== 'category';
     const row: RecurringRow = {
       id: item.id,
@@ -135,9 +145,11 @@ export function buildRecurringSections(data: RecurringData): RecurringSections {
       statusText,
       attention,
       customSplit,
-      label: [title, amountText, detailText, customSplit ? 'この固定費だけ負担を変えています' : null, statusText]
-        .filter((part): part is string => part !== null)
-        .join('、'),
+      label: formats().list(
+        [title, amountText, detailText, customSplit ? t('recurring.view.customSplit') : null, statusText].filter(
+          (part): part is string => part !== null,
+        ),
+      ),
     };
     sections[status].push(row);
   }
@@ -151,15 +163,15 @@ export function buildRecurringSections(data: RecurringData): RecurringSections {
 export function describeSplit(split: SplitRequest, nameOf: (memberId: string) => string, money: MoneyFormatter): string {
   switch (split.method) {
     case 'category':
-      return 'カテゴリの割合で分けます';
+      return t('recurring.view.split.category');
     case 'equal':
-      return `${split.memberIds.map(nameOf).join('、')}で均等に分けます`;
+      return t('recurring.view.split.equal', { names: formats().list(split.memberIds.map(nameOf)) });
     case 'ratio':
-      return split.shares.map((share) => `${nameOf(share.memberId)} ${percentText(share.basisPoints)}%`).join('、');
+      return formats().list(split.shares.map((share) => `${nameOf(share.memberId)} ${percentText(share.basisPoints)}%`));
     case 'fixed':
-      return split.amounts.map((row) => `${nameOf(row.memberId)} ${money(row.amountMinor)}`).join('、');
+      return formats().list(split.amounts.map((row) => `${nameOf(row.memberId)} ${money(row.amountMinor)}`));
     case 'single':
-      return `${nameOf(split.memberId)}が全額負担します`;
+      return t('recurring.view.split.single', { name: nameOf(split.memberId) });
   }
 }
 
@@ -191,11 +203,11 @@ export interface RecurringNoticeInput {
 function pausedAction(reason: RecurringExpense['pausedReason']): string {
   switch (reason) {
     case 'payer_left':
-      return '支払う人を選び直してください';
+      return t('recurring.view.action.payerLeft');
     case 'member_changed':
-      return '負担の分け方を見直してください';
+      return t('recurring.view.action.memberChanged');
     default:
-      return '内容を確認してください';
+      return t('recurring.view.action.other');
   }
 }
 
@@ -228,15 +240,18 @@ export function buildRecurringNotices(input: RecurringNoticeInput): RecurringNot
   if (only !== undefined) {
     notices.push({
       kind: 'recurring-paused',
-      message: `${recurringTitle(only, categories)}の固定費が止まっています。${pausedAction(only.pausedReason)}`,
+      message: t('recurring.view.notice.pausedOne', {
+        title: recurringTitle(only, categories),
+        action: pausedAction(only.pausedReason),
+      }),
       target: { kind: 'edit', recurringId: only.id },
     });
   } else if (paused.length >= 2) {
     const actions = new Set(paused.map((item) => pausedAction(item.pausedReason)));
-    const action = actions.size === 1 ? [...actions][0] : '内容を確認してください';
+    const action = actions.size === 1 ? [...actions][0]! : t('recurring.view.action.other');
     notices.push({
       kind: 'recurring-paused',
-      message: `固定費が${paused.length}件止まっています。${action}`,
+      message: t('recurring.view.notice.pausedMany', { count: paused.length, action }),
       target: { kind: 'list' },
     });
   }
@@ -259,13 +274,13 @@ export function buildRecurringNotices(input: RecurringNoticeInput): RecurringNot
   if (onlyLeaving !== undefined) {
     notices.push({
       kind: 'recurring-payer-leaving',
-      message: `${recurringTitle(onlyLeaving, categories)}の固定費は、支払う人が脱退予定です。支払う人を選び直してください`,
+      message: t('recurring.view.notice.payerLeavingOne', { title: recurringTitle(onlyLeaving, categories) }),
       target: { kind: 'edit', recurringId: onlyLeaving.id },
     });
   } else if (payerLeaving.length >= 2) {
     notices.push({
       kind: 'recurring-payer-leaving',
-      message: `固定費${payerLeaving.length}件の支払う人が脱退予定です。支払う人を選び直してください`,
+      message: t('recurring.view.notice.payerLeavingMany', { count: payerLeaving.length }),
       target: { kind: 'list' },
     });
   }

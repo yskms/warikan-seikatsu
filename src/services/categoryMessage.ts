@@ -6,6 +6,7 @@
 // どの操作も、結果が分からない失敗（通信が切れた、応答が読めない）のあとで同じ操作をやり直しても、二重にはならない
 // （割合の保存は置き換え、変更・並べ替えは同じ内容なら同じ結果、作成は同じ `id` を使い回す）。
 import { AuthError } from '../repositories/authError.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { CategoryRejectedError } from '../repositories/categoryRepository.ts';
 import { formatMonth } from './dateFormat.ts';
 
@@ -23,15 +24,9 @@ export type CategoryAction =
   | 'update'
   | 'reorder';
 
-const FAILED: Record<CategoryAction, string> = {
-  'save-share': '割合を保存できませんでした。',
-  'acknowledge-reset': 'お知らせを閉じられませんでした。',
-  'reset-equal': '負担割合を均等にできませんでした。',
-  create: 'カテゴリを追加できませんでした。',
-  'create-update': 'カテゴリは追加できましたが、入力した内容を反映できませんでした。',
-  update: 'カテゴリを変更できませんでした。',
-  reorder: '並べ替えを保存できませんでした。',
-};
+function failed(action: CategoryAction): string {
+  return t(`category.failed.${action}`);
+}
 
 function codeOf(error: unknown): string {
   return error instanceof AuthError ? error.code : 'unexpected';
@@ -120,7 +115,7 @@ export function categoryErrorMessage(error: unknown, action: CategoryAction): st
   const message = baseMessage(error, action);
   // 追加で、作成は済んだあとの失敗: どの失敗でも、文の頭で、カテゴリは追加できたことを伝える（そうしないと、通信の失敗などで、
   // 追加できなかったと思ってシートを閉じる。カテゴリは作られている）。すでに頭にある文言（競合・食い違い）は、重ねない
-  if (action === 'create-update' && !message.startsWith(FAILED['create-update'])) return `${FAILED['create-update']}${message}`;
+  if (action === 'create-update' && !message.startsWith(failed('create-update'))) return sentences(failed('create-update'), message);
   return message;
 }
 
@@ -129,9 +124,9 @@ export function categoryErrorMessage(error: unknown, action: CategoryAction): st
  * ときの内容のまま（直した内容は反映されていない）。編集で名前などが保存済みなら、それは残る。
  */
 export function unsavedChangesNote(state: { created: boolean; profileSaved: boolean }): string {
-  if (state.created) return 'カテゴリは、すでに追加されています。入力した変更は保存されず、名前などは追加したときの内容のままです。';
-  if (state.profileSaved) return '先に保存した名前・アイコン・色は、そのまま残ります。ほかの入力した変更は保存されません。';
-  return '入力した変更は保存されません。';
+  if (state.created) return t('category.unsaved.created');
+  if (state.profileSaved) return t('category.unsaved.profileSaved');
+  return t('category.unsaved.default');
 }
 
 function baseMessage(error: unknown, action: CategoryAction): string {
@@ -139,50 +134,50 @@ function baseMessage(error: unknown, action: CategoryAction): string {
     switch (error.reason) {
       case 'conflict':
         // 追加の 409 は、他のメンバーの操作との競合ではない（`isCreateConflict`）。入力は残っているので、もう一度押してもらう
-        if (action === 'create' || action === 'create-update') return `${FAILED[action]}もう一度お試しください。`;
+        if (action === 'create' || action === 'create-update') return sentences(failed(action), t('error.tryAgain'));
         // 並べ替えは、読み直さない（`shouldReloadAfter`）。並びは残っているので、もう一度押してもらう
-        if (action === 'reorder') return '他の操作と重なりました。もう一度お試しください。';
-        return '他の操作と重なりました。画面を読み直しました。確認して、もう一度お試しください。';
+        if (action === 'reorder') return t('error.conflict');
+        return t('category.error.conflictReloaded');
       case 'month_closed':
-        return 'この月は、すでに締められています。締めた月の割合は変えられません。';
+        return t('category.error.monthClosed');
       case 'month_not_editable':
         if (error.from !== null && error.to !== null) {
-          return `この月の割合は変えられません。${formatMonth(error.from)}から${formatMonth(error.to)}までの間で選んでください。`;
+          return t('category.error.monthNotEditableRange', { from: formatMonth(error.from), to: formatMonth(error.to) });
         }
-        return 'この月の割合は変えられません。';
+        return t('category.error.monthNotEditable');
       case 'members_changed':
-        return 'メンバーが変わったため、保存できませんでした。画面を読み直しました。確認して、もう一度保存してください。';
+        return t('category.error.membersChanged');
       case 'categories_changed':
-        return 'カテゴリが変わったため、並べ替えを保存できませんでした。画面を読み直しました。もう一度並べ替えてください。';
+        return t('category.error.categoriesChanged');
       case 'too_many_categories':
-        return 'カテゴリは30個までです（使わなくしたカテゴリも数えます）。';
+        return t('category.error.tooMany');
       case 'currency_mismatch':
-        return 'グループの通貨が変わっています。画面を開き直してください。';
+        return t('category.error.currencyMismatch');
       case 'forbidden':
-        return '脱退が確定しているため、変更できません。';
+        return t('category.error.forbidden');
       case 'not_found':
-        return 'グループまたはカテゴリを確認できませんでした。メンバーでなくなったか、グループが削除された可能性があります。';
+        return t('category.error.notFound');
       default:
         // 400 など。リクエストはアプリが組み立てるので、残るのは、アプリとサーバーの食い違い
-        return `${FAILED[action]}アプリを最新の版に更新して、お試しください。`;
+        return sentences(failed(action), t('error.updateApp'));
     }
   }
   switch (codeOf(error)) {
     case 'network':
-      return '通信できませんでした。電波のよいところで、もう一度お試しください。';
+      return t('error.network');
     case 'unavailable':
-      return 'サーバーが混み合っています。しばらくしてから、もう一度お試しください。';
+      return t('error.serverBusy');
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
     case 'invalid-request':
-      return `${FAILED[action]}アプリを最新の版に更新して、お試しください。`;
+      return sentences(failed(action), t('error.updateApp'));
     case 'invalid-response':
       // 応答が読めない。サーバーでは済んでいるかもしれない。同じ操作をやり直しても、二重にはならない
-      return '結果を確認できませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度操作しても、二重にはなりません。';
+      return t('category.error.invalidResponse');
     default:
-      return `${FAILED[action]}時間をおいて、もう一度お試しください。`;
+      return sentences(failed(action), t('error.tryAgainLater'));
   }
 }

@@ -1,7 +1,8 @@
 // ホームの支出の一覧の、絞り込みと並べ替え（docs/screens.md 3章の「支出の一覧の絞り込みと並べ替え」）。
 // 読み込み済みの、その月の支出の行（`buildExpenseRows` の結果）だけを使い、サーバーには問い合わせない（一覧は、その月の全件を読む）。
 // **ここで計算するのは、行を選ぶ・並べるだけ**。絞り込んだ行の金額の合計などは出さない（金額の集計はWorkerだけが行う。CLAUDE.md）。
-import { UNKNOWN_CATEGORY, type ExpenseRow, type MemberLookup } from './homeView.ts';
+import { t } from '../i18n/index.ts';
+import { unknownCategoryName, type ExpenseRow, type MemberLookup } from './homeView.ts';
 
 // ---------------------------------------------------------------------------
 // 並べ替え
@@ -11,15 +12,18 @@ export type ExpenseSort = 'date-desc' | 'date-asc' | 'amount-desc' | 'amount-asc
 /** 既定は、サーバーの並び（日付の新しい順。同じ日付は登録の新しい順）のまま */
 export const DEFAULT_EXPENSE_SORT: ExpenseSort = 'date-desc';
 
-export const EXPENSE_SORT_OPTIONS: readonly { value: ExpenseSort; label: string }[] = [
-  { value: 'date-desc', label: '日付の新しい順' },
-  { value: 'date-asc', label: '日付の古い順' },
-  { value: 'amount-desc', label: '金額の高い順' },
-  { value: 'amount-asc', label: '金額の低い順' },
-];
+export function expenseSortOptions(): readonly { value: ExpenseSort; label: string }[] {
+  return [
+    { value: 'date-desc', label: t('home.sort.date-desc') },
+    { value: 'date-asc', label: t('home.sort.date-asc') },
+    { value: 'amount-desc', label: t('home.sort.amount-desc') },
+    { value: 'amount-asc', label: t('home.sort.amount-asc') },
+  ];
+}
 
 export function expenseSortLabel(sort: ExpenseSort): string {
-  return EXPENSE_SORT_OPTIONS.find((option) => option.value === sort)?.label ?? EXPENSE_SORT_OPTIONS[0]!.label;
+  const options = expenseSortOptions();
+  return options.find((option) => option.value === sort)?.label ?? options[0]!.label;
 }
 
 /**
@@ -79,7 +83,7 @@ export function buildExpenseFilterOptions(
     .map((category) => ({ id: category.id, label: category.name, color: category.color }));
   const knownCategories = new Set(categories.map((category) => category.id));
   for (const id of usedCategories) {
-    if (!knownCategories.has(id)) categoryOptions.push({ id, label: UNKNOWN_CATEGORY, color: 'gray' });
+    if (!knownCategories.has(id)) categoryOptions.push({ id, label: unknownCategoryName(), color: 'gray' });
   }
 
   const payerOptions: ExpenseFilterOption[] = memberIds
@@ -136,5 +140,5 @@ export function showSortButton(totalRows: number): boolean {
 
 /** 件数の表示。絞り込み中だけ、「12件中3件」の形にする。 */
 export function expenseCountText(total: number, shown: number, filtering: boolean): string {
-  return filtering ? `${total}件中${shown}件を表示` : `${total}件`;
+  return filtering ? t('home.expenseCountFiltered', { total, shown }) : t('home.expenseCount', { total });
 }

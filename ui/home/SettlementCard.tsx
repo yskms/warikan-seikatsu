@@ -11,7 +11,7 @@
 // - すべて処理済みのときは、カードを小さくする（余白と文字を小さくし、送金は薄い色にする）。
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CARRY_BLOCKED_TEXT, type SettlementModel, type TransferLine } from '../../src/services/homeView.ts';
+import { carryBlockedText, type SettlementModel, type TransferLine } from '../../src/services/homeView.ts';
 import { PrimaryButton } from '../PrimaryButton.tsx';
 import { useColors } from '../useColors.ts';
 import { TransferRow } from './TransferRow.tsx';
@@ -92,7 +92,7 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
                 </View>
               ) : null}
               {model.kind === 'closed' && line.pending && !line.canCarry ? (
-                <Text style={[styles.note, { color: colors.textSecondary }]}>{CARRY_BLOCKED_TEXT}</Text>
+                <Text style={[styles.note, { color: colors.textSecondary }]}>{carryBlockedText()}</Text>
               ) : null}
             </View>
           ))}

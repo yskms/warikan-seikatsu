@@ -2,6 +2,7 @@
 // するだけで、**最後の1人かの判断も、脱退が確定したかの判断もしない**（`GroupDetail.leaveDeletesGroup` と、メンバーの
 // `leaveEffective` は、サーバーの値。CLAUDE.md）。画面（`ui/settings/MembersScreen.tsx`）は、ここの結果を並べるだけ。
 import type { GroupDetail } from '../domain/group.ts';
+import { formats, sentences, t } from '../i18n/index.ts';
 
 /** 確認ダイアログ（`Alert`）の内容 */
 export interface LeaveConfirm {
@@ -32,9 +33,15 @@ export type LeaveSection =
   /** 脱退を選んでいて、まだ確定していない。「脱退を取り消す」を出す */
   | { kind: 'cancel'; buttonLabel: string; note: string; payerNote: string | null };
 
-export const LEAVE_BUTTON_LABEL = 'このグループから脱退する';
-export const LEAVE_AND_DELETE_BUTTON_LABEL = 'グループを削除して脱退';
-export const CANCEL_LEAVE_BUTTON_LABEL = '脱退を取り消す';
+export function leaveButtonLabel(): string {
+  return t('leave.button.leave');
+}
+export function leaveAndDeleteButtonLabel(): string {
+  return t('leave.button.leaveAndDelete');
+}
+export function cancelLeaveButtonLabel(): string {
+  return t('leave.button.cancel');
+}
 
 /** 添え書きに並べる固定費の名前の数（それ以上は「ほかN件」） */
 const PAYER_NOTE_NAMES = 2;
@@ -52,16 +59,18 @@ export function payerRecurringNote(titles: readonly string[], kind: 'request' | 
   if (unique.length === 0) return null;
   const shown = unique.slice(0, PAYER_NOTE_NAMES);
   const rest = unique.length - shown.length;
-  const names = rest > 0 ? `${shown.join('、')}ほか${rest}件` : shown.join('、');
-  return (
-    `${names}の固定費は、支払う人を選び直す必要があります。脱退が確定すると、選び直していない固定費は自動登録が止まります。` +
-    '確定する前に、設定の「固定費」から選び直してください。' +
-    (kind === 'request' ? '今月をすでに締めている場合は、脱退を選ぶとすぐ確定するので、脱退する前に選び直してください。' : '')
+  const listed = formats().list(shown);
+  const names = rest > 0 ? t('leave.payerNote.names', { names: listed, rest }) : listed;
+  return sentences(
+    t('leave.payerNote.head', { names }),
+    t('leave.payerNote.beforeConfirm'),
+    ...(kind === 'request' ? [t('leave.payerNote.requestExtra')] : []),
   );
 }
 
-const LAST_MEMBER_WARNING =
-  'あなたが、このグループの最後のメンバーです。脱退が確定すると、このグループのデータはすべて削除され、元に戻せません。';
+function lastMemberWarning(): string {
+  return t('leave.lastMemberWarning');
+}
 
 /**
  * 脱退の欄の出し分け。出すのは、**参加中（`active`）で、脱退が確定したものとして扱われていない**（`leaveEffective` が false）
@@ -86,10 +95,8 @@ export function buildLeaveSection(
   if (me.leaveRequestedMonth !== null) {
     return {
       kind: 'cancel',
-      buttonLabel: CANCEL_LEAVE_BUTTON_LABEL,
-      note: lastMember
-        ? `${LAST_MEMBER_WARNING}取り消すと、このグループに残ります。`
-        : '取り消すと、このグループに残ります。',
+      buttonLabel: cancelLeaveButtonLabel(),
+      note: lastMember ? sentences(lastMemberWarning(), t('leave.cancelNote')) : t('leave.cancelNote'),
       payerNote: lastMember ? null : payerRecurringNote(payerRecurringTitles, 'cancel'),
     };
   }
@@ -99,15 +106,12 @@ export function buildLeaveSection(
       kind: 'request',
       deletesGroup: true,
       payerNote: null,
-      buttonLabel: LEAVE_AND_DELETE_BUTTON_LABEL,
-      note: `${LAST_MEMBER_WARNING}確定は、今月を締めたとき、または来月1日です。`,
+      buttonLabel: leaveAndDeleteButtonLabel(),
+      note: sentences(lastMemberWarning(), t('leave.confirmTiming')),
       confirm: {
-        title: 'グループを削除して脱退しますか？',
-        message:
-          `${LAST_MEMBER_WARNING}\n\n` +
-          '確定は、今月を締めたとき、または来月1日です。今月をすでに締めている場合は、すぐに削除されます。' +
-          '確定するまでは、脱退を取り消せます。',
-        confirmLabel: 'グループを削除して脱退',
+        title: t('leave.deleteConfirm.title'),
+        message: `${lastMemberWarning()}\n\n${sentences(t('leave.deleteConfirm.timing'), t('leave.untilConfirmed'))}`,
+        confirmLabel: leaveAndDeleteButtonLabel(),
       },
     };
   }
@@ -117,15 +121,15 @@ export function buildLeaveSection(
     kind: 'request',
     deletesGroup: false,
     payerNote,
-    buttonLabel: LEAVE_BUTTON_LABEL,
-    note: '脱退を選ぶと、今月を締めたとき、または来月1日に、脱退が確定します。確定するまでは、取り消せます。',
+    buttonLabel: leaveButtonLabel(),
+    note: t('leave.requestNote'),
     confirm: {
-      title: 'このグループから脱退しますか？',
+      title: t('leave.requestConfirm.title'),
       message:
-        '今月で脱退します。今月を締めるか、来月1日に確定します。確定するまでは、取り消せます。\n\n' +
-        '今月をすでに締めている場合は、すぐに確定します。' +
+        `${t('leave.requestConfirm.line1')}\n\n` +
+        t('leave.requestConfirm.line2') +
         (confirmPayerNote === null ? '' : `\n\n${confirmPayerNote}`),
-      confirmLabel: '脱退する',
+      confirmLabel: t('leave.requestConfirm.confirm'),
     },
   };
 }

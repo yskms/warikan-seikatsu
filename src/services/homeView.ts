@@ -13,12 +13,20 @@ import type {
   MonthView,
   TransferStatus,
 } from '../domain/month.ts';
+import { formats, t } from '../i18n/index.ts';
 import { capTextOf, orderShareMembers, ratioOf } from './categoryView.ts';
 import { formatExpenseDate, formatMonth, formatMonthShort, nextMonth, previousMonth } from './dateFormat.ts';
 import { formatMoney, formatSignedMoney } from './money.ts';
+import { equalRatioText } from './shareFormat.ts';
 
-const UNKNOWN_MEMBER = '不明なメンバー';
-export const UNKNOWN_CATEGORY = '不明な費目';
+function unknownMemberName(): string {
+  return t('home.unknownMember');
+}
+
+/** 費目の一覧に無い費目の名前（読み込みの間に消えた・知らない費目）。 */
+export function unknownCategoryName(): string {
+  return t('home.unknownCategory');
+}
 
 /** 金額を、グループの通貨で表示する関数。 */
 export type MoneyFormatter = (amountMinor: number) => string;
@@ -53,7 +61,7 @@ export function memberLookup(group: Pick<GroupDetail, 'members'>, summary?: Pick
   for (const member of summary?.members ?? []) names.set(member.memberId, member.displayName);
   const colors = new Map(group.members.map((member) => [member.id, member.color]));
   const avatars = new Map(group.members.map((member) => [member.id, member.avatarText]));
-  const name = (memberId: string) => names.get(memberId) ?? UNKNOWN_MEMBER;
+  const name = (memberId: string) => names.get(memberId) ?? unknownMemberName();
   return {
     name,
     color: (memberId) => colors.get(memberId) ?? 'gray',
@@ -77,16 +85,22 @@ export function memberInitial(member: Pick<GroupMember, 'displayName' | 'avatarT
 // ---------------------------------------------------------------------------
 // 月の切り替え
 
-const STATUS_LABELS: Record<MonthStatus, string> = {
-  open: '未締め',
-  skipped: '締めずに飛ばした月',
-  unsettled: '精算が残っています',
-  settled: '処理済み',
-};
+function statusLabel(status: MonthStatus): string {
+  switch (status) {
+    case 'open':
+      return t('home.monthStatus.open');
+    case 'skipped':
+      return t('home.monthStatus.skipped');
+    case 'unsettled':
+      return t('home.monthStatus.unsettled');
+    case 'settled':
+      return t('home.monthStatus.settled');
+  }
+}
 
 /** 知らない状態（サーバーが足した値。`MonthListStatus`）は、印を出さない（空の文字列）。 */
 export function monthStatusLabel(status: MonthListStatus): string {
-  return status === 'unknown' ? '' : STATUS_LABELS[status];
+  return status === 'unknown' ? '' : statusLabel(status);
 }
 
 export interface MonthOption {
@@ -145,10 +159,10 @@ export function buildNotices(selectedMonth: string, months: readonly MonthListIt
   const label = formatMonthShort(item.month);
   if (item.status === 'open') {
     if (close.closable || close.reason !== 'previous_month_not_closed') return [];
-    return [{ kind: 'previous-open', month: item.month, message: `${label}がまだ締められていません` }];
+    return [{ kind: 'previous-open', month: item.month, message: t('home.notice.previousOpen', { month: label }) }];
   }
   if (item.status === 'unsettled') {
-    return [{ kind: 'previous-unsettled', month: item.month, message: `${label}分の精算が残っています` }];
+    return [{ kind: 'previous-unsettled', month: item.month, message: t('home.notice.previousUnsettled', { month: label }) }];
   }
   return [];
 }
@@ -196,8 +210,8 @@ export function buildSharesResetNotice(shares: CategoryShares | null): SharesRes
   return {
     kind: joined ? 'joined' : 'reset',
     message: joined
-      ? '新しいメンバーの負担割合は0%です。均等にするか、カテゴリごとに設定してください'
-      : 'メンバーが変わったため、負担割合を均等に戻しました。見直してください',
+      ? t('home.sharesNotice.joined')
+      : t('home.sharesNotice.reset'),
     month: shares.month,
     through: Math.max(...marked.map((rule) => rule.memberChangedAt!)),
   };
@@ -209,9 +223,9 @@ export function buildSharesResetNotice(shares: CategoryShares | null): SharesRes
  */
 export function equalizeConfirmText(monthLabel: string): { title: string; message: string; confirmLabel: string } {
   return {
-    title: '全費目を均等にしますか',
-    message: `${monthLabel}以降の全カテゴリの負担割合を、メンバー全員での均等にします。手で直した割合と、上限額の設定も、元に戻ります。`,
-    confirmLabel: '均等にする',
+    title: t('home.equalize.title'),
+    message: t('home.equalize.message', { month: monthLabel }),
+    confirmLabel: t('home.equalize.confirm'),
   };
 }
 
@@ -240,7 +254,7 @@ export function buildInviteCard(
   if (!group.canInvite || group.seatedMembers !== 1) return null;
   const me = group.members.find((member) => member.id === group.memberId);
   if (me !== undefined && me.leaveRequestedMonth !== null) return null;
-  return { title: '相手を招待する', message: 'URLを送ると、一緒に記録できます' };
+  return { title: t('home.inviteCard.title'), message: t('home.inviteCard.message') };
 }
 
 // ---------------------------------------------------------------------------
@@ -255,9 +269,9 @@ export interface TotalModel {
 
 export function buildTotal(summary: MonthView, money: MoneyFormatter): TotalModel {
   return {
-    title: `${formatMonth(summary.month)}の共同支出`,
+    title: t('home.total.title', { month: formatMonth(summary.month) }),
     amountText: money(summary.totalMinor),
-    closedBadge: summary.closed ? '締め済み' : null,
+    closedBadge: summary.closed ? t('home.total.closedBadge') : null,
   };
 }
 
@@ -320,9 +334,9 @@ export interface Breakdown {
 /** 割合の文字に、並び（誰の割合か）を添える。均等と、1人だけのときは、添えない。 */
 function ratioWithOrder(rule: CategoryShareRule, order: readonly string[], lookup: MemberLookup): string {
   const ratio = ratioOf(rule, order);
-  if (ratio === '均等') return ratio;
+  if (ratio === equalRatioText()) return ratio;
   const names = order.filter((memberId) => rule.shares.some((share) => share.memberId === memberId)).map(lookup.name);
-  return names.length < 2 ? ratio : `${ratio}（${names.join('、')}の順）`;
+  return names.length < 2 ? ratio : t('home.share.ratioWithOrder', { ratio, names: formats().list(names) });
 }
 
 /** 内訳の費目の、負担割合の説明（`Breakdown.categories[].shareText`） */
@@ -336,7 +350,7 @@ function shareTextOf(
   const ratio = ratioWithOrder(rule, order, lookup);
   const cap = capTextOf(rule, { memberOrder: order, memberName: lookup.name, money }, ratio);
   if (cap !== null) return cap;
-  return ratio === '' ? null : `割合 ${ratio}`;
+  return ratio === '' ? null : t('home.share.ratio', { ratio });
 }
 
 export function buildBreakdown(
@@ -363,7 +377,7 @@ export function buildBreakdown(
       const category = categoryById.get(row.categoryId);
       return {
         categoryId: row.categoryId,
-        name: category?.name ?? UNKNOWN_CATEGORY,
+        name: category?.name ?? unknownCategoryName(),
         icon: category?.icon ?? 'more',
         color: category?.color ?? 'gray',
         totalText: formatters.money(row.totalMinor),
@@ -382,11 +396,16 @@ export function buildBreakdown(
 // ---------------------------------------------------------------------------
 // 精算
 
-const TRANSFER_STATUS_LABELS: Record<TransferStatus, string> = {
-  pending: '未処理',
-  settled: '精算済み',
-  carried: '繰越済み',
-};
+function transferStatusLabel(status: TransferStatus): string {
+  switch (status) {
+    case 'pending':
+      return t('home.transferStatus.pending');
+    case 'settled':
+      return t('home.transferStatus.settled');
+    case 'carried':
+      return t('home.transferStatus.carried');
+  }
+}
 
 export interface TransferLine {
   key: string;
@@ -439,21 +458,21 @@ export type SettlementModel =
 /** 締められない理由（締める前の月）。締められるとき・月が締め済みのときは `null`。 */
 export function closeBlockedText(close: CloseState): string | null {
   if (close.closable) return null;
-  const previous = close.month === null ? '前の月' : formatMonthShort(close.month);
+  const previous = close.month === null ? t('settlement.previousMonth') : formatMonthShort(close.month);
   switch (close.reason) {
     case 'previous_month_not_closed':
-      return `先に${previous}を締めてください`;
+      return t('home.closeBlocked.previousNotClosed', { month: previous });
     case 'previous_month_unsettled':
-      return `先に${previous}分の精算を済ませてください`;
+      return t('home.closeBlocked.previousUnsettled', { month: previous });
     case 'month_not_started':
-      return 'この月は、まだ始まっていません';
+      return t('home.closeBlocked.notStarted');
     case 'month_skipped':
-      return 'この月は、締めずに次の月へ進んだため、締められません';
+      return t('home.closeBlocked.skipped');
     case 'forbidden':
-      return 'この月は、あなたが締められる月ではありません';
+      return t('home.closeBlocked.forbidden');
     case 'unknown':
       // サーバーが足した理由（古い版のアプリは知らない）。理由は言えないが、押せない理由が無いのは不親切
-      return 'いまは、この月を締められません';
+      return t('home.closeBlocked.unknown');
     case 'month_closed':
       return null;
   }
@@ -473,7 +492,7 @@ export function buildSettlement(
       fromName: lookup.name(transfer.fromMemberId),
       toName: lookup.name(transfer.toMemberId),
       amountText: money(transfer.amountMinor),
-      statusText: transfer.kind === 'closed' ? TRANSFER_STATUS_LABELS[transfer.status] : null,
+      statusText: transfer.kind === 'closed' ? transferStatusLabel(transfer.status) : null,
       pending,
       canCarry: pending && transfer.kind === 'closed' && transfer.canCarry,
     };
@@ -485,11 +504,11 @@ export function buildSettlement(
     const following = nextMonth(summary.month);
     return {
       kind: 'closed',
-      title: `${monthLabel}の精算`,
-      pendingText: pending > 0 ? `未処理 ${pending}件` : null,
+      title: t('home.settlement.closedTitle', { month: monthLabel }),
+      pendingText: pending > 0 ? t('home.settlement.pending', { count: pending }) : null,
       lines,
-      doneText: summary.closing?.processed ? `${monthLabel}分は処理済みです` : null,
-      carryMonthLabel: following === null ? '次の月' : formatMonthShort(following),
+      doneText: summary.closing?.processed ? t('home.settlement.done', { month: monthLabel }) : null,
+      carryMonthLabel: following === null ? t('home.nextMonth') : formatMonthShort(following),
     };
   }
 
@@ -497,10 +516,10 @@ export function buildSettlement(
   const carried = summary.members.reduce((sum, member) => sum + Math.max(member.carriedInMinor, 0), 0);
   return {
     kind: 'estimate',
-    title: 'いまの精算見込み',
+    title: t('home.settlement.estimateTitle'),
     lines,
-    carryNote: carried > 0 ? `先月からの繰越 ${money(carried)} を含みます` : null,
-    emptyText: lines.length === 0 ? 'いまのところ精算はありません' : null,
+    carryNote: carried > 0 ? t('home.settlement.carryNote', { money: money(carried) }) : null,
+    emptyText: lines.length === 0 ? t('home.settlement.empty') : null,
     blockedText: closeBlockedText(summary.close),
     closable: summary.close.closable,
     // 月は YYYY-MM なので、文字列のまま比べられる
@@ -521,23 +540,25 @@ export interface ConfirmText {
 /** 「精算完了」の確認。 */
 export function settleConfirmText(line: TransferLine): ConfirmText {
   return {
-    title: `${line.fromName} → ${line.toName} ${line.amountText} を精算済みにします。`,
-    message: '元に戻せません。',
-    confirmLabel: '精算済みにする',
+    title: t('home.settleConfirm.title', { from: line.fromName, to: line.toName, amount: line.amountText }),
+    message: t('home.settleConfirm.message'),
+    confirmLabel: t('home.settleConfirm.confirm'),
   };
 }
 
 /** 「繰越」の確認。`carryMonthLabel` は、繰越先の月（`SettlementModel` の `carryMonthLabel`。「12月」）。 */
 export function carryConfirmText(line: TransferLine, carryMonthLabel: string): ConfirmText {
   return {
-    title: `${line.amountText} を${carryMonthLabel}の精算に合算します。`,
-    message: `${line.fromName} → ${line.toName} の送金です。元に戻せません。`,
-    confirmLabel: '繰り越す',
+    title: t('home.carryConfirm.title', { amount: line.amountText, month: carryMonthLabel }),
+    message: t('home.carryConfirm.message', { from: line.fromName, to: line.toName }),
+    confirmLabel: t('home.carryConfirm.confirm'),
   };
 }
 
 /** 繰り越せない未処理の送金（脱退するメンバー・削除されたユーザーが関わる）に添える一言。 */
-export const CARRY_BLOCKED_TEXT = '脱退するメンバーや削除されたユーザーが関わる送金は、繰り越せません';
+export function carryBlockedText(): string {
+  return t('home.carryBlocked');
+}
 
 // ---------------------------------------------------------------------------
 // 支出の一覧
@@ -568,19 +589,19 @@ export function buildExpenseRows(
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   return expenses.map((expense) => {
     const category = categoryById.get(expense.categoryId);
-    const categoryName = category?.name ?? UNKNOWN_CATEGORY;
+    const categoryName = category?.name ?? unknownCategoryName();
     const description = expense.description?.trim() ?? '';
-    const meta = `${formatExpenseDate(expense.expenseDate)}・${lookup.name(expense.payerMemberId)}`;
+    const meta = `${formatExpenseDate(expense.expenseDate)}${formats().dot}${lookup.name(expense.payerMemberId)}`;
     const badges: string[] = [];
-    if (expense.splitMethod !== 'category') badges.push('負担を変更');
-    if (expense.recurringExpenseId !== null) badges.push('固定費');
+    if (expense.splitMethod !== 'category') badges.push(t('home.badge.customSplit'));
+    if (expense.recurringExpenseId !== null) badges.push(t('home.badge.recurring'));
     return {
       id: expense.id,
       categoryId: expense.categoryId,
       payerMemberId: expense.payerMemberId,
       amountMinor: expense.amountMinor,
       title: description === '' ? categoryName : description,
-      subtitle: description === '' ? meta : `${categoryName}・${meta}`,
+      subtitle: description === '' ? meta : `${categoryName}${formats().dot}${meta}`,
       icon: category?.icon ?? 'more',
       color: category?.color ?? 'gray',
       amountText: money(expense.amountMinor),

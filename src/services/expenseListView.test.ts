@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import {
   buildExpenseFilterOptions,
   DEFAULT_EXPENSE_SORT,
-  EXPENSE_SORT_OPTIONS,
+  expenseSortOptions,
   expenseCountText,
   expenseSortLabel,
   filterExpenseRows,
@@ -85,13 +85,13 @@ describe('支出の一覧の並べ替え', () => {
 
   it('元の配列を変えない', () => {
     const before = ids(rows);
-    for (const option of EXPENSE_SORT_OPTIONS) sortExpenseRows(rows, option.value);
+    for (const option of expenseSortOptions()) sortExpenseRows(rows, option.value);
     assert.deepEqual(ids(rows), before);
   });
 
   it('選べる並びは4つで、表示の文言を引ける', () => {
     assert.deepEqual(
-      EXPENSE_SORT_OPTIONS.map((option) => option.label),
+      expenseSortOptions().map((option) => option.label),
       ['日付の新しい順', '日付の古い順', '金額の高い順', '金額の低い順'],
     );
     assert.equal(expenseSortLabel('amount-desc'), '金額の高い順');
@@ -210,7 +210,7 @@ describe('支出の一覧の見出し', () => {
   });
 
   it('長いダッシュを含まない', () => {
-    const texts = [...EXPENSE_SORT_OPTIONS.map((option) => option.label), expenseCountText(2, 1, true)];
+    const texts = [...expenseSortOptions().map((option) => option.label), expenseCountText(2, 1, true)];
     for (const text of texts) assert.ok(!/[\u2014\u2015\u2E3A\u2E3B]/.test(text), text);
   });
 });

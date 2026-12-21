@@ -69,7 +69,7 @@ import {
 import { createRecurringCreator, RecurringCreateFailure } from '../../src/services/recurringCreate.ts';
 import { saveRecurringErrorMessage, skippedNotice, type RecurringWriteAction } from '../../src/services/recurringMessage.ts';
 import {
-  CATEGORY_ARCHIVED_HELP,
+  categoryArchivedHelp,
   dayNote,
   describeSplit,
   pausedReasonText,
@@ -436,7 +436,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
               <Text style={[styles.bannerTitle, { color: colors.error }]} accessibilityRole="alert">
                 自動登録されていません
               </Text>
-              <Text style={[styles.hint, { color: colors.textSecondary }]}>{CATEGORY_ARCHIVED_HELP}</Text>
+              <Text style={[styles.hint, { color: colors.textSecondary }]}>{categoryArchivedHelp()}</Text>
             </View>
           ) : null}
 
