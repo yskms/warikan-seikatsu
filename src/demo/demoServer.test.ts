@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { setLocale } from '../i18n/index.ts';
 import { AuthError } from '../repositories/authError.ts';
 import { createCategoryRepository } from '../repositories/categoryRepository.ts';
 import { createCategorySharesRepository } from '../repositories/categorySharesRepository.ts';
@@ -225,6 +226,69 @@ describe('偽のサーバー: 書き込みは、すべて断る', () => {
       });
       assert.equal(response.status, 403);
       assert.deepEqual(await response.json(), { error: 'demo_mode' });
+    }
+  });
+});
+
+describe('偽のサーバー: 英語の見本', () => {
+  // 英語は、金額の数字を日本語と同じにして、ドル（小数2桁）として出す（`demoSamples.ts`）。言語は、画面の言語に従う
+  async function inEnglish<T>(run: (env: ReturnType<typeof setup>) => Promise<T>): Promise<T> {
+    setLocale('en');
+    try {
+      return await run(setup(NOW));
+    } finally {
+      setLocale('ja');
+    }
+  }
+
+  it('グループ・メンバー・費目・固定費が英語で、通貨は米ドル', async () => {
+    await inEnglish(async ({ groups, categories, recurring }) => {
+      const group = await groups.get(DEMO_SESSION, DEMO_GROUP_ID);
+      assert.equal(group.name, 'Our household');
+      assert.equal(group.currencyCode, 'USD');
+      assert.equal(group.currencyMinorUnit, 2);
+      assert.deepEqual(
+        group.members.map((member) => member.displayName),
+        ['Alex', 'Jamie'],
+      );
+      const list = await categories.list(DEMO_SESSION, DEMO_GROUP_ID);
+      assert.equal(list[0]?.name, 'Rent');
+      assert.equal(list.length, 7);
+      const items = await recurring.list(DEMO_SESSION, DEMO_GROUP_ID);
+      assert.equal(items[0]?.description, 'Rent');
+    });
+  });
+
+  it('支出の内容も英語で、日本語の文字が混ざらない', async () => {
+    await inEnglish(async ({ months, expenses }) => {
+      for (const { month } of (await months.list(DEMO_SESSION, DEMO_GROUP_ID)).months) {
+        const list = await expenses.list(DEMO_SESSION, DEMO_GROUP_ID, month);
+        assert.ok(list.expenses.length > 0);
+        for (const expense of list.expenses) assert.doesNotMatch(expense.description ?? '', /[\u3040-\u30ff\u4e00-\u9fff]/);
+      }
+    });
+  });
+
+  it('金額は、日本語と同じ数字（外食の上限額も同じ計算）', async () => {
+    await inEnglish(async ({ months }) => {
+      const summary = await months.summary(DEMO_SESSION, DEMO_GROUP_ID, '2026-12');
+      const eatingOut = summary.categories.find((category) => category.categoryId === 'c5');
+      assert.deepEqual(
+        eatingOut?.burdens.map((burden) => burden.burdenMinor),
+        [10000, 1400],
+      );
+    });
+  });
+
+  it('デモのあいだに言語が変わったら、次の通信から、その言語になる', async () => {
+    const { groups } = setup(NOW);
+    try {
+      setLocale('en');
+      assert.equal((await groups.get(DEMO_SESSION, DEMO_GROUP_ID)).name, 'Our household');
+      setLocale('ja');
+      assert.equal((await groups.get(DEMO_SESSION, DEMO_GROUP_ID)).name, 'ふたりの生活費');
+    } finally {
+      setLocale('ja');
     }
   });
 });

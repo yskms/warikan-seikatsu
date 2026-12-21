@@ -14,14 +14,14 @@
 // （本物のWorkerは、前の月の精算が残っているあいだ、締めさせない）。1つのデータで、「締める前の月」と「締めた後の月
 // （精算完了・繰越の操作）」の両方を見せるため。どの操作も、押すと案内が出るだけで、結果は変わらない。
 
+import { getLocale } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
 import type { ApiFetchLike } from '../repositories/apiClient.ts';
+import { SAMPLES, type DemoItem, type DemoSample } from './demoSamples.ts';
 
 export const DEMO_GROUP_ID = 'demo-group';
 const ME = 'demo-m1';
 const PARTNER = 'demo-m2';
-// 自分の名前を「あなた」にすると、メンバーの一覧で「あなた（あなた）」と並ぶ（自分には、画面が「（あなた）」を足す）ので、仮名にする
-const ME_NAME = 'たくみ';
-const PARTNER_NAME = 'ゆうな';
 
 type Body = Record<string, unknown>;
 interface Reply {
@@ -48,22 +48,32 @@ function utcOf(month: string, day: number): number {
 
 // ---- データ ----
 
-const CATEGORIES = [
-  { id: 'c1', name: '家賃', icon: 'home', color: 'blue', sortOrder: 1, archivedAt: null },
-  { id: 'c2', name: '食費', icon: 'cart', color: 'green', sortOrder: 2, archivedAt: null },
-  { id: 'c3', name: '日用品', icon: 'detergent', color: 'teal', sortOrder: 3, archivedAt: null },
-  { id: 'c4', name: '光熱費', icon: 'bulb', color: 'yellow', sortOrder: 4, archivedAt: null },
-  { id: 'c5', name: '外食', icon: 'utensils', color: 'orange', sortOrder: 5, archivedAt: null },
-  { id: 'c6', name: '通信費', icon: 'wifi', color: 'purple', sortOrder: 6, archivedAt: null },
-  { id: 'c7', name: 'その他', icon: 'more', color: 'gray', sortOrder: 7, archivedAt: null },
-];
+// 費目の名前は言語ごと（`demoSamples.ts`）。それ以外は、言語によらず同じ
+const CATEGORY_BASE = [
+  { id: 'c1', icon: 'home', color: 'blue' },
+  { id: 'c2', icon: 'cart', color: 'green' },
+  { id: 'c3', icon: 'detergent', color: 'teal' },
+  { id: 'c4', icon: 'bulb', color: 'yellow' },
+  { id: 'c5', icon: 'utensils', color: 'orange' },
+  { id: 'c6', icon: 'wifi', color: 'purple' },
+  { id: 'c7', icon: 'more', color: 'gray' },
+] as const;
+
+function categoriesOf(sample: DemoSample) {
+  return CATEGORY_BASE.map((base, index) => ({
+    ...base,
+    name: sample.categoryNames[index] as string,
+    sortOrder: index + 1,
+    archivedAt: null,
+  }));
+}
 
 interface Cap {
   memberId: string;
   capMinor: number;
 }
 interface Rule {
-  /** 自分（たくみ） : 相手（ゆうな）（1万分率） */
+  /** 自分 : 相手（1万分率） */
   shares: [number, number];
   cap: Cap | null;
 }
@@ -78,38 +88,38 @@ const RULES: Record<string, Rule> = {
   c7: { shares: [5000, 5000], cap: null },
 };
 
-// [日（1〜28）, 内容, 費目, 金額, 支払った人]
-type Row = [number, string, string, number, string];
+// [日（1〜28）, 品名（言語ごとの文言は `demoSamples.ts`）, 費目, 金額, 支払った人]
+type Row = [number, DemoItem, string, number, string];
 const ROWS_THIS_MONTH: Row[] = [
-  [1, '家賃', 'c1', 98000, ME],
-  [3, 'スーパー', 'c2', 4280, PARTNER],
-  [5, 'ドラッグストア', 'c3', 2860, ME],
-  [8, '電気・ガス', 'c4', 11400, PARTNER],
-  [9, 'ランチ', 'c5', 3600, ME],
-  [12, 'ネット回線', 'c6', 5200, PARTNER],
-  [15, 'スーパー', 'c2', 6150, ME],
-  [18, 'ディナー', 'c5', 7800, PARTNER],
-  [22, 'ホームセンター', 'c3', 3480, PARTNER],
-  [24, 'スーパー', 'c2', 5320, ME],
+  [1, 'rent', 'c1', 98000, ME],
+  [3, 'supermarket', 'c2', 4280, PARTNER],
+  [5, 'drugstore', 'c3', 2860, ME],
+  [8, 'utilities', 'c4', 11400, PARTNER],
+  [9, 'lunch', 'c5', 3600, ME],
+  [12, 'internet', 'c6', 5200, PARTNER],
+  [15, 'supermarket', 'c2', 6150, ME],
+  [18, 'dinner', 'c5', 7800, PARTNER],
+  [22, 'homeStore', 'c3', 3480, PARTNER],
+  [24, 'supermarket', 'c2', 5320, ME],
 ];
 const ROWS_LAST_MONTH: Row[] = [
-  [1, '家賃', 'c1', 98000, ME],
-  [4, 'スーパー', 'c2', 5870, PARTNER],
-  [7, 'ドラッグストア', 'c3', 3120, ME],
-  [10, '電気・ガス', 'c4', 9800, PARTNER],
-  [13, 'ランチ', 'c5', 4400, ME],
-  [16, 'スーパー', 'c2', 7320, ME],
-  [20, 'ネット回線', 'c6', 5200, PARTNER],
-  [26, 'ディナー', 'c5', 6900, PARTNER],
-  [28, 'スーパー', 'c2', 4160, PARTNER],
+  [1, 'rent', 'c1', 98000, ME],
+  [4, 'supermarket', 'c2', 5870, PARTNER],
+  [7, 'drugstore', 'c3', 3120, ME],
+  [10, 'utilities', 'c4', 9800, PARTNER],
+  [13, 'lunch', 'c5', 4400, ME],
+  [16, 'supermarket', 'c2', 7320, ME],
+  [20, 'internet', 'c6', 5200, PARTNER],
+  [26, 'dinner', 'c5', 6900, PARTNER],
+  [28, 'supermarket', 'c2', 4160, PARTNER],
 ];
 const ROWS_TWO_MONTHS_AGO: Row[] = [
-  [1, '家賃', 'c1', 98000, ME],
-  [6, 'スーパー', 'c2', 6480, ME],
-  [11, '電気・ガス', 'c4', 8700, PARTNER],
-  [14, 'ネット回線', 'c6', 5200, PARTNER],
-  [19, 'ディナー', 'c5', 9200, ME],
-  [25, 'スーパー', 'c2', 5040, PARTNER],
+  [1, 'rent', 'c1', 98000, ME],
+  [6, 'supermarket', 'c2', 6480, ME],
+  [11, 'utilities', 'c4', 8700, PARTNER],
+  [14, 'internet', 'c6', 5200, PARTNER],
+  [19, 'dinner', 'c5', 9200, ME],
+  [25, 'supermarket', 'c2', 5040, PARTNER],
 ];
 
 interface Allocation {
@@ -149,14 +159,14 @@ function allocate(categoryId: string, amount: number, capUsed: number): [number,
   return rule.cap.memberId === ME ? [capped + mineExcess, partnerExcess] : [mineExcess, capped + partnerExcess];
 }
 
-function buildExpenses(month: string, rows: Row[], lastDay: number): DemoExpense[] {
+function buildExpenses(sample: DemoSample, month: string, rows: Row[], lastDay: number): DemoExpense[] {
   // 日付の古い順に並べて、費目ごとの合計を足しながら、負担額を決める。そのあと、新しい順にして返す
   const sorted = rows
     .map(([day, ...rest], index) => ({ day: Math.min(lastDay, Math.max(1, Math.ceil((day * lastDay) / 28))), rest, index }))
     .sort((a, b) => a.day - b.day || a.index - b.index);
   const used = new Map<string, number>();
   const expenses = sorted.map(({ day, rest, index }): DemoExpense => {
-    const [description, categoryId, amountMinor, payerMemberId] = rest as [string, string, number, string];
+    const [item, categoryId, amountMinor, payerMemberId] = rest as [DemoItem, string, number, string];
     const before = used.get(categoryId) ?? 0;
     used.set(categoryId, before + amountMinor);
     const [mine, partner] = allocate(categoryId, amountMinor, before);
@@ -164,7 +174,7 @@ function buildExpenses(month: string, rows: Row[], lastDay: number): DemoExpense
       id: `demo-e-${month}-${index + 1}`,
       expenseDate: `${month}-${String(day).padStart(2, '0')}`,
       targetMonth: month,
-      description,
+      description: sample.items[item],
       amountMinor,
       categoryId,
       payerMemberId,
@@ -192,17 +202,18 @@ interface MonthData {
   expenses: DemoExpense[];
 }
 
-function buildWorld(now: Date) {
+function buildWorld(now: Date, locale: Locale) {
+  const sample = SAMPLES[locale];
   const current = monthOf(now);
   const last = shiftMonth(current, -1);
   const first = shiftMonth(current, -2);
   const months: MonthData[] = [
-    { month: first, closed: true, status: 'settled', transfer: 'settled', expenses: buildExpenses(first, ROWS_TWO_MONTHS_AGO, 28) },
-    { month: last, closed: true, status: 'unsettled', transfer: 'pending', expenses: buildExpenses(last, ROWS_LAST_MONTH, 28) },
+    { month: first, closed: true, status: 'settled', transfer: 'settled', expenses: buildExpenses(sample, first, ROWS_TWO_MONTHS_AGO, 28) },
+    { month: last, closed: true, status: 'unsettled', transfer: 'pending', expenses: buildExpenses(sample, last, ROWS_LAST_MONTH, 28) },
     // 今月の支出は、今日までの日付に収める
-    { month: current, closed: false, status: 'open', transfer: null, expenses: buildExpenses(current, ROWS_THIS_MONTH, now.getDate()) },
+    { month: current, closed: false, status: 'open', transfer: null, expenses: buildExpenses(sample, current, ROWS_THIS_MONTH, now.getDate()) },
   ];
-  return { current, first, last, months };
+  return { locale, sample, current, first, last, months };
 }
 
 type World = ReturnType<typeof buildWorld>;
@@ -211,7 +222,7 @@ function memberList(world: World) {
   return [
     {
       id: ME,
-      displayName: ME_NAME,
+      displayName: world.sample.meName,
       color: 'pink',
       avatarText: null,
       status: 'active',
@@ -223,7 +234,7 @@ function memberList(world: World) {
     },
     {
       id: PARTNER,
-      displayName: PARTNER_NAME,
+      displayName: world.sample.partnerName,
       color: 'blue',
       avatarText: null,
       status: 'active',
@@ -239,10 +250,10 @@ function memberList(world: World) {
 function groupBody(world: World) {
   return {
     id: DEMO_GROUP_ID,
-    name: 'ふたりの生活費',
-    currencyCode: 'JPY',
-    currencyMinorUnit: 0,
-    timezone: 'Asia/Tokyo',
+    name: world.sample.groupName,
+    currencyCode: world.sample.currencyCode,
+    currencyMinorUnit: world.sample.currencyMinorUnit,
+    timezone: world.sample.timezone,
     createdAt: utcOf(world.first, 1),
     memberId: ME,
     currencyLocked: true,
@@ -257,10 +268,10 @@ function groupBody(world: World) {
 function groupListItem(world: World) {
   return {
     id: DEMO_GROUP_ID,
-    name: 'ふたりの生活費',
-    currencyCode: 'JPY',
-    currencyMinorUnit: 0,
-    timezone: 'Asia/Tokyo',
+    name: world.sample.groupName,
+    currencyCode: world.sample.currencyCode,
+    currencyMinorUnit: world.sample.currencyMinorUnit,
+    timezone: world.sample.timezone,
     createdAt: utcOf(world.first, 1),
     memberId: ME,
     memberStatus: 'active',
@@ -270,7 +281,7 @@ function groupListItem(world: World) {
   };
 }
 
-function monthView(month: MonthData) {
+function monthView(world: World, month: MonthData) {
   const paid: Record<string, number> = { [ME]: 0, [PARTNER]: 0 };
   const burden: Record<string, number> = { [ME]: 0, [PARTNER]: 0 };
   const totals = new Map<string, { total: number; mine: number; partner: number }>();
@@ -283,7 +294,7 @@ function monthView(month: MonthData) {
     const row = totals.get(expense.categoryId) ?? { total: 0, mine: 0, partner: 0 };
     totals.set(expense.categoryId, { total: row.total + expense.amountMinor, mine: row.mine + mine, partner: row.partner + partner });
   }
-  const categories = CATEGORIES.flatMap((category) => {
+  const categories = categoriesOf(world.sample).flatMap((category) => {
     const row = totals.get(category.id);
     if (row === undefined) return [];
     return [
@@ -298,8 +309,8 @@ function monthView(month: MonthData) {
     ];
   });
   const members = [
-    { id: ME, name: ME_NAME },
-    { id: PARTNER, name: PARTNER_NAME },
+    { id: ME, name: world.sample.meName },
+    { id: PARTNER, name: world.sample.partnerName },
   ].map(({ id, name }) => {
     const difference = (paid[id] ?? 0) - (burden[id] ?? 0);
     return {
@@ -357,7 +368,7 @@ function sharesView(world: World, month: MonthData) {
     closed: month.closed,
     editable: !month.closed,
     memberIds: [ME, PARTNER],
-    categories: CATEGORIES.map((category) => {
+    categories: categoriesOf(world.sample).map((category) => {
       const rule = RULES[category.id] as Rule;
       return {
         categoryId: category.id,
@@ -379,7 +390,7 @@ function sharesView(world: World, month: MonthData) {
 function recurringList(world: World) {
   const make = (
     id: string,
-    description: string,
+    item: DemoItem,
     amountMinor: number,
     categoryId: string,
     payerMemberId: string,
@@ -387,7 +398,7 @@ function recurringList(world: World) {
     dayOfMonth: number,
   ) => ({
     id,
-    description,
+    description: world.sample.items[item],
     amountMinor,
     categoryId,
     categoryArchived: false,
@@ -401,12 +412,12 @@ function recurringList(world: World) {
   });
   const equal = { method: 'equal', memberIds: [ME, PARTNER] };
   return [
-    make('demo-r1', '家賃', 98000, 'c1', ME, { method: 'category' }, 1),
-    make('demo-r2', 'ネット回線', 5200, 'c6', PARTNER, { method: 'category' }, 12),
-    make('demo-r3', '水道代', 3200, 'c4', PARTNER, { method: 'category' }, 15),
-    make('demo-r4', '動画配信', 1490, 'c7', ME, equal, 20),
-    make('demo-r5', '音楽配信', 980, 'c7', ME, equal, 20),
-    make('demo-r6', '日用品の定期便', 2980, 'c3', ME, { method: 'category' }, 25),
+    make('demo-r1', 'rent', 98000, 'c1', ME, { method: 'category' }, 1),
+    make('demo-r2', 'internet', 5200, 'c6', PARTNER, { method: 'category' }, 12),
+    make('demo-r3', 'water', 3200, 'c4', PARTNER, { method: 'category' }, 15),
+    make('demo-r4', 'video', 1490, 'c7', ME, equal, 20),
+    make('demo-r5', 'music', 980, 'c7', ME, equal, 20),
+    make('demo-r6', 'subscription', 2980, 'c3', ME, { method: 'category' }, 25),
   ];
 }
 
@@ -444,7 +455,7 @@ function route(world: World, method: string, url: string): Reply {
   }
   if (/^months\/\d{4}-\d{2}\/summary$/.test(rest)) {
     const month = monthNamed(segments[3]);
-    return month ? { status: 200, body: monthView(month) } : NOT_FOUND;
+    return month ? { status: 200, body: monthView(world, month) } : NOT_FOUND;
   }
   if (/^months\/\d{4}-\d{2}\/category-shares$/.test(rest)) {
     const month = monthNamed(segments[3]);
@@ -454,7 +465,7 @@ function route(world: World, method: string, url: string): Reply {
     const month = monthNamed(params.month);
     return month ? { status: 200, body: { month: month.month, closed: month.closed, expenses: month.expenses } } : NOT_FOUND;
   }
-  if (rest === 'categories') return { status: 200, body: { categories: CATEGORIES } };
+  if (rest === 'categories') return { status: 200, body: { categories: categoriesOf(world.sample) } };
   if (rest === 'recurring-expenses') return { status: 200, body: { recurringExpenses: recurringList(world) } };
   if (rest === 'invites') return { status: 200, body: { invites: [] } };
   return NOT_FOUND;
@@ -462,11 +473,14 @@ function route(world: World, method: string, url: string): Reply {
 
 /**
  * アプリの `fetch` の代わり。応答は、すぐ返す。データは、作った時点の今日を基準にする（デモに入るたびに、作り直す）。
- * `GET` 以外は、断る（上の説明）。
+ * 見本の言語は、画面の言語（`getLocale()`）。デモのあいだに端末の言語が変わったら、次の通信で、その言語で作り直す
+ * （日付は、作った時点のまま）。`GET` 以外は、断る（上の説明）。
  */
 export function createDemoFetch(options: { now?: () => Date } = {}): ApiFetchLike {
-  const world = buildWorld((options.now ?? (() => new Date()))());
+  const at = (options.now ?? (() => new Date()))();
+  let world = buildWorld(at, getLocale());
   return (url, init) => {
+    if (world.locale !== getLocale()) world = buildWorld(at, getLocale());
     const { status, body } = route(world, init.method, url);
     return Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => body });
   };
