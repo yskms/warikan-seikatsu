@@ -36,6 +36,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { sentences, t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { newId } from '../../platform/randomId.ts';
 import { recurringService } from '../../platform/recurringService.ts';
@@ -132,21 +133,21 @@ export function RecurringEditSheet({ groupId, recurringId }: RecurringEditSheetP
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.centered}>
-        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" /> : null}
+        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} /> : null}
         {load.status === 'error' ? (
           <>
             <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
               {load.message}
             </Text>
-            <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
+            <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
           </>
         ) : null}
         {load.status === 'missing' ? (
           <Text style={[styles.message, { color: colors.textPrimary }]} accessibilityRole="alert">
-            この固定費は見つかりません。別のメンバーが削除したかもしれません。
+            {t('recurringUi.edit.missing')}
           </Text>
         ) : null}
-        {load.status !== 'loading' ? <PrimaryButton label="閉じる" variant="secondary" onPress={close} /> : null}
+        {load.status !== 'loading' ? <PrimaryButton label={t('common.close')} variant="secondary" onPress={close} /> : null}
       </View>
     </SafeAreaView>
   );
@@ -197,10 +198,10 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
       if (!dirtyRef.current) return;
       event.preventDefault();
       // 登録は済んでいるのに、直した内容を反映できていないとき（`create-update`）は、そのことを伝える
-      Alert.alert('入力内容を破棄しますか？', creator.created() ? '固定費は登録済みです。直した内容は、反映されません。' : undefined, [
-        { text: '続ける', style: 'cancel' },
+      Alert.alert(t('recurringUi.edit.discardTitle'), creator.created() ? t('recurringUi.edit.discardCreated') : undefined, [
+        { text: t('recurringUi.edit.keep'), style: 'cancel' },
         {
-          text: '破棄する',
+          text: t('common.discard'),
           style: 'destructive',
           onPress: () => {
             if (mounted.current) navigation.dispatch(event.data.action);
@@ -338,11 +339,13 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
     }
     const { money } = moneyFormatters({ currencyCode: ctx.currencyCode, currencyMinorUnit: ctx.minorUnit });
     Alert.alert(
-      '負担の分け方を確認してください',
-      `${describeSplit(split, (id) => memberName(id) ?? '不明', money)}\n\n止まっているあいだにメンバーが変わっていないか、確かめてください。この内容で再開します。`,
+      t('recurringUi.edit.resumeTitle'),
+      t('recurringUi.edit.resumeMessage', {
+        split: describeSplit(split, (id) => memberName(id) ?? t('recurringUi.edit.unknownMember'), money),
+      }),
       [
-        { text: 'キャンセル', style: 'cancel' },
-        { text: 'この内容で再開', onPress: doResume },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('recurringUi.edit.resumeConfirm'), onPress: doResume },
       ],
     );
   }
@@ -350,10 +353,10 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
   function confirmPause() {
     if (editing === null || running.current) return;
     if (blockedInDemo()) return;
-    Alert.alert('この固定費を止めますか？', '止めているあいだは、毎月の登録をしません。あとで再開できます（止めていた月の分は、作られません）。', [
-      { text: 'キャンセル', style: 'cancel' },
+    Alert.alert(t('recurringUi.edit.pauseTitle'), t('recurringUi.edit.pauseMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: '止める',
+        text: t('recurringUi.edit.pauseConfirm'),
         onPress: () =>
           void perform(
             'pause',
@@ -369,12 +372,12 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
     if (editing === null || running.current) return;
     if (blockedInDemo()) return;
     Alert.alert(
-      'この固定費を削除しますか？',
-      '削除すると、元に戻せません。まだ一度も支出を作っていない固定費だけ、削除できます。作った固定費は、「止める」か、終了する月を決めてください。',
+      t('recurringUi.edit.deleteTitle'),
+      t('recurringUi.edit.deleteMessage'),
       [
-        { text: 'キャンセル', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: '削除',
+          text: t('recurringUi.edit.deleteConfirm'),
           style: 'destructive',
           onPress: () =>
             void perform(
@@ -391,7 +394,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
     );
   }
 
-  const title = editing === null ? '固定費を登録' : '固定費を編集';
+  const title = editing === null ? t('recurringUi.edit.titleAdd') : t('recurringUi.edit.titleEdit');
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -404,7 +407,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="閉じる"
+            accessibilityLabel={t('common.close')}
             hitSlop={8}
             disabled={busyNow}
             onPress={() => router.back()}
@@ -421,27 +424,28 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                 {pausedReasonText(editing)}
               </Text>
               <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                下の「再開する」で、次の予定日から、また毎月登録します。止めていた月の分は、作られません。
+                {t('recurringUi.edit.pausedHint')}
               </Text>
             </View>
           ) : null}
           {editing !== null && ended ? (
             <Text style={[styles.hint, { color: colors.textSecondary }]}>
-              {editing.endMonth === null ? '' : `${formatMonth(editing.endMonth)}で終了しています。`}
-              終了する月を変えると、また登録されます。
+              {editing.endMonth === null
+                ? t('recurringUi.edit.endedNote')
+                : sentences(t('recurringUi.edit.endedAt', { month: formatMonth(editing.endMonth) }), t('recurringUi.edit.endedNote'))}
             </Text>
           ) : null}
           {editing !== null && editing.categoryArchived && !ended ? (
             <View style={styles.banner}>
               <Text style={[styles.bannerTitle, { color: colors.error }]} accessibilityRole="alert">
-                自動登録されていません
+                {t('recurringUi.edit.notAutomatic')}
               </Text>
               <Text style={[styles.hint, { color: colors.textSecondary }]}>{categoryArchivedHelp()}</Text>
             </View>
           ) : null}
 
           <AmountField
-            label="金額"
+            label={t('expenseUi.amount')}
             expression={draft.amount}
             currencyCode={ctx.currencyCode}
             minorUnit={ctx.minorUnit}
@@ -457,17 +461,17 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
           />
           {lockedSplit ? (
             <Text style={[styles.hint, { color: colors.textSecondary }]}>
-              この固定費は、このアプリでは変えられない負担の方法を使っています。金額と負担の分け方は変えられません。
+              {t('recurringUi.edit.lockedSplit')}
             </Text>
           ) : null}
 
-          <Section label="カテゴリ">
+          <Section label={t('expenseUi.category')}>
             <Chips
               disabled={busyNow}
               options={categoryOptions(ctx).map((category) => ({
                 key: category.id,
                 label: category.name,
-                note: category.archived ? '使わない設定のカテゴリ' : undefined,
+                note: category.archived ? t('expenseUi.category.archived') : undefined,
                 leading: (
                   <Ring>
                     <CategoryIcon icon={category.icon} color={category.color} size={22} />
@@ -479,7 +483,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             />
           </Section>
 
-          <Section label="支払う人">
+          <Section label={t('recurringUi.edit.payer')}>
             <Chips
               disabled={busyNow}
               options={payerOptions(ctx, month).map((member) => ({
@@ -496,7 +500,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             />
           </Section>
 
-          <Section label="毎月の日">
+          <Section label={t('recurringUi.edit.day')}>
             <DayOfMonthGrid
               value={draft.dayOfMonth}
               disabled={busyNow}
@@ -510,15 +514,15 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             {note !== null ? <Text style={[styles.hint, { color: colors.textSecondary }]}>{note}</Text> : null}
           </Section>
 
-          <Section label="内容（任意）">
+          <Section label={t('expenseUi.description')}>
             <TextInput
-              accessibilityLabel="内容"
+              accessibilityLabel={t('expenseUi.description.label')}
               value={draft.description}
               onChangeText={(text) => update((current) => ({ ...current, description: text }))}
               // OSのキーボードで入れるあいだは、キーパッドを隠す。金額をタップすると、戻る
               onFocus={() => setKeypad(null)}
               editable={!busyNow}
-              placeholder="家賃、インターネット など"
+              placeholder={t('recurringUi.edit.descriptionPlaceholder')}
               placeholderTextColor={colors.textSecondary}
               maxLength={120}
               returnKeyType="done"
@@ -526,9 +530,9 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             />
           </Section>
 
-          <Section label="開始する月">
+          <Section label={t('recurringUi.edit.startMonth')}>
             <MonthStepper
-              label="開始する月"
+              label={t('recurringUi.edit.startMonth')}
               month={draft.startMonth}
               range={startMonthRange(ctx)}
               disabled={busyNow}
@@ -538,15 +542,16 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
               }}
             />
             <Text style={[styles.hint, { color: colors.textSecondary }]}>
-              この月から、毎月の予定日に、自動で支出として登録します。今月の予定日をすぎているときは、今月の分は作られません。
-              {editing === null ? '' : '変更は、まだ作っていない月の分から反映されます。登録済みの支出は変わりません。'}
+              {editing === null
+                ? t('recurringUi.edit.startHint')
+                : sentences(t('recurringUi.edit.startHint'), t('recurringUi.edit.startHintEdit'))}
             </Text>
           </Section>
 
           <View style={styles.splitBlock}>
             <Pressable
               accessibilityRole="checkbox"
-              accessibilityLabel="終了する月を決める"
+              accessibilityLabel={t('recurringUi.edit.endMonthToggle')}
               accessibilityState={{ checked: draft.endMonth !== null, disabled: busyNow }}
               disabled={busyNow}
               onPress={() => {
@@ -560,12 +565,12 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                 size={26}
                 color={draft.endMonth !== null ? colors.accent : colors.textSecondary}
               />
-              <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>終了する月を決める</Text>
+              <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>{t('recurringUi.edit.endMonthToggle')}</Text>
             </Pressable>
             {draft.endMonth !== null ? (
               <>
                 <MonthStepper
-                  label="終了する月"
+                  label={t('recurringUi.edit.endMonth')}
                   month={draft.endMonth}
                   range={endMonthRange(draft)}
                   disabled={busyNow}
@@ -574,10 +579,10 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                     update((current) => ({ ...current, endMonth: next }));
                   }}
                 />
-                <Text style={[styles.hint, { color: colors.textSecondary }]}>この月の分まで登録します。</Text>
+                <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('recurringUi.edit.endMonthHint')}</Text>
               </>
             ) : (
-              <Text style={[styles.hint, { color: colors.textSecondary }]}>決めなければ、止めるまで毎月登録します。</Text>
+              <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('recurringUi.edit.noEndMonthHint')}</Text>
             )}
           </View>
 
@@ -585,7 +590,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             <View style={styles.splitBlock}>
               <Pressable
                 accessibilityRole="checkbox"
-                accessibilityLabel="この固定費だけ負担を変える"
+                accessibilityLabel={t('recurringUi.edit.customSplit')}
                 accessibilityState={{ checked: draft.split !== null, disabled: busyNow }}
                 disabled={busyNow}
                 onPress={() => {
@@ -599,10 +604,10 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                   size={26}
                   color={draft.split !== null ? colors.accent : colors.textSecondary}
                 />
-                <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>この固定費だけ負担を変える</Text>
+                <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>{t('recurringUi.edit.customSplit')}</Text>
               </Pressable>
               {draft.split === null ? (
-                <Text style={[styles.hint, { color: colors.textSecondary }]}>カテゴリの割合で分けます。</Text>
+                <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('expenseUi.categorySplitNote')}</Text>
               ) : (
                 <SplitEditor
                   split={draft.split}
@@ -622,7 +627,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             <View style={styles.actions}>
               {paused ? (
                 <PrimaryButton
-                  label={dirty ? '保存して再開' : '再開する'}
+                  label={dirty ? t('recurringUi.edit.saveAndResume') : t('recurringUi.edit.resume')}
                   variant="secondary"
                   busy={busy === 'resume'}
                   disabled={busyNow}
@@ -630,13 +635,13 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                 />
               ) : (
                 <>
-                  <PrimaryButton label="止める" variant="secondary" busy={busy === 'pause'} disabled={busyNow || dirty} onPress={confirmPause} />
+                  <PrimaryButton label={t('recurringUi.edit.pause')} variant="secondary" busy={busy === 'pause'} disabled={busyNow || dirty} onPress={confirmPause} />
                   {dirty ? (
-                    <Text style={[styles.hint, { color: colors.textSecondary }]}>変更を保存してから、止めてください。</Text>
+                    <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('recurringUi.edit.saveBeforePause')}</Text>
                   ) : null}
                 </>
               )}
-              <PrimaryButton label="この固定費を削除" variant="destructive" busy={busy === 'delete'} disabled={busyNow} onPress={confirmRemove} />
+              <PrimaryButton label={t('recurringUi.edit.delete')} variant="destructive" busy={busy === 'delete'} disabled={busyNow} onPress={confirmRemove} />
             </View>
           ) : null}
         </ScrollView>
@@ -653,7 +658,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
           ) : null}
           {keypad !== null && !busyNow ? <AmountKeypad minorUnit={ctx.minorUnit} onKey={pressKeypad} /> : null}
           <PrimaryButton
-            label={paused ? `${check.saveLabel}（止めたまま）` : check.saveLabel}
+            label={paused ? t('recurringUi.edit.saveStayPaused', { label: check.saveLabel }) : check.saveLabel}
             busy={busy === 'save'}
             disabled={!check.canSave || busyNow}
             onPress={save}

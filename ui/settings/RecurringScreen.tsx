@@ -11,6 +11,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { recurringService } from '../../platform/recurringService.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
 import type { RecurringData } from '../../src/services/recurringService.ts';
@@ -77,24 +78,24 @@ export function RecurringScreen({ groupId }: { groupId: string }) {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          固定費
+          {t('settings.row.recurring')}
         </Text>
       </View>
 
       {load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => void reload()} />
+          <PrimaryButton label={t('common.retry')} onPress={() => void reload()} />
         </View>
       ) : sections !== null ? (
         <ScrollView contentContainerStyle={styles.content}>
@@ -106,14 +107,14 @@ export function RecurringScreen({ groupId }: { groupId: string }) {
 
           {empty ? (
             <Text style={[styles.note, { color: colors.textSecondary }]}>
-              固定費はまだありません。家賃や光熱費など、毎月決まって払うものを登録すると、毎月の予定日に、自動で支出として登録します。
+              {t('recurringUi.list.empty')}
             </Text>
           ) : null}
 
           {sections.paused.length > 0 ? (
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.error }]} accessibilityRole="header">
-                止まっている固定費
+                {t('recurringUi.list.paused')}
               </Text>
               <View>
                 {sections.paused.map((row) => (
@@ -127,7 +128,7 @@ export function RecurringScreen({ groupId }: { groupId: string }) {
             <View style={styles.block}>
               {sections.paused.length > 0 ? (
                 <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                  登録している固定費
+                  {t('recurringUi.list.active')}
                 </Text>
               ) : null}
               <View>
@@ -138,12 +139,12 @@ export function RecurringScreen({ groupId }: { groupId: string }) {
             </View>
           ) : null}
 
-          <PrimaryButton label="固定費を追加" variant="secondary" onPress={() => openEdit(null)} />
+          <PrimaryButton label={t('recurringUi.list.add')} variant="secondary" onPress={() => openEdit(null)} />
 
           {sections.ended.length > 0 ? (
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                終了した固定費
+                {t('recurringUi.list.ended')}
               </Text>
               <View>
                 {sections.ended.map((row) => (
@@ -154,8 +155,7 @@ export function RecurringScreen({ groupId }: { groupId: string }) {
           ) : null}
 
           <Text style={[styles.note, { color: colors.textSecondary }]}>
-            固定費は、毎月の予定日に、ふつうの支出として自動で登録されます（アプリを開いていなくても登録されます）。登録された支出は、
-            ホームから、ほかの支出と同じように直せます。固定費を変えても、登録済みの支出は変わりません。
+            {t('recurringUi.list.note')}
           </Text>
         </ScrollView>
       ) : null}
@@ -169,7 +169,7 @@ function RecurringRowView({ row, onPress }: { row: RecurringRow; onPress(): void
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={row.label}
-      accessibilityHint="編集します"
+      accessibilityHint={t('common.editHint')}
       onPress={onPress}
       style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed, row.status === 'ended' && styles.dimmed]}
     >
@@ -179,7 +179,7 @@ function RecurringRowView({ row, onPress }: { row: RecurringRow; onPress(): void
           {row.title}
         </Text>
         <Text style={[styles.rowDetail, { color: colors.textSecondary }]}>{row.detailText}</Text>
-        {row.customSplit ? <Text style={[styles.rowDetail, { color: colors.textSecondary }]}>この固定費だけ負担を変えています</Text> : null}
+        {row.customSplit ? <Text style={[styles.rowDetail, { color: colors.textSecondary }]}>{t('recurringUi.list.customSplit')}</Text> : null}
         {row.statusText !== null ? (
           <Text style={[styles.rowDetail, { color: row.attention ? colors.error : colors.textSecondary }]}>{row.statusText}</Text>
         ) : null}

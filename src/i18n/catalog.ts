@@ -15,6 +15,7 @@ import { homeUi as jaHomeUi } from './ja/homeUi.ts';
 import { messages as jaMessages } from './ja/messages.ts';
 import { misc as jaMisc } from './ja/misc.ts';
 import { recurringMessages as jaRecurringMessages } from './ja/recurringMessages.ts';
+import { recurringUi as jaRecurringUi } from './ja/recurringUi.ts';
 import { settings as jaSettings } from './ja/settings.ts';
 import { views as jaViews } from './ja/views.ts';
 import { app as enApp } from './en/app.ts';
@@ -31,6 +32,7 @@ import { homeUi as enHomeUi } from './en/homeUi.ts';
 import { messages as enMessages } from './en/messages.ts';
 import { misc as enMisc } from './en/misc.ts';
 import { recurringMessages as enRecurringMessages } from './en/recurringMessages.ts';
+import { recurringUi as enRecurringUi } from './en/recurringUi.ts';
 import { settings as enSettings } from './en/settings.ts';
 import { views as enViews } from './en/views.ts';
 
@@ -51,6 +53,7 @@ export const ja = {
   ...jaSettings,
   ...jaExpenseUi,
   ...jaCategoryUi,
+  ...jaRecurringUi,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -73,4 +76,5 @@ export const en: Record<MessageKey, string> = {
   ...enSettings,
   ...enExpenseUi,
   ...enCategoryUi,
+  ...enRecurringUi,
 };
