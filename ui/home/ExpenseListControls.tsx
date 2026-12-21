@@ -15,6 +15,7 @@ import {
   type ExpenseFilterOptions,
   type ExpenseSort,
 } from '../../src/services/expenseListView.ts';
+import { formats, t } from '../../src/i18n/index.ts';
 import { paletteColor } from '../../src/theme/palette.ts';
 import { useColors } from '../useColors.ts';
 
@@ -45,14 +46,14 @@ export function ExpenseFilterChips({
       showsHorizontalScrollIndicator={false}
       style={styles.chipScroll}
       contentContainerStyle={styles.chips}
-      accessibilityLabel="支出の絞り込み"
+      accessibilityLabel={t('homeUi.filter.group')}
     >
       {showPayers
         ? options.payers.map((option) => (
             <Chip
               key={`payer-${option.id}`}
               option={option}
-              kind="支払った人"
+              kind={t('homeUi.filter.payer')}
               selected={filter.payerIds.includes(option.id)}
               onPress={() => onTogglePayer(option.id)}
             />
@@ -64,7 +65,7 @@ export function ExpenseFilterChips({
             <Chip
               key={`category-${option.id}`}
               option={option}
-              kind="費目"
+              kind={t('homeUi.filter.category')}
               selected={filter.categoryIds.includes(option.id)}
               onPress={() => onToggleCategory(option.id)}
             />
@@ -89,8 +90,8 @@ function Chip({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={`${kind}、${option.label}`}
-      accessibilityHint={selected ? '押すと、この条件を外します' : '押すと、この条件で絞り込みます'}
+      accessibilityLabel={formats().list([kind, option.label])}
+      accessibilityHint={selected ? t('homeUi.filter.removeHint') : t('homeUi.filter.addHint')}
       accessibilityState={{ checked: selected }}
       hitSlop={4}
       onPress={onPress}
@@ -126,8 +127,8 @@ export function ExpenseSortButton({ sort, onChange }: { sort: ExpenseSort; onCha
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`並べ替え、${label}`}
-        accessibilityHint="押すと、並べ替えを選びます"
+        accessibilityLabel={formats().list([t('homeUi.sort.title'), label])}
+        accessibilityHint={t('homeUi.sort.hint')}
         hitSlop={8}
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.sortButton, pressed && styles.pressed]}
@@ -141,13 +142,13 @@ export function ExpenseSortButton({ sort, onChange }: { sort: ExpenseSort; onCha
           {/* 外側をタップしたら閉じる */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="閉じる"
+            accessibilityLabel={t('common.close')}
             style={StyleSheet.absoluteFill}
             onPress={() => setOpen(false)}
           />
           <SafeAreaView edges={['bottom']} style={[styles.sheet, { backgroundColor: colors.background }]}>
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
-              並べ替え
+              {t('homeUi.sort.title')}
             </Text>
             {expenseSortOptions().map((option) => {
               const selected = option.value === sort;

@@ -15,6 +15,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import type { GroupOption } from '../CurrentGroup.tsx';
 import { useColors } from '../useColors.ts';
 
@@ -44,7 +45,7 @@ export function GroupSwitcher({ name, currentId, groups, onSelect, disabled = fa
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${name}。グループを切り替える`}
+        accessibilityLabel={t('homeUi.groupSwitcher.button', { name })}
         accessibilityState={{ disabled }}
         disabled={disabled}
         hitSlop={8}
@@ -62,13 +63,13 @@ export function GroupSwitcher({ name, currentId, groups, onSelect, disabled = fa
           {/* 外側をタップしたら閉じる */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="閉じる"
+            accessibilityLabel={t('common.close')}
             style={StyleSheet.absoluteFill}
             onPress={() => setPickerOpen(false)}
           />
           <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
-              グループを選ぶ
+              {t('homeUi.groupSwitcher.title')}
             </Text>
             <ScrollView style={styles.list}>
               {groups.map((group) => {

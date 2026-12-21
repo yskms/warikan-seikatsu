@@ -2,6 +2,7 @@
 // その月に無い日（29〜31日）は、月末日に登録される（サーバーの規則。説明は画面の側で添える）。
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { DAYS_OF_MONTH } from '../../src/services/recurringForm.ts';
 import { useColors } from '../useColors.ts';
 
@@ -15,14 +16,14 @@ interface DayOfMonthGridProps {
 export function DayOfMonthGrid({ value, disabled = false, onSelect }: DayOfMonthGridProps) {
   const colors = useColors();
   return (
-    <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="毎月の日">
+    <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('homeUi.dayGrid.label')}>
       {DAYS_OF_MONTH.map((day) => {
         const on = value === day;
         return (
           <View key={day} style={styles.cell}>
             <Pressable
               accessibilityRole="radio"
-              accessibilityLabel={`${day}日`}
+              accessibilityLabel={t('homeUi.dayGrid.day', { day })}
               accessibilityState={{ selected: on, disabled }}
               disabled={disabled}
               onPress={() => onSelect(day)}

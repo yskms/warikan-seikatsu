@@ -11,6 +11,7 @@ import {
   type MemberBurden,
   type TotalModel,
 } from '../../src/services/homeView.ts';
+import { formats, t } from '../../src/i18n/index.ts';
 import { useColors } from '../useColors.ts';
 import { Avatar } from './Avatar.tsx';
 import { CategoryIcon } from './CategoryIcon.tsx';
@@ -122,8 +123,8 @@ export function InviteCardView({ card, onPress }: { card: InviteCard; onPress():
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${card.title}。${card.message}`}
-      accessibilityHint="タップすると、招待URLを作る画面を開きます"
+      accessibilityLabel={t('homeUi.invite.a11y', { title: card.title, message: card.message })}
+      accessibilityHint={t('homeUi.invite.hint')}
       onPress={onPress}
       style={({ pressed }) => [
         styles.notice,
@@ -210,12 +211,12 @@ export function BreakdownSection({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel="内訳を見る"
+        accessibilityLabel={t('homeUi.breakdown.toggle')}
         hitSlop={8}
         onPress={() => setOpen((value) => !value)}
         style={styles.toggle}
       >
-        <Text style={[styles.toggleLabel, { color: colors.textSecondary }]}>内訳を見る</Text>
+        <Text style={[styles.toggleLabel, { color: colors.textSecondary }]}>{t('homeUi.breakdown.toggle')}</Text>
         <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
       </Pressable>
 
@@ -224,16 +225,16 @@ export function BreakdownSection({
           {breakdown.members.map((member) => (
             <View key={member.memberId} style={styles.breakdownBlock}>
               <Text style={[styles.breakdownHeading, { color: colors.textPrimary }]}>{member.name}</Text>
-              <Line label="支払額" value={member.paidText} />
-              <Line label="負担額" value={member.burdenText} />
-              <Line label="差額" value={member.differenceText} />
-              {member.carriedInText ? <Line label="繰越" value={member.carriedInText} /> : null}
+              <Line label={t('homeUi.breakdown.paid')} value={member.paidText} />
+              <Line label={t('homeUi.breakdown.burden')} value={member.burdenText} />
+              <Line label={t('homeUi.breakdown.difference')} value={member.differenceText} />
+              {member.carriedInText ? <Line label={t('homeUi.breakdown.carriedIn')} value={member.carriedInText} /> : null}
             </View>
           ))}
 
           {breakdown.categories.length > 0 ? (
             <View style={[styles.breakdownBlock, styles.categoriesBlock, { borderColor: colors.border }]}>
-              <Text style={[styles.breakdownHeading, { color: colors.textPrimary }]}>費目ごと</Text>
+              <Text style={[styles.breakdownHeading, { color: colors.textPrimary }]}>{t('homeUi.breakdown.byCategory')}</Text>
               {breakdown.categories.map((category) => {
                 // 費目の一覧に無い費目（`known` が false）は、開く先が無い
                 const openCategory =
@@ -263,8 +264,8 @@ export function BreakdownSection({
                         // 見出し（費目・合計・割合）だけを押せる。負担額の行は、読み上げが隠れないよう、押せる範囲に入れない
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={[category.name, category.totalText, category.shareText].filter((t) => t !== null).join('、')}
-                          accessibilityHint="この費目の負担割合などを編集します"
+                          accessibilityLabel={formats().list([category.name, category.totalText, category.shareText].filter((text) => text !== null))}
+                          accessibilityHint={t('homeUi.breakdown.categoryHint')}
                           hitSlop={4}
                           onPress={openCategory}
                           style={({ pressed }) => [styles.categoryHead, pressed && styles.pressed]}
@@ -276,7 +277,7 @@ export function BreakdownSection({
                       )}
                       {category.burdens.map((burden) => (
                         <View key={burden.memberId} style={styles.lineRow}>
-                          <Text style={[styles.lineLabel, { color: colors.textSecondary }]}>{burden.name}の負担</Text>
+                          <Text style={[styles.lineLabel, { color: colors.textSecondary }]}>{t('homeUi.breakdown.burdenOf', { name: burden.name })}</Text>
                           <Text style={[styles.lineValue, { color: colors.textSecondary }]}>{burden.burdenText}</Text>
                         </View>
                       ))}

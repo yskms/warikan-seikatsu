@@ -19,6 +19,7 @@ import {
   type ExpenseFilterOptions,
   type ExpenseSort,
 } from '../../src/services/expenseListView.ts';
+import { formats, t } from '../../src/i18n/index.ts';
 import type { ExpenseRow } from '../../src/services/homeView.ts';
 import { useColors } from '../useColors.ts';
 import { CategoryIcon } from './CategoryIcon.tsx';
@@ -53,7 +54,7 @@ export function ExpenseSection({
     <View style={styles.section}>
       <View style={styles.headingRow}>
         <Text style={[styles.heading, { color: colors.textPrimary }]} accessibilityRole="header">
-          支出
+          {t('homeUi.expenses.heading')}
         </Text>
         {showSortButton(rows.length) ? <ExpenseSortButton sort={sort} onChange={onSortChange} /> : null}
       </View>
@@ -74,29 +75,29 @@ export function ExpenseSection({
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="絞り込みを解除"
+            accessibilityLabel={t('homeUi.filter.clear')}
             hitSlop={8}
             onPress={() => setSelected(NO_EXPENSE_FILTER)}
             style={({ pressed }) => pressed && styles.pressed}
           >
-            <Text style={[styles.clear, { color: colors.textPrimary }]}>解除</Text>
+            <Text style={[styles.clear, { color: colors.textPrimary }]}>{t('homeUi.filter.clearShort')}</Text>
           </Pressable>
         </View>
       ) : null}
       {rows.length === 0 ? (
         <Text style={[styles.empty, { color: colors.textSecondary }]}>
-          {registerable ? '＋から支出を登録できます。' : 'この月の支出は、ありません。'}
+          {registerable ? t('homeUi.expenses.emptyRegisterable') : t('homeUi.expenses.emptyMonth')}
         </Text>
       ) : visible.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.textSecondary }]}>条件に合う支出はありません。</Text>
+        <Text style={[styles.empty, { color: colors.textSecondary }]}>{t('homeUi.expenses.emptyFiltered')}</Text>
       ) : (
         visible.map((row) => (
           <Pressable
             key={row.id}
             accessibilityRole="button"
-            accessibilityHint="押すと、この支出を開きます"
+            accessibilityHint={t('homeUi.expenses.openHint')}
             onPress={() => onOpen(row.id)}
-            accessibilityLabel={`${row.title}、${row.subtitle}、${row.amountText}${row.badges.length > 0 ? `、${row.badges.join('、')}` : ''}`}
+            accessibilityLabel={formats().list([row.title, row.subtitle, row.amountText, ...row.badges])}
             style={({ pressed }) => [styles.row, { borderColor: colors.border }, pressed && styles.pressed]}
           >
             <CategoryIcon icon={row.icon} color={row.color} />

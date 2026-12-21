@@ -6,6 +6,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import type { MonthOption } from '../../src/services/homeView.ts';
 import { useColors } from '../useColors.ts';
@@ -27,7 +28,7 @@ export function MonthHeader({ month, previous, next, options, onSelect }: MonthH
       <ArrowButton direction="previous" target={previous} onSelect={onSelect} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${formatMonth(month)}。月を選ぶ`}
+        accessibilityLabel={t('homeUi.monthPicker.button', { month: formatMonth(month) })}
         hitSlop={8}
         onPress={() => setPickerOpen(true)}
         style={styles.monthButton}
@@ -42,20 +43,20 @@ export function MonthHeader({ month, previous, next, options, onSelect }: MonthH
           {/* 外側をタップしたら閉じる */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="閉じる"
+            accessibilityLabel={t('common.close')}
             style={StyleSheet.absoluteFill}
             onPress={() => setPickerOpen(false)}
           />
           <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.sheetTitle, { color: colors.textPrimary }]} accessibilityRole="header">
-              月を選ぶ
+              {t('homeUi.monthPicker.title')}
             </Text>
             <ScrollView style={styles.list}>
               {options.map((option) => (
                 <Pressable
                   key={option.month}
                   accessibilityRole="button"
-                  accessibilityLabel={option.statusLabel ? `${option.label}、${option.statusLabel}` : option.label}
+                  accessibilityLabel={option.statusLabel ? formats().list([option.label, option.statusLabel]) : option.label}
                   accessibilityState={{ selected: option.selected }}
                   onPress={() => {
                     setPickerOpen(false);
@@ -96,7 +97,7 @@ function ArrowButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={direction === 'previous' ? '前の月' : '次の月'}
+      accessibilityLabel={direction === 'previous' ? t('homeUi.month.previous') : t('homeUi.month.next')}
       accessibilityState={{ disabled }}
       disabled={disabled}
       hitSlop={8}

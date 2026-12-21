@@ -6,6 +6,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { t } from '../src/i18n/index.ts';
 import { accountService } from '../platform/accountService.ts';
 import { signOutErrorMessage } from '../src/services/signOutMessage.ts';
 
@@ -32,9 +33,9 @@ export function useSignOut() {
   /** 確認のダイアログを出して、了承されたらログアウトする。 */
   const confirmSignOut = useCallback(() => {
     if (running.current) return;
-    Alert.alert('ログアウトしますか？', 'もう一度ログインすれば、続きから使えます。', [
-      { text: 'キャンセル', style: 'cancel' },
-      { text: 'ログアウト', style: 'destructive', onPress: () => void run() },
+    Alert.alert(t('homeUi.signOut.title'), t('homeUi.signOut.message'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.signOut'), style: 'destructive', onPress: () => void run() },
     ]);
   }, [run]);
 

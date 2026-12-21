@@ -11,6 +11,7 @@
 // - すべて処理済みのときは、カードを小さくする（余白と文字を小さくし、送金は薄い色にする）。
 import { StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { carryBlockedText, type SettlementModel, type TransferLine } from '../../src/services/homeView.ts';
 import { PrimaryButton } from '../PrimaryButton.tsx';
 import { useColors } from '../useColors.ts';
@@ -49,7 +50,7 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
         ) : null}
         {model.kind === 'estimate' && closeInTitle ? (
           <View style={styles.closeInline}>
-            <PrimaryButton inline variant="secondary" label="この月を締める" disabled={!model.closable} onPress={onClose} />
+            <PrimaryButton inline variant="secondary" label={t('homeUi.settlement.closeMonth')} disabled={!model.closable} onPress={onClose} />
           </View>
         ) : null}
       </View>
@@ -71,7 +72,7 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
                   <View style={styles.action}>
                     <PrimaryButton
                       compact
-                      label="精算完了"
+                      label={t('homeUi.settlement.settle')}
                       busy={busy?.transferId === line.transferId && busy.action === 'settle'}
                       disabled={busy !== null}
                       onPress={() => onSettle(line)}
@@ -82,7 +83,7 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
                       <PrimaryButton
                         compact
                         variant="secondary"
-                        label="繰越"
+                        label={t('homeUi.settlement.carry')}
                         busy={busy?.transferId === line.transferId && busy.action === 'carry'}
                         disabled={busy !== null}
                         onPress={() => onCarry(line)}
@@ -112,7 +113,7 @@ export function SettlementCard({ model, onClose, onSettle, onCarry, busy, action
         <Text style={[styles.note, { color: colors.textSecondary }]}>{model.blockedText}</Text>
       ) : null}
       {model.kind === 'estimate' && !model.quietClose ? (
-        <PrimaryButton label="この月を締める" disabled={!model.closable} onPress={onClose} />
+        <PrimaryButton label={t('homeUi.settlement.closeMonth')} disabled={!model.closable} onPress={onClose} />
       ) : null}
     </View>
   );

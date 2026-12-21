@@ -16,6 +16,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../src/i18n/index.ts';
 import { groupService } from '../platform/groupService.ts';
 import { loadLastGroup } from '../platform/lastGroup.ts';
 import type { GroupListItem } from '../src/domain/group.ts';
@@ -105,14 +106,14 @@ export function GroupGate({ children }: { children: (group: CurrentGroup) => Rea
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.body}>
-        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" /> : null}
+        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} /> : null}
 
         {load.status === 'error' ? (
           <>
             <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
               {load.message}
             </Text>
-            <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
+            <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
           </>
         ) : null}
 
@@ -125,7 +126,7 @@ export function GroupGate({ children }: { children: (group: CurrentGroup) => Rea
             {signOutError}
           </Text>
         ) : null}
-        <PrimaryButton label="ログアウト" variant="secondary" busy={signingOut} onPress={confirmSignOut} />
+        <PrimaryButton label={t('common.signOut')} variant="secondary" busy={signingOut} onPress={confirmSignOut} />
       </View>
     </SafeAreaView>
   );

@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { categoryService } from '../../platform/categoryService.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { categoryErrorMessage, shouldReloadAfter, type CategoryAction } from '../../src/services/categoryMessage.ts';
@@ -75,7 +76,7 @@ export function useSharesResetAck({ groupId, reload, month }: UseSharesResetAckO
       if (blockedInDemo()) return;
       const text = equalizeConfirmText(formatMonthShort(targetMonth));
       Alert.alert(text.title, text.message, [
-        { text: 'キャンセル', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         { text: text.confirmLabel, onPress: () => void run('reset-equal', () => categoryService.resetSharesToEqual(groupId, targetMonth)) },
       ]);
     },

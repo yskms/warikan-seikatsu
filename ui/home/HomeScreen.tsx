@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { expenseNotice } from '../../platform/expenseService.ts';
 import { homeService } from '../../platform/homeService.ts';
 import { formatMonthShort } from '../../src/services/dateFormat.ts';
@@ -126,7 +127,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
   const transfers = useTransferActions({
     reload,
     month: selected,
-    carryMonthLabel: view?.settlement.kind === 'closed' ? view.settlement.carryMonthLabel : '次の月',
+    carryMonthLabel: view?.settlement.kind === 'closed' ? view.settlement.carryMonthLabel : t('home.nextMonth'),
   });
 
   // 「メンバーが増減した」お知らせの「確認した」「全費目を均等にする」（どちらも、終わったらホームを読み直す）
@@ -138,13 +139,13 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
     const monthNotices = buildNotices(selected, groupData.months.months, current.summary.close).map((notice) => ({
       key: notice.kind,
       message: notice.message,
-      hint: 'タップすると、その月を開きます',
+      hint: t('homeUi.notice.openMonthHint'),
       onPress: () => void loader.selectMonth(notice.month),
     }));
     const sharesReset = buildSharesResetNotice(current.shares);
     const acknowledgeAction = (notice: NonNullable<typeof sharesReset>) => ({
-      label: notice.kind === 'joined' ? 'このままでよい' : '確認した',
-      hint: 'このお知らせを閉じます。負担割合は変わりません',
+      label: notice.kind === 'joined' ? t('homeUi.notice.keep') : t('homeUi.notice.confirmed'),
+      hint: t('homeUi.notice.ackHint'),
       busy: sharesAck.busy,
       onPress: () => void sharesAck.acknowledge(notice.month, notice.through),
     });
@@ -155,7 +156,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
             {
               key: 'shares-reset',
               message: sharesReset.message,
-              hint: 'タップすると、カテゴリの一覧を開きます',
+              hint: t('homeUi.notice.openCategoriesHint'),
               onPress: () => router.push({ pathname: '/categories', params: { groupId } }),
               error: sharesAck.error,
               // 0%で足したときだけ、「全費目を均等にする」を出す（確認のあとで、その月以降の割合を上書きする）
@@ -163,8 +164,8 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
                 sharesReset.kind === 'joined'
                   ? [
                       {
-                        label: '全費目を均等にする',
-                        hint: '確認のあと、この月以降の全カテゴリの負担割合を、メンバー全員での均等にします',
+                        label: t('homeUi.notice.equalize'),
+                        hint: t('homeUi.notice.equalizeHint'),
                         busy: sharesAck.busy,
                         onPress: () => sharesAck.equalize(sharesReset.month),
                       },
@@ -183,7 +184,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
     }).map((notice) => ({
       key: notice.kind,
       message: notice.message,
-      hint: notice.target.kind === 'edit' ? 'タップすると、その固定費を開きます' : 'タップすると、固定費の一覧を開きます',
+      hint: notice.target.kind === 'edit' ? t('homeUi.notice.openRecurringHint') : t('homeUi.notice.openRecurringListHint'),
       onPress: () =>
         notice.target.kind === 'edit'
           ? router.push({ pathname: '/recurring-edit', params: { groupId, recurringId: notice.target.recurringId } })
@@ -230,7 +231,7 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
             accessibilityRole="alert"
             accessibilityLiveRegion="polite"
           >
-            {formatMonthShort(savedMonth)}分として登録しました
+            {t('homeUi.saved', { month: formatMonthShort(savedMonth) })}
           </Text>
         ) : null}
 
@@ -289,11 +290,11 @@ export function HomeScreen({ groupId, groupName, groups, onSelectGroup }: HomeSc
             <Text style={[styles.error, { color: colors.error }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
               {error}
             </Text>
-            <PrimaryButton label="もう一度" onPress={() => void loader.reload(false)} />
+            <PrimaryButton label={t('common.retry')} onPress={() => void loader.reload(false)} />
           </View>
         ) : (
           <View style={styles.loading}>
-            <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+            <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
           </View>
         )}
       </ScrollView>

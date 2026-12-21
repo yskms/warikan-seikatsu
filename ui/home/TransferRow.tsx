@@ -3,6 +3,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import type { TransferLine } from '../../src/services/homeView.ts';
 import { useColors } from '../useColors.ts';
 
@@ -12,7 +13,11 @@ export function TransferRow({ line, muted = false }: { line: TransferLine; muted
   return (
     <View
       accessible
-      accessibilityLabel={`${line.fromName}から${line.toName}へ ${line.amountText}${line.statusText ? `、${line.statusText}` : ''}`}
+      accessibilityLabel={
+        line.statusText
+          ? t('homeUi.transfer.a11yWithStatus', { from: line.fromName, to: line.toName, amount: line.amountText, status: line.statusText })
+          : t('homeUi.transfer.a11y', { from: line.fromName, to: line.toName, amount: line.amountText })
+      }
       style={styles.transfer}
     >
       <View style={styles.names}>

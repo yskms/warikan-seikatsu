@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { settlementService } from '../../platform/settlementService.ts';
 import { carryConfirmText, settleConfirmText, type TransferLine } from '../../src/services/homeView.ts';
@@ -64,7 +65,7 @@ export function useTransferActions({ reload, month, carryMonthLabel }: UseTransf
       const transferId = line.transferId;
       const text = settleConfirmText(line);
       Alert.alert(text.title, text.message, [
-        { text: 'キャンセル', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         { text: text.confirmLabel, onPress: () => void run(transferId, 'settle') },
       ]);
     },
@@ -78,7 +79,7 @@ export function useTransferActions({ reload, month, carryMonthLabel }: UseTransf
       const transferId = line.transferId;
       const text = carryConfirmText(line, carryMonthLabel);
       Alert.alert(text.title, text.message, [
-        { text: 'キャンセル', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         { text: text.confirmLabel, onPress: () => void run(transferId, 'carry') },
       ]);
     },

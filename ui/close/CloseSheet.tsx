@@ -21,6 +21,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { settlementService } from '../../platform/settlementService.ts';
 import { buildCloseConfirm } from '../../src/services/closeView.ts';
@@ -151,7 +152,7 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
       return;
     }
     Alert.alert(confirm.title, confirm.message, [
-      { text: 'やめる', style: 'cancel' },
+      { text: t('homeUi.close.abort'), style: 'cancel' },
       {
         text: confirm.confirmLabel,
         style: 'destructive',
@@ -164,7 +165,7 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
   }
 
   // 読み込みの前後でも、見出しは同じ（`closeView.ts` の見出しと同じ形）
-  const title = model?.title ?? `${formatMonthShort(month)}を締める`;
+  const title = model?.title ?? t('close.title', { month: formatMonthShort(month) });
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -174,7 +175,7 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="閉じる"
+          accessibilityLabel={t('common.close')}
           hitSlop={8}
           disabled={busy}
           onPress={() => router.back()}
@@ -189,19 +190,19 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
           <Text style={[styles.message, { color: colors.textPrimary }]} accessibilityRole="alert">
             {groupDeletedMessage()}
           </Text>
-          <PrimaryButton label="閉じる" onPress={leave} />
+          <PrimaryButton label={t('common.close')} onPress={leave} />
         </View>
       ) : load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
-          <PrimaryButton label="閉じる" variant="secondary" onPress={() => router.back()} />
+          <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
+          <PrimaryButton label={t('common.close')} variant="secondary" onPress={() => router.back()} />
         </View>
       ) : model !== null ? (
         <>
@@ -226,7 +227,7 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
 
             {model.state !== 'closed' && !model.deletesGroup ? (
               <View style={styles.section}>
-                <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>確定する送金</Text>
+                <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>{t('homeUi.close.transfers')}</Text>
                 {model.lines.length > 0 ? (
                   <View style={styles.lines}>
                     {model.lines.map((line) => (
@@ -267,11 +268,11 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
               </Text>
             ) : null}
             {model.state === 'closed' ? (
-              <PrimaryButton label="閉じる" onPress={() => router.back()} />
+              <PrimaryButton label={t('common.close')} onPress={() => router.back()} />
             ) : (
               <>
                 <PrimaryButton label={model.closeLabel} busy={busy} disabled={model.state !== 'ready'} onPress={requestClose} />
-                <PrimaryButton label="キャンセル" variant="secondary" disabled={busy} onPress={() => router.back()} />
+                <PrimaryButton label={t('common.cancel')} variant="secondary" disabled={busy} onPress={() => router.back()} />
               </>
             )}
           </View>

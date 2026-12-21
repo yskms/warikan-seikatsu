@@ -3,6 +3,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import { stepMonth, type MonthRange } from '../../src/services/recurringForm.ts';
 import { useColors } from '../useColors.ts';
@@ -24,7 +25,7 @@ export function MonthStepper({ label, month, range, disabled = false, onChange }
     <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}を前の月にする`}
+        accessibilityLabel={t('homeUi.stepper.previous', { label })}
         accessibilityState={{ disabled: disabled || previous === null }}
         disabled={disabled || previous === null}
         hitSlop={4}
@@ -36,14 +37,14 @@ export function MonthStepper({ label, month, range, disabled = false, onChange }
       <Text
         style={[styles.month, { color: colors.textPrimary }]}
         accessibilityRole="adjustable"
-        accessibilityLabel={`${label}、${formatMonth(month)}`}
+        accessibilityLabel={formats().list([label, formatMonth(month)])}
         accessibilityLiveRegion="polite"
       >
         {formatMonth(month)}
       </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}を次の月にする`}
+        accessibilityLabel={t('homeUi.stepper.next', { label })}
         accessibilityState={{ disabled: disabled || next === null }}
         disabled={disabled || next === null}
         hitSlop={4}

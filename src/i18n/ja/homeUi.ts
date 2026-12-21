@@ -1,0 +1,66 @@
+// ホーム・月締め・グループの切り替えなど、画面（`ui/`）に直接書いていた文言。組み立てる文言は `views.ts`・`home.ts`。
+export const homeUi = {
+  'homeUi.settlement.closeMonth': 'この月を締める',
+  'homeUi.settlement.settle': '精算完了',
+  'homeUi.settlement.carry': '繰越',
+
+  'homeUi.monthPicker.title': '月を選ぶ',
+  'homeUi.monthPicker.button': '{month}。月を選ぶ',
+  'homeUi.month.previous': '前の月',
+  'homeUi.month.next': '次の月',
+
+  'homeUi.groupSwitcher.button': '{name}。グループを切り替える',
+  'homeUi.groupSwitcher.title': 'グループを選ぶ',
+
+  'homeUi.transfer.a11y': '{from}から{to}へ {amount}',
+  'homeUi.transfer.a11yWithStatus': '{from}から{to}へ {amount}、{status}',
+
+  'homeUi.expenses.heading': '支出',
+  'homeUi.expenses.emptyRegisterable': '＋から支出を登録できます。',
+  'homeUi.expenses.emptyMonth': 'この月の支出は、ありません。',
+  'homeUi.expenses.emptyFiltered': '条件に合う支出はありません。',
+  'homeUi.expenses.openHint': '押すと、この支出を開きます',
+  'homeUi.filter.group': '支出の絞り込み',
+  'homeUi.filter.clear': '絞り込みを解除',
+  'homeUi.filter.clearShort': '解除',
+  'homeUi.filter.payer': '支払った人',
+  'homeUi.filter.category': '費目',
+  'homeUi.filter.removeHint': '押すと、この条件を外します',
+  'homeUi.filter.addHint': '押すと、この条件で絞り込みます',
+  'homeUi.sort.title': '並べ替え',
+  'homeUi.sort.hint': '押すと、並べ替えを選びます',
+
+  'homeUi.invite.a11y': '{title}。{message}',
+  'homeUi.invite.hint': 'タップすると、招待URLを作る画面を開きます',
+  'homeUi.breakdown.toggle': '内訳を見る',
+  'homeUi.breakdown.paid': '支払額',
+  'homeUi.breakdown.burden': '負担額',
+  'homeUi.breakdown.difference': '差額',
+  'homeUi.breakdown.carriedIn': '繰越',
+  'homeUi.breakdown.byCategory': '費目ごと',
+  'homeUi.breakdown.categoryHint': 'この費目の負担割合などを編集します',
+  'homeUi.breakdown.burdenOf': '{name}の負担',
+
+  'homeUi.notice.openMonthHint': 'タップすると、その月を開きます',
+  'homeUi.notice.openCategoriesHint': 'タップすると、カテゴリの一覧を開きます',
+  'homeUi.notice.keep': 'このままでよい',
+  'homeUi.notice.confirmed': '確認した',
+  'homeUi.notice.ackHint': 'このお知らせを閉じます。負担割合は変わりません',
+  'homeUi.notice.equalize': '全費目を均等にする',
+  'homeUi.notice.equalizeHint': '確認のあと、この月以降の全カテゴリの負担割合を、メンバー全員での均等にします',
+  'homeUi.notice.openRecurringHint': 'タップすると、その固定費を開きます',
+  'homeUi.notice.openRecurringListHint': 'タップすると、固定費の一覧を開きます',
+  'homeUi.saved': '{month}分として登録しました',
+
+  'homeUi.close.abort': 'やめる',
+  'homeUi.close.transfers': '確定する送金',
+
+  'homeUi.signOut.title': 'ログアウトしますか？',
+  'homeUi.signOut.message': 'もう一度ログインすれば、続きから使えます。',
+
+  'homeUi.stepper.previous': '{label}を前の月にする',
+  'homeUi.stepper.next': '{label}を次の月にする',
+  'homeUi.dayGrid.label': '毎月の日',
+  'homeUi.dayGrid.day': '{day}日',
+  'homeUi.demo.badgeHint': 'タップすると、テストモードの説明を出します',
+} as const;

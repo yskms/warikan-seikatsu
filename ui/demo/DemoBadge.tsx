@@ -2,6 +2,7 @@
 // ダイアログをもう一度出す（`platform/demoGuard.ts`）。デモでなければ、何も出さない。
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { showDemoEnterDialog } from '../../platform/demoGuard.ts';
 import { demoBadgeLabel } from '../../src/demo/demoMessages.ts';
 import { useColors } from '../useColors.ts';
@@ -15,7 +16,7 @@ export function DemoBadge() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={demoBadgeLabel()}
-        accessibilityHint="タップすると、テストモードの説明を出します"
+        accessibilityHint={t('homeUi.demo.badgeHint')}
         hitSlop={8}
         onPress={showDemoEnterDialog}
         style={({ pressed }) => [styles.badge, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
