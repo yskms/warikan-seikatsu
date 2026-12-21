@@ -675,7 +675,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 
 | API | 本文 | 成功 |
 |---|---|---|
-| `POST /groups` | `name`・`displayName`・`timezone` が必須、`currencyCode`（既定 `JPY`）と `id`（作成の識別子）は任意 | 201 `{ group }`。同じ `id` の再送は 200 `{ group }` |
+| `POST /groups` | `name`・`displayName`・`timezone` が必須、`currencyCode`（既定 `JPY`）・`id`（作成の識別子）・`language`（`'ja'`・`'en'`。初期の費目の名前を決める。保存しない。省略は日本語。知らない値は400 `field: 'language'`）は任意 | 201 `{ group }`。同じ `id` の再送は 200 `{ group }` |
 | `GET /groups` | なし | 200 `{ groups: [{ id, name, currencyCode, currencyMinorUnit, timezone, createdAt, memberId, memberStatus, historyFromMonth, leaveRequestedMonth, expenseEndMonth }] }`（作成の古い順） |
 | `GET /groups/:id` | なし | 200 `{ group }` |
 | `PATCH /groups/:id` | `name`・`currencyCode` のうち変えるもの（1つ以上） | 200 `{ group }` |
@@ -699,7 +699,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 - 一覧に出るのは、データを扱えるグループ（`active`・`leaving`）だけ。脱退済み・削除済みのグループは出さない。
 - 作成：グループ名は1〜30文字、表示名は1〜20文字（前後の空白を落とす。コードポイントで数える。制御文字は不可）。`timezone` は、アプリが端末のIANA名（`Asia/Tokyo` など）を送る（必須）。実行環境が知っている名前だけを通し、`+09:00` のようなオフセットは断る。月の境目（今月）を決めるので、黙って既定値にしない。通貨は選べる通貨だけ（2章。違えば400 `currencyCode`）。
   - 1回の `batch()` で、グループ・自分のメンバー行・初期の費目と、その月の割合（自分100%）・上限額なしの設定を書く（新しいグループには競合する相手がいないので、バージョンは読まない。グループの行を `write_token` つきで作り、後続の文に `GROUP_WRITE_GUARD` を付ける）。D1のクエリ数は、書き込みの文が5(batch1回)、認証1と、作成後に読むグループ・メンバー・通貨固定の3文を含めて9(`worker/test/groups.test.ts` で数えている)。
-  - 初期の費目は、家賃・食費・日用品・光熱費・外食・通信費・その他（screens.md 2章）。アイコン・色のキーは仮の値（`worker/src/groups.ts` の `DEFAULT_CATEGORIES`。アプリの一覧と揃える）。名前は日本語で固定（アプリが日本語だけのため）。
+  - 初期の費目は、家賃・食費・日用品・光熱費・外食・通信費・その他（screens.md 2章）。アイコン・色のキーは仮の値（`worker/src/groups.ts` の `DEFAULT_CATEGORIES`。アプリの一覧と揃える）。名前は、リクエストの `language` で決まる（`worker/src/groups.ts` の `DEFAULT_CATEGORY_NAMES`。日本語は上の7つ、英語は Rent・Groceries・Household items・Utilities・Dining out・Phone & internet・Other）。作ったあとは、利用者が自由に直せる名前なので、グループには言語を保存しない。**デプロイは、Workerが先**（古いWorkerは、知らない項目 `language` を400で断る。docs/i18n.md 2章）。
   - `id` は、費目の登録の再送と同じ仕組み（UUIDの小文字）。同じ `id` が、他の人のグループなら、中身を返さず409 `conflict`。同時に同じ `id` で作っても、成功するのは1つ。
   - 1人が作れるグループの数に上限は設けていない（12章）。
 - 変更：変わるものが無ければ(同じ名前、同じ通貨)、書かずに現在の状態を返す(バージョンを上げない。同時の他のメンバーの書き込みを、不要に競合させないため。自分の名前・色と、費目の変更も同じ)。グループ名と通貨は、脱退が確定した（確定したものとして扱う月の終わりを含む）メンバーは403。他のメンバーは、全員が変えられる。通貨は、金額に関わるものが無いときだけ変えられる（2章。いまと同じ通貨を送るのは、固定されていても通る）。読み直して1回だけやり直す（8章）。やり直した検証で固定されていれば、409 `currency_locked`。
@@ -1031,10 +1031,11 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 | パス | 内容 | 返すもの |
 |---|---|---|
 | `/` | トップ（日本語）。アプリの公式サイト（HP）。ストアのマーケティングURL | 静的アセット（`public/index.html`） |
-| `/en/` | トップ（英語）。アプリの画面は日本語だけなので、その旨を上に書いてある | 静的アセット（`public/en/index.html`） |
+| `/en/` | トップ（英語） | 静的アセット（`public/en/index.html`） |
 | `/robots.txt`・`/sitemap.xml`・`/favicon.ico`・`/apple-touch-icon.png`・`/app-icon.png`・`/images/*` | 検索・SNS・ブラウザ用 | 静的アセット |
 | `/privacy-policy`・`/terms`・`/contact` | プライバシーポリシー・利用規約・お問い合わせ。アプリの「このアプリについて」（`src/legal/legalUrls.ts`）と、ストアの掲載情報が、これを指す | 静的アセット |
-| `/invite/<トークン>` | 招待URLの案内ページ（アプリが入っていない端末・開けなかったとき用。入っている端末では、OSがアプリを直接開く） | Worker（`handleSite`）が、`public/invite.html` を `ASSETS` から返す |
+| `/en/privacy-policy`・`/en/terms`・`/en/contact` | 上の英語版（日本語版が原文で、食い違ったときは日本語版が優先される、と冒頭に書いてある。canonical・hreflang で日本語版と結ぶ。アプリは、画面の言語のほうを開く）。docs/i18n.md 3章 | 静的アセット（`public/en/`） |
+| `/invite/<トークン>` | 招待URLの案内ページ（アプリが入っていない端末・開けなかったとき用。入っている端末では、OSがアプリを直接開く）。**ブラウザの言語（`Accept-Language`）で、日本語か英語**（どちらも無いときは英語。応答に `Vary: Accept-Language`） | Worker（`handleSite`）が、`public/invite.html`（日本語）か `public/invite-en.html`（英語）を `ASSETS` から返す |
 | `/.well-known/apple-app-site-association`・`/.well-known/assetlinks.json` | Universal Links（iOS）・App Links（Android）の設定 | Worker（`src/site.ts` の定数。`.well-known` はドットで始まる名前なので、静的アセットに置かない） |
 
 - **トップ（`/`・`/en/`）が、アプリの公式サイト。** GitHub Pagesでは作らない（Singfolioなどは `docs/` を公開元にするが、このリポジトリの `docs/` は仕様・設計・WBSで、公開しない）。`yskms.github.io`（ハブ。別のリポジトリ）のカードは、ここへのリンクだけ。**本文は、アプリにある機能だけ**（ストアの掲載〔`ios-app-store-listing.md` の概要〕と同じ範囲。Premium・広告・履歴の期間制限・ログインなしのお試し・Web版・銀行連携・送金は書かない）。**料金・広告のことは、書かない**（広告・Premiumを入れる予定があるため。「無料・広告なし」と書くと、入れる前に直す場所が増える。`worker/test/site.test.ts` が、語を見ている）。JSON-LD の `offers`（価格0）は、ダウンロードの価格なので、そのまま。「安心して使うために」は、アカウント情報を保存しないことと、アカウントをいつでも削除できることの2つだけ。**「アクセス解析はありません」と「招待URLは1回きり・3日で無効」は、トップから外した**（2026-12-05。利用者の判断。どちらも、プライバシーポリシーとストアの掲載には残る）。トップには解析のことを書かないので、解析を入れるときに先に直すのは、プライバシーポリシーとストアの申告で、トップは直さなくてよい（`site.test.ts` が、トップに「解析」が戻っていないことを見ている）。スタイルは `site.css` だけ（CSPが `style-src 'self'` で、`style` 属性・`<style>` は止められる。`script-src 'self'` なので、インラインのスクリプトも動かない。JSON-LD は実行しないデータなので、止められない。`test/site.test.ts` が見ている）。ストアのバッジは、ページの言語に合わせて公式の画像を使う（日本語: `badge-app-store.svg`・`badge-google-play.png`、英語: `badge-app-store-en.svg`・`badge-google-play-en.png`。入手先は上の案内ページと同じ。英語版の App Store は `.../black/en-us`、Google Play は `en_badge_web_generic.png`。加工しない）。画像（`images/`・アイコン）は、`scripts/generate-site-images.sh` で `assets/` から作る（出力をコミットする。デプロイのときには走らない）。スクリーンショットは、ヘッドラインのない `assets/store-screenshots/raw/ja/`（日本語の画面）を、幅600pxに縮小したもの（7枚。`shot-*.webp`）。**トップの作りは、2026-12-05にリニューアルした**（文章の説明より、実際の画面を見せる形。友人・知人への紹介のページとして）。上から、①バナー（`images/hero.webp`。Google Play のフィーチャーグラフィックと同じ絵〔`assets/feature-graphic.png`〕。切り取らない）、②ファーストビュー（キャッチコピー「ふたりの生活費、もっとシンプルに。」・「iPhoneとAndroidで共同利用できます」の帯〔一番の訴求点。検索にも拾われるよう、本文に書く〕・家賃7:3などの例・ストアのバッジ・ホームの画面）、③課題への共感（3つ）、④ホーム画面（内訳・精算）、⑤負担割合（上限額つきを含む）、⑥使い方（3ステップ）、⑦便利な機能（固定費・個別の負担・繰越・5人・iPhoneとAndroid・通貨・ライト/ダーク）、⑧安心して使うために、⑨最後のダウンロード案内。英語（`/en/`）も同じ並びで、**日本語と英語で、区画・画面・アイコンの並びを同じにする**（`site.test.ts`）。**バナーの赤は、`site.css` の `--brand`（`#c8000c`）と同じ値にする。** 絵を全幅の背景の上に置くので、1段階でもずれると継ぎ目が見える（画像は、ロスレスのWebPで作る）。**アイコン（`images/icons/*.svg`。自作の単純な図形）は、CSSの `mask-image` で塗る**（`.icon-<名前>`。色は `--accent-ink`）。CSPが `style` 属性を止めるのと、`<img>` に入れると色がダークモードに追従しないため。`<img>` に戻さない。HTMLで使うクラスのSVGと、使わないSVGが残っていないことは、`site.test.ts` が見ている。**画面は、実際のアプリのスクリーンショットだけ。スマートフォンの枠は、CSS（`.phone`）で描く。** 作り物の画面（アプリにない画面・機能の絵）を載せない。ホームの精算見込み・内訳・精算の画面は、ストアのスクリーンショットと同じ元の画像。招待のURL（`/invite/<トークン>`。トークンを含む）を検索に載せないのは、応答の `X-Robots-Tag: noindex`（`src/site.ts`）と、案内ページの `<meta name="robots" content="noindex">`。**`robots.txt` で `/invite/` のクロールを禁止しない**（禁止すると、検索エンジンが noindex を読めず、外部にリンクされたとき、中身を読まないまま、URLだけが載ることがある。`test/site.test.ts` が見ている）。
