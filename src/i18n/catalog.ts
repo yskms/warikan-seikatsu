@@ -12,6 +12,7 @@ import { forms as jaForms } from './ja/forms.ts';
 import { groupSettingsMessages as jaGroupSettingsMessages } from './ja/groupSettingsMessages.ts';
 import { home as jaHome } from './ja/home.ts';
 import { homeUi as jaHomeUi } from './ja/homeUi.ts';
+import { membersUi as jaMembersUi } from './ja/membersUi.ts';
 import { messages as jaMessages } from './ja/messages.ts';
 import { misc as jaMisc } from './ja/misc.ts';
 import { recurringMessages as jaRecurringMessages } from './ja/recurringMessages.ts';
@@ -29,6 +30,7 @@ import { forms as enForms } from './en/forms.ts';
 import { groupSettingsMessages as enGroupSettingsMessages } from './en/groupSettingsMessages.ts';
 import { home as enHome } from './en/home.ts';
 import { homeUi as enHomeUi } from './en/homeUi.ts';
+import { membersUi as enMembersUi } from './en/membersUi.ts';
 import { messages as enMessages } from './en/messages.ts';
 import { misc as enMisc } from './en/misc.ts';
 import { recurringMessages as enRecurringMessages } from './en/recurringMessages.ts';
@@ -54,6 +56,7 @@ export const ja = {
   ...jaExpenseUi,
   ...jaCategoryUi,
   ...jaRecurringUi,
+  ...jaMembersUi,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -77,4 +80,5 @@ export const en: Record<MessageKey, string> = {
   ...enExpenseUi,
   ...enCategoryUi,
   ...enRecurringUi,
+  ...enMembersUi,
 };

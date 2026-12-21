@@ -30,6 +30,7 @@ export const settings = {
   'licenses.includes': '含むもの:\n{items}',
   'licenses.readTerms': '規約を読む',
 
+  'deleteAccount.bullet': '・',
   'deleteAccount.point1': '参加しているすべてのグループから、すぐに脱退します（月の終わりを待ちません）。',
   'deleteAccount.point2':
     '表示名は「削除されたユーザー」になります。支出の内容（自由に入力した文章を含む）や精算の記録は、残るメンバーのために、グループに残り、削除されません。',

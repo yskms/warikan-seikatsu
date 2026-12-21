@@ -37,6 +37,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { groupService } from '../../platform/groupService.ts';
 import { inviteService } from '../../platform/inviteService.ts';
@@ -228,15 +229,15 @@ export function MembersScreen({ groupId }: { groupId: string }) {
   /** 一覧の行の操作の失敗を、ダイアログで出す（ファイル先頭のコメント）。 */
   function reportRowError(message: string) {
     if (!mounted.current) return;
-    Alert.alert('招待', message);
+    Alert.alert(t('membersUi.invite.dialogTitle'), message);
   }
 
   function confirmRevoke(inviteId: string) {
     if (busyRef.current) return;
     if (blockedInDemo()) return;
-    Alert.alert('招待を取り消しますか？', '送った招待URLは、使えなくなります。', [
-      { text: 'やめる', style: 'cancel' },
-      { text: '取り消す', style: 'destructive', onPress: () => revoke(inviteId) },
+    Alert.alert(t('membersUi.invite.revokeTitle'), t('membersUi.invite.revokeMessage'), [
+      { text: t('membersUi.invite.abort'), style: 'cancel' },
+      { text: t('membersUi.invite.revoke'), style: 'destructive', onPress: () => revoke(inviteId) },
     ]);
   }
 
@@ -265,7 +266,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
     if (blockedInDemo()) return;
     const { confirm, deletesGroup } = section;
     Alert.alert(confirm.title, confirm.message, [
-      { text: 'やめる', style: 'cancel' },
+      { text: t('membersUi.invite.abort'), style: 'cancel' },
       { text: confirm.confirmLabel, style: 'destructive', onPress: () => requestLeave(deletesGroup) },
     ]);
   }
@@ -346,24 +347,24 @@ export function MembersScreen({ groupId }: { groupId: string }) {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          メンバーと招待
+          {t('membersUi.title')}
         </Text>
       </View>
 
       {load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => void reload()} />
+          <PrimaryButton label={t('common.retry')} onPress={() => void reload()} />
         </View>
       ) : view !== null ? (
         <ScrollView
@@ -378,7 +379,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
 
           <View style={styles.block}>
             <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-              メンバー
+              {t('membersUi.members')}
             </Text>
             <View>
               {view.members.current.map((row) => (
@@ -390,7 +391,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
           {view.members.former.length > 0 ? (
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                以前のメンバー
+                {t('membersUi.former')}
               </Text>
               <View style={styles.dimmed}>
                 {view.members.former.map((row) => (
@@ -403,10 +404,10 @@ export function MembersScreen({ groupId }: { groupId: string }) {
           {view.invite.visible ? (
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                招待
+                {t('membersUi.invite.heading')}
               </Text>
               <PrimaryButton
-                label="招待URLを作って共有する"
+                label={t('membersUi.invite.issue')}
                 busy={busy?.kind === 'issue'}
                 disabled={!view.invite.canInvite || busy !== null}
                 onPress={issue}
@@ -420,13 +421,13 @@ export function MembersScreen({ groupId }: { groupId: string }) {
                 <Text style={[styles.note, { color: colors.textSecondary }]}>{view.invite.note}</Text>
               ) : null}
               <Text style={[styles.note, { color: colors.textSecondary }]}>
-                招待URLは、発行から3日間有効です。1人が参加すると、そのURLは使えなくなります。
+                {t('membersUi.invite.validity')}
               </Text>
 
               {invites.length > 0 ? (
                 <View style={styles.block}>
                   <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                    使っていない招待
+                    {t('membersUi.invite.unused')}
                   </Text>
                   <View>
                     {invites.map((invite) => {
@@ -441,10 +442,10 @@ export function MembersScreen({ groupId }: { groupId: string }) {
                             {formatInviteExpiry(invite.expiresAt, now)}
                           </Text>
                           {tokens[invite.id] !== undefined && !expired ? (
-                            <InviteAction label="共有" disabled={busy !== null} onPress={() => share(invite.id)} />
+                            <InviteAction label={t('membersUi.invite.share')} disabled={busy !== null} onPress={() => share(invite.id)} />
                           ) : null}
                           <InviteAction
-                            label="取り消す"
+                            label={t('membersUi.invite.revoke')}
                             busy={busy?.kind === 'revoke' && busy.inviteId === invite.id}
                             disabled={busy !== null}
                             onPress={() => confirmRevoke(invite.id)}
@@ -455,7 +456,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
                   </View>
                   {hasUnshareable ? (
                     <Text style={[styles.note, { color: colors.textSecondary }]}>
-                      URLを出し直せるのは、発行したときの画面だけです。出し直せない招待は、取り消して、新しく発行してください。
+                      {t('membersUi.invite.cannotReshare')}
                     </Text>
                   ) : null}
                 </View>
@@ -466,7 +467,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
           {view.leave.kind !== 'hidden' ? (
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                脱退
+                {t('membersUi.leave.heading')}
               </Text>
               {view.leave.kind === 'request' ? (
                 <PrimaryButton
@@ -504,14 +505,15 @@ export function MembersScreen({ groupId }: { groupId: string }) {
 
 function MemberRowView({ row }: { row: MemberRow }) {
   const colors = useColors();
-  const label = `${row.name}${row.isMe ? '（あなた）' : ''}${row.statusLabel !== null ? `、${row.statusLabel}` : ''}`;
+  const named = `${row.name}${row.isMe ? t('membersUi.you') : ''}`;
+  const label = row.statusLabel !== null ? formats().list([named, row.statusLabel]) : named;
   return (
     <View accessible accessibilityLabel={label} style={[styles.memberRow, { borderBottomColor: colors.border }]}>
       <Avatar initial={row.initial} color={row.color} size={40} />
       <View style={styles.memberBody}>
         <Text style={[styles.memberName, { color: colors.textPrimary }]} numberOfLines={1}>
           {row.name}
-          {row.isMe ? <Text style={[styles.me, { color: colors.textSecondary }]}>（あなた）</Text> : null}
+          {row.isMe ? <Text style={[styles.me, { color: colors.textSecondary }]}>{t('membersUi.you')}</Text> : null}
         </Text>
         {row.statusLabel !== null ? (
           <Text style={[styles.memberStatus, { color: colors.textSecondary }]}>{row.statusLabel}</Text>

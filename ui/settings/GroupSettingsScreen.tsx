@@ -33,6 +33,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { groupService } from '../../platform/groupService.ts';
 import { CURRENCIES, currencyName, MEMBER_COLORS } from '../../src/domain/group.ts';
@@ -106,7 +107,7 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
         if (cancelled) return;
         const context = contextOf(group);
         if (context === null) {
-          setLoad({ status: 'error', message: 'グループの情報を確認できませんでした。もう一度お試しください。' });
+          setLoad({ status: 'error', message: t('groupUi.loadError') });
           return;
         }
         setLoad({ status: 'ready', context, draft: context.baseline });
@@ -138,10 +139,10 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
       }
       if (!dirtyRef.current) return;
       event.preventDefault();
-      Alert.alert('変更を破棄しますか？', discardNote(groupSaved.current), [
-        { text: '編集を続ける', style: 'cancel' },
+      Alert.alert(t('groupUi.discardTitle'), discardNote(groupSaved.current), [
+        { text: t('groupUi.keep'), style: 'cancel' },
         {
-          text: '破棄する',
+          text: t('common.discard'),
           style: 'destructive',
           onPress: () => {
             if (!mounted.current) return;
@@ -253,34 +254,34 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          グループの設定
+          {t('groupUi.title')}
         </Text>
       </View>
 
       {load.status === 'loading' ? (
         <View style={styles.centered}>
-          <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" />
+          <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} />
         </View>
       ) : load.status === 'error' ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
             {load.message}
           </Text>
-          <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
+          <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
         </View>
       ) : (
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                グループ
+                {t('groupUi.groupSection')}
               </Text>
               <TextField
-                label="グループ名"
+                label={t('groupUi.name')}
                 value={load.draft.name}
                 onChangeText={(name) => update({ ...load.draft, name })}
                 error={fieldErrors.name}
@@ -289,12 +290,12 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
               />
               {!load.context.access.canEditGroup ? (
                 <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  脱退が確定したため、グループ名と通貨は変えられません。
+                  {t('groupUi.frozenNote')}
                 </Text>
               ) : null}
 
               <View style={styles.field}>
-                <Text style={[styles.label, { color: colors.textSecondary }]}>通貨</Text>
+                <Text style={[styles.label, { color: colors.textSecondary }]}>{t('groupUi.currency')}</Text>
                 <Chips
                   wrap
                   options={CURRENCIES.map((currency) => ({ key: currency.code, label: currencyName(currency.code) }))}
@@ -309,8 +310,8 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
                 ) : load.context.access.canEditGroup ? (
                   <Text style={[styles.note, { color: colors.textSecondary }]}>
                     {load.context.access.currencyLocked
-                      ? '支出・固定費・上限額つきの負担・締めた月のどれかがあるあいだは、通貨を変えられません。'
-                      : '支出・固定費などを登録しているあいだは、通貨を変えられません。'}
+                      ? t('groupUi.currencyLocked')
+                      : t('groupUi.currencyLockedGeneral')}
                   </Text>
                 ) : null}
               </View>
@@ -318,10 +319,10 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
 
             <View style={styles.block}>
               <Text style={[styles.sectionLabel, { color: colors.textSecondary }]} accessibilityRole="header">
-                自分（このグループでの設定）
+                {t('groupUi.meSection')}
               </Text>
               <TextField
-                label="自分の表示名"
+                label={t('groupUi.displayName')}
                 value={load.draft.displayName}
                 onChangeText={(displayName) => update({ ...load.draft, displayName })}
                 error={fieldErrors.displayName}
@@ -331,21 +332,21 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
 
               <View style={styles.field}>
                 <TextField
-                  label="アイコンの文字"
+                  label={t('groupUi.avatarText')}
                   value={load.draft.avatarText}
                   onChangeText={(avatarText) => update({ ...load.draft, avatarText })}
-                  placeholder={`名前の頭文字（${initialOf(load.draft.displayName)}）`}
+                  placeholder={t('groupUi.avatarPlaceholder', { initial: initialOf(load.draft.displayName) })}
                   error={fieldErrors.avatarText}
                   editable={!frozen}
                   returnKeyType="done"
                 />
                 <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  アイコンに出す1文字です。絵文字も使えます。空にすると、名前の頭文字になります。
+                  {t('groupUi.avatarNote')}
                 </Text>
               </View>
 
               <View style={styles.field}>
-                <Text style={[styles.label, { color: colors.textSecondary }]}>自分の色</Text>
+                <Text style={[styles.label, { color: colors.textSecondary }]}>{t('groupUi.color')}</Text>
                 <View style={styles.colorRow}>
                   <Avatar initial={previewInitial(load.draft)} color={load.draft.color} size={SWATCH_SIZE} />
                   <View style={styles.swatches} accessibilityRole="radiogroup">
@@ -372,7 +373,7 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
                   </View>
                 </View>
                 <Text style={[styles.note, { color: colors.textSecondary }]}>
-                  メンバーのアイコンの色です。他のメンバーと同じ色も選べます。
+                  {t('groupUi.colorNote')}
                 </Text>
               </View>
             </View>
@@ -385,7 +386,7 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
                 {error}
               </Text>
             ) : null}
-            <PrimaryButton label="保存" busy={busy} disabled={!unsaved} onPress={() => void save()} />
+            <PrimaryButton label={t('common.save')} busy={busy} disabled={!unsaved} onPress={() => void save()} />
           </View>
         </KeyboardAvoidingView>
       )}

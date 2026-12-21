@@ -33,6 +33,7 @@ export const settings: Translation<typeof ja> = {
   'licenses.includes': 'Includes:\n{items}',
   'licenses.readTerms': 'Read the terms',
 
+  'deleteAccount.bullet': '•',
   'deleteAccount.point1': 'You leave every group you belong to right away, without waiting for the end of the month.',
   'deleteAccount.point2':
     'Your display name becomes "Deleted user". The contents of expenses (including any text you typed in freely) and settlement records stay in the group for the remaining members and are not deleted.',

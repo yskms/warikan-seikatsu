@@ -168,7 +168,7 @@ export function DeleteAccountScreen() {
               <Text style={[styles.lead, { color: colors.textPrimary }]}>{t('deleteAccount.lead')}</Text>
               {deletePoints().map((point) => (
                 <View key={point} style={styles.point}>
-                  <Text style={[styles.bullet, { color: colors.textSecondary }]}>・</Text>
+                  <Text style={[styles.bullet, { color: colors.textSecondary }]}>{t('deleteAccount.bullet')}</Text>
                   <Text style={[styles.body, styles.pointText, { color: colors.textPrimary }]}>{point}</Text>
                 </View>
               ))}
