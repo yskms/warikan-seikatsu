@@ -2,6 +2,7 @@
 // 式を入れたときは、「1,200+800」の下に「= ¥2,000」を出す。結果が保存できない金額のときは、結果を出さない（理由は、画面の下）。
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { amountState, formatExpression } from '../../src/services/amountExpression.ts';
 import { currencySymbol, formatMoney } from '../../src/services/money.ts';
 import { useColors } from '../useColors.ts';
@@ -40,14 +41,14 @@ export function AmountField({
     state.kind === 'ok' && state.calculation ? `= ${formatMoney(state.minor, currencyCode, minorUnit)}` : null;
   const spoken =
     expression === ''
-      ? `${label}、未入力`
-      : `${label}、${state.kind === 'ok' ? formatMoney(state.minor, currencyCode, minorUnit) : formatExpression(expression)}`;
+      ? formats().list([label, t('expenseUi.amount.empty')])
+      : formats().list([label, state.kind === 'ok' ? formatMoney(state.minor, currencyCode, minorUnit) : formatExpression(expression)]);
 
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityLabel={spoken}
-      accessibilityHint={onPress ? '押すと、金額のキーパッドを出します' : undefined}
+      accessibilityHint={onPress ? t('expenseUi.amount.hint') : undefined}
       disabled={!onPress}
       onPress={onPress}
       style={[

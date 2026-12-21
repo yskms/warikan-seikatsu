@@ -495,7 +495,7 @@ function ShareEditor({
 }) {
   const colors = useColors();
   const members = ctx.memberOrder.map((id) => data.group.members.find((member) => member.id === id));
-  const nameOf = (id: string) => data.group.members.find((member) => member.id === id)?.displayName ?? '削除されたユーザー';
+  const nameOf = (id: string) => data.group.members.find((member) => member.id === id)?.displayName ?? t('member.deletedUser');
   const two = ctx.memberOrder.length === 2;
   const firstPercent = two ? draft.percents[ctx.memberOrder[0]!] : undefined;
   const selectedPreset = RATIO_PRESETS.find((basisPoints) => percentText(basisPoints) === firstPercent);

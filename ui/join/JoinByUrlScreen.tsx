@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { pendingInvite } from '../../platform/inviteLink.ts';
 import { readInviteInput } from '../../src/services/joinMessage.ts';
 import { PrimaryButton } from '../PrimaryButton.tsx';
@@ -46,21 +47,21 @@ export function JoinByUrlScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          招待URLで参加
+          {t('joinByUrl.title')}
         </Text>
       </View>
       {/* edge-to-edge では、Androidも、キーボードでウィンドウが小さくならないので、iOSと同じく padding で避ける（グループ作成と同じ） */}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={[styles.lead, { color: colors.textSecondary }]}>
-            招待してくれた人から届いたURLを貼り付けてください。メッセージごと貼り付けても読み取れます。グループを作る必要はありません。
+            {t('joinByUrl.lead')}
           </Text>
           <TextField
-            label="招待URL"
+            label={t('joinByUrl.label')}
             value={text}
             onChangeText={(value) => {
               setText(value);
@@ -75,7 +76,7 @@ export function JoinByUrlScreen() {
           />
         </ScrollView>
         <View style={styles.footer}>
-          <PrimaryButton label="参加の確認へ" onPress={submit} />
+          <PrimaryButton label={t('joinByUrl.submit')} onPress={submit} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

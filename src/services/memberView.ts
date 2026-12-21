@@ -49,7 +49,7 @@ export function memberStatusLabel(
     case 'left':
       return t('member.status.left');
     case 'deleted':
-      // 名前は、サーバーが「削除されたユーザー」にしている。文言を重ねない
+      // 名前は、サーバーが「削除されたユーザー」にしている（画面には、アプリが言語に合わせた名前を出す: `shownMemberName`）。文言を重ねない
       return null;
     case 'unknown':
       return null;

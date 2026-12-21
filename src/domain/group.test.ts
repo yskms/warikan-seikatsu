@@ -9,6 +9,8 @@ import {
   CURRENCIES,
   currencyName,
   defaultCurrencyCode,
+  shownMemberName,
+  STORED_DELETED_USER_NAME,
   MAX_DISPLAY_NAME_LENGTH,
   MAX_GROUP_NAME_LENGTH,
   MEMBER_COLORS,
@@ -32,6 +34,10 @@ describe('Workerとの表の一致', () => {
     assert.equal(CURRENCIES[0]?.code, 'JPY');
   });
 
+  it('削除したアカウントの保存名が、worker/src/membership.ts と同じ', () => {
+    assert.match(workerFile('membership.ts'), new RegExp(`DELETED_USER_NAME\\s*=\\s*'${STORED_DELETED_USER_NAME}'`));
+  });
+
   it('メンバーの色が、worker/src/membership.ts と同じ並び', () => {
     const body = /MEMBER_COLORS\s*=\s*\[([^\]]*)\]/.exec(workerFile('membership.ts'))?.[1];
     assert.ok(body, 'Workerの色の一覧が読めない');
@@ -43,6 +49,20 @@ describe('Workerとの表の一致', () => {
     const source = workerFile('limits.ts');
     assert.match(source, new RegExp(`MAX_GROUP_NAME_LENGTH\\s*=\\s*${MAX_GROUP_NAME_LENGTH}\\b`));
     assert.match(source, new RegExp(`MAX_DISPLAY_NAME_LENGTH\\s*=\\s*${MAX_DISPLAY_NAME_LENGTH}\\b`));
+  });
+});
+
+describe('削除したアカウントの名前（言語ごと）', () => {
+  it('保存の名前だけ、いまの言語の名前にする。ほかの名前は、そのまま', () => {
+    try {
+      setLocale('ja');
+      assert.equal(shownMemberName(STORED_DELETED_USER_NAME), '削除されたユーザー');
+      setLocale('en');
+      assert.equal(shownMemberName(STORED_DELETED_USER_NAME), 'Deleted user');
+      assert.equal(shownMemberName('Alex'), 'Alex');
+    } finally {
+      setLocale('ja');
+    }
   });
 });
 

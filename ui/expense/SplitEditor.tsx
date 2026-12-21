@@ -5,6 +5,7 @@
 // 金額指定のメンバーごとの欄は、金額の欄と同じキーパッドで入れる（`keypadTarget`）。割合は、OSの数字キーボード。
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import type { GroupMember } from '../../src/domain/group.ts';
 import type { CustomSplitMethod, SplitDraft } from '../../src/services/expenseForm.ts';
 import { memberInitial } from '../../src/services/homeView.ts';
@@ -16,12 +17,14 @@ import { Chips, type ChipOption } from './Chips.tsx';
 /** キーパッドが入力する先。`null` は、キーパッドを隠す（OSのキーボードで入力する欄を触っているとき）。 */
 export type KeypadTarget = { kind: 'amount' } | { kind: 'member'; memberId: string } | null;
 
-const METHODS: { key: CustomSplitMethod; label: string }[] = [
-  { key: 'ratio', label: '割合で分ける' },
-  { key: 'equal', label: '均等に分ける' },
-  { key: 'fixed', label: '金額を指定する' },
-  { key: 'single', label: '1人が全額負担' },
-];
+function methods(): { key: CustomSplitMethod; label: string }[] {
+  return [
+    { key: 'ratio', label: t('expenseUi.split.ratio') },
+    { key: 'equal', label: t('expenseUi.split.equal') },
+    { key: 'fixed', label: t('expenseUi.split.fixed') },
+    { key: 'single', label: t('expenseUi.split.single') },
+  ];
+}
 
 interface SplitEditorProps {
   split: SplitDraft;
@@ -60,7 +63,7 @@ export function SplitEditor({
     <View style={styles.editor}>
       <Chips
         wrap
-        options={METHODS}
+        options={methods()}
         selected={split.method}
         disabled={disabled}
         onSelect={(key) => {
@@ -105,7 +108,7 @@ export function SplitEditor({
                 {member.displayName}
               </Text>
               <TextInput
-                accessibilityLabel={`${member.displayName}の割合（パーセント）`}
+                accessibilityLabel={t('expenseUi.split.percentOf', { name: member.displayName })}
                 value={split.percents[member.id] ?? ''}
                 onChangeText={(text) =>
                   // 数字と小数点だけ（形の検査は、保存の前に `parsePercent`）。小数点が「,」のキーボードの `33,5` は、`33.5` にする
@@ -135,7 +138,7 @@ export function SplitEditor({
               </Text>
               <AmountField
                 compact
-                label={`${member.displayName}の負担額`}
+                label={t('expenseUi.split.amountOf', { name: member.displayName })}
                 expression={split.amounts[member.id] ?? ''}
                 currencyCode={currencyCode}
                 minorUnit={minorUnit}

@@ -5,11 +5,12 @@ import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { dateOf, monthGrid, monthOfDate, shiftMonth } from '../../src/services/calendar.ts';
 import { formatMonth } from '../../src/services/dateFormat.ts';
 import { useColors } from '../useColors.ts';
 
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+const WEEKDAY_INDEXES = [0, 1, 2, 3, 4, 5, 6] as const;
 
 interface CalendarModalProps {
   visible: boolean;
@@ -38,12 +39,12 @@ export function CalendarModal({ visible, value, today, onSelect, onClose }: Cale
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <View style={styles.backdrop}>
-        <Pressable accessibilityRole="button" accessibilityLabel="閉じる" style={StyleSheet.absoluteFill} onPress={close} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.close')} style={StyleSheet.absoluteFill} onPress={close} />
         <SafeAreaView edges={['bottom']} style={[styles.sheet, { backgroundColor: colors.background }]}>
           <View style={styles.header}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="前の月"
+              accessibilityLabel={t('homeUi.month.previous')}
               disabled={previous === null}
               hitSlop={8}
               onPress={() => previous !== null && setShown(previous)}
@@ -56,7 +57,7 @@ export function CalendarModal({ visible, value, today, onSelect, onClose }: Cale
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="次の月"
+              accessibilityLabel={t('homeUi.month.next')}
               disabled={next === null}
               hitSlop={8}
               onPress={() => next !== null && setShown(next)}
@@ -66,9 +67,9 @@ export function CalendarModal({ visible, value, today, onSelect, onClose }: Cale
             </Pressable>
           </View>
           <View style={styles.week}>
-            {WEEKDAYS.map((weekday) => (
+            {WEEKDAY_INDEXES.map((weekday) => (
               <Text key={weekday} style={[styles.weekday, { color: colors.textSecondary }]} importantForAccessibility="no">
-                {weekday}
+                {formats().weekdayShort(weekday)}
               </Text>
             ))}
           </View>
@@ -83,7 +84,7 @@ export function CalendarModal({ visible, value, today, onSelect, onClose }: Cale
                   <Pressable
                     key={day}
                     accessibilityRole="button"
-                    accessibilityLabel={`${formatMonth(month)}${day}日${isToday ? '、今日' : ''}`}
+                    accessibilityLabel={t(isToday ? 'expenseUi.calendar.dayToday' : 'expenseUi.calendar.day', { month: formatMonth(month), day })}
                     accessibilityState={{ selected }}
                     onPress={() => {
                       if (date !== null) onSelect(date);

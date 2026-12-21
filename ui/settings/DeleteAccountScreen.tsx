@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { accountService } from '../../platform/accountService.ts';
 import { deletedNotice, deleteAccountFailure } from '../../src/services/deleteAccountMessage.ts';
 import { useHoldInviteSwap } from '../inviteHold.ts';
@@ -33,13 +34,9 @@ import { useMounted } from '../useMounted.ts';
 import { useSignOut } from '../useSignOut.ts';
 
 // 削除する前に伝えること（docs/plan.md 8章の「アカウント削除」）。サーバーの扱いと合わせる
-const POINTS = [
-  '参加しているすべてのグループから、すぐに脱退します（月の終わりを待ちません）。',
-  '表示名は「削除されたユーザー」になります。支出の内容（自由に入力した文章を含む）や精算の記録は、残るメンバーのために、グループに残り、削除されません。',
-  '自分だけが残っているグループは、グループごと削除されます。',
-  '精算が済んでいない送金があるときは、削除すると、その送金は次の月への繰越を選べなくなります。金額と送金の向きは残るので、残るメンバーが確認して、精算済みにします。',
-  '元に戻せません。',
-] as const;
+function deletePoints(): string[] {
+  return [t('deleteAccount.point1'), t('deleteAccount.point2'), t('deleteAccount.point3'), t('deleteAccount.point4'), t('deleteAccount.point5')];
+}
 
 export function DeleteAccountScreen() {
   const colors = useColors();
@@ -115,12 +112,12 @@ export function DeleteAccountScreen() {
   function confirmDelete() {
     if (running.current) return;
     Alert.alert(
-      'アカウントを削除しますか？',
-      '元に戻せません。次に、ログインに使ったAppleまたはGoogleの画面で、本人確認をします。',
+      t('deleteAccount.confirmTitle'),
+      t('deleteAccount.confirmMessage'),
       [
-        { text: 'キャンセル', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: '削除する',
+          text: t('deleteAccount.confirmAction'),
           style: 'destructive',
           // 外れた画面から、取り消せない削除を始めない
           onPress: () => {
@@ -137,7 +134,7 @@ export function DeleteAccountScreen() {
       <View style={styles.header}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="戻る"
+          accessibilityLabel={t('common.back')}
           accessibilityState={{ disabled: busy }}
           hitSlop={8}
           onPress={goBack}
@@ -146,7 +143,7 @@ export function DeleteAccountScreen() {
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          アカウントを削除
+          {t('settings.row.deleteAccount')}
         </Text>
       </View>
 
@@ -163,13 +160,13 @@ export function DeleteAccountScreen() {
                 {signOut.error}
               </Text>
             ) : null}
-            <PrimaryButton label="ログアウト" busy={signOut.busy} onPress={() => void signOut.signOut()} />
+            <PrimaryButton label={t('common.signOut')} busy={signOut.busy} onPress={() => void signOut.signOut()} />
           </View>
         ) : (
           <>
             <View style={styles.block}>
-              <Text style={[styles.lead, { color: colors.textPrimary }]}>削除すると、次のようになります。</Text>
-              {POINTS.map((point) => (
+              <Text style={[styles.lead, { color: colors.textPrimary }]}>{t('deleteAccount.lead')}</Text>
+              {deletePoints().map((point) => (
                 <View key={point} style={styles.point}>
                   <Text style={[styles.bullet, { color: colors.textSecondary }]}>・</Text>
                   <Text style={[styles.body, styles.pointText, { color: colors.textPrimary }]}>{point}</Text>
@@ -184,10 +181,10 @@ export function DeleteAccountScreen() {
             ) : null}
 
             <View style={styles.block}>
-              <PrimaryButton label="アカウントを削除" variant="destructive" busy={busy} disabled={disabled} onPress={confirmDelete} />
+              <PrimaryButton label={t('settings.row.deleteAccount')} variant="destructive" busy={busy} disabled={disabled} onPress={confirmDelete} />
               {busy ? (
                 <Text style={[styles.note, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
-                  本人確認と削除を行っています。終わるまで、この画面のままお待ちください。
+                  {t('deleteAccount.working')}
                 </Text>
               ) : null}
             </View>

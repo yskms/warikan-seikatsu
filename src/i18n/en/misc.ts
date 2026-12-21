@@ -10,6 +10,7 @@ export const misc: Translation<typeof ja> = {
   'currency.CAD': 'Canadian dollar (CAD)',
   'currency.CNY': 'Chinese yuan (CNY)',
   'currency.KRW': 'South Korean won (KRW)',
+  'member.deletedUser': 'Deleted user',
   'group.defaultName': 'Our household',
 
   'categoryIcon.home': 'House',

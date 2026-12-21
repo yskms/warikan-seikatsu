@@ -9,6 +9,7 @@ export const misc = {
   'currency.CNY': '人民元',
   'currency.KRW': '韓国ウォン',
   'group.defaultName': 'ふたりの生活費',
+  'member.deletedUser': '削除されたユーザー',
 
   'categoryIcon.home': '家',
   'categoryIcon.cart': 'カート',

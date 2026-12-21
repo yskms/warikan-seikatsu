@@ -9,20 +9,17 @@ import { useMemo, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, getLocale, t } from '../../src/i18n/index.ts';
 import { readAppVersion } from '../../platform/appVersion.ts';
-import { CONTACT_URL, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../../src/legal/legalUrls.ts';
+import { LEGAL_URLS } from '../../src/legal/legalUrls.ts';
 import { buildAboutLinks, versionLabel } from '../../src/services/aboutView.ts';
 import { useColors } from '../useColors.ts';
-
-const OPEN_FAILED = 'ページを開けませんでした。ブラウザが使えるか確かめて、もう一度お試しください。';
 
 export function AboutScreen() {
   const colors = useColors();
   const router = useRouter();
-  const links = useMemo(
-    () => buildAboutLinks({ privacyPolicy: PRIVACY_POLICY_URL, termsOfService: TERMS_OF_SERVICE_URL, contact: CONTACT_URL }),
-    [],
-  );
+  // 法務のページは、画面の言語のもの（言語が変わると、ルートが画面を作り直す）
+  const links = useMemo(() => buildAboutLinks(LEGAL_URLS[getLocale()]), []);
   const version = useMemo(() => versionLabel(readAppVersion()), []);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,18 +33,18 @@ export function AboutScreen() {
     try {
       await Linking.openURL(url);
     } catch {
-      setError(OPEN_FAILED);
+      setError(t('about.openFailed'));
     }
   }
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          このアプリについて
+          {t('settings.row.about')}
         </Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
@@ -57,7 +54,7 @@ export function AboutScreen() {
               key={link.key}
               accessibilityRole="link"
               accessibilityLabel={link.label}
-              accessibilityHint="ブラウザで開きます"
+              accessibilityHint={t('about.openHint')}
               onPress={() => void open(link.url)}
               style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
             >
@@ -67,20 +64,20 @@ export function AboutScreen() {
           ))}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="ライセンス"
+            accessibilityLabel={t('about.licenses')}
             onPress={() => router.push('/licenses')}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>ライセンス</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('about.licenses')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
           {/* 押せない行。読み上げは、「バージョン、0.1.0」の1つにまとめる */}
           <View
             accessible
-            accessibilityLabel={`バージョン、${version}`}
+            accessibilityLabel={formats().list([t('about.version'), version])}
             style={[styles.row, { borderBottomColor: colors.border }]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>バージョン</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('about.version')}</Text>
             <Text style={[styles.rowValue, { color: colors.textSecondary }]}>{version}</Text>
           </View>
         </View>

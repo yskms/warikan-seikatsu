@@ -14,6 +14,7 @@ import {
   type MonthTransfer,
   type MonthView,
 } from '../domain/month.ts';
+import { shownMemberName } from '../domain/group.ts';
 import { createApiClient, type ApiFetchLike } from './apiClient.ts';
 import { array, bool, id, int, invalid, month, oneOf, oneOfOrUnknown, record, str } from './parse.ts';
 
@@ -23,7 +24,7 @@ function parseMember(value: unknown): MonthMember {
   const data = record(value);
   return {
     memberId: id(data.memberId),
-    displayName: str(data.displayName),
+    displayName: shownMemberName(str(data.displayName)),
     paidMinor: int(data.paidMinor),
     burdenMinor: int(data.burdenMinor),
     differenceMinor: int(data.differenceMinor),

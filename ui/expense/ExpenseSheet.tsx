@@ -26,6 +26,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { expenseNotice, expenseService } from '../../platform/expenseService.ts';
 import { loadLastCategory, saveLastCategory } from '../../platform/lastCategory.ts';
@@ -117,21 +118,21 @@ export function ExpenseSheet({ groupId, expenseId, month }: ExpenseSheetProps) {
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.centered}>
-        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel="読み込み中" /> : null}
+        {load.status === 'loading' ? <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('common.loading')} /> : null}
         {load.status === 'error' ? (
           <>
             <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
               {load.message}
             </Text>
-            <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
+            <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
           </>
         ) : null}
         {load.status === 'missing' ? (
           <Text style={[styles.message, { color: colors.textPrimary }]} accessibilityRole="alert">
-            この支出は見つかりません。別のメンバーが削除したかもしれません。
+            {t('expenseUi.missing')}
           </Text>
         ) : null}
-        {load.status !== 'loading' ? <PrimaryButton label="閉じる" variant="secondary" onPress={close} /> : null}
+        {load.status !== 'loading' ? <PrimaryButton label={t('common.close')} variant="secondary" onPress={close} /> : null}
       </View>
     </SafeAreaView>
   );
@@ -179,10 +180,10 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
       }
       if (!dirtyRef.current) return;
       event.preventDefault();
-      Alert.alert('入力内容を破棄しますか？', undefined, [
-        { text: '続ける', style: 'cancel' },
+      Alert.alert(t('expenseUi.discard.title'), undefined, [
+        { text: t('expenseUi.discard.keep'), style: 'cancel' },
         {
-          text: '破棄する',
+          text: t('expenseUi.discard.confirm'),
           style: 'destructive',
           onPress: () => {
             if (mounted.current) navigation.dispatch(event.data.action);
@@ -274,12 +275,14 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
       const proposal = e instanceof ExpenseRejectedError ? proposedMonth(e, targetMonth) : null;
       if (editing === null && e instanceof ExpenseRejectedError && e.reason === 'month_not_registerable' && proposal !== null) {
         Alert.alert(
-          `${targetMonth === null ? 'この月' : formatMonthShort(targetMonth)}は締められました。`,
-          `${formatMonthShort(proposal)}分として登録しますか？`,
+          targetMonth === null
+            ? t('expenseUi.closed.titleThisMonth')
+            : t('expenseUi.closed.title', { month: formatMonthShort(targetMonth) }),
+          t('expenseUi.closed.message', { month: formatMonthShort(proposal) }),
           [
-            { text: 'キャンセル', style: 'cancel' },
+            { text: t('common.cancel'), style: 'cancel' },
             {
-              text: '登録する',
+              text: t('expenseUi.closed.confirm'),
               onPress: () => {
                 // 画面の選択にも反映する（再送が失敗しても、選んだ月と送った月がずれない）
                 update((current) => syncForMonth({ ...current, monthChoice: proposal }, ctx));
@@ -310,9 +313,9 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
     if (editing === null || running.current) return;
     // デモ（テスト）モードでは、確認を出さずに、案内を出して止める
     if (blockedInDemo()) return;
-    Alert.alert('この支出を削除しますか？', '削除すると、元に戻せません。', [
-      { text: 'キャンセル', style: 'cancel' },
-      { text: '削除', style: 'destructive', onPress: () => void remove(editing.id) },
+    Alert.alert(t('expenseUi.delete.title'), t('expenseUi.delete.message'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('expenseUi.delete.confirm'), style: 'destructive', onPress: () => void remove(editing.id) },
     ]);
   }
 
@@ -333,7 +336,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
     }
   }
 
-  const title = ctx.readOnly ? '支出（締め済み）' : editing === null ? '支出を登録' : '支出を編集';
+  const title = ctx.readOnly ? t('expenseUi.title.readOnly') : editing === null ? t('expenseUi.title.add') : t('expenseUi.title.edit');
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -346,7 +349,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="閉じる"
+            accessibilityLabel={t('common.close')}
             hitSlop={8}
             disabled={busyNow}
             onPress={() => router.back()}
@@ -362,7 +365,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
           ) : (
             <>
               <AmountField
-                label="金額"
+                label={t('expenseUi.amount')}
                 expression={draft.amount}
                 currencyCode={ctx.currencyCode}
                 minorUnit={ctx.minorUnit}
@@ -378,17 +381,17 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
               />
               {lockedSplit ? (
                 <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                  この支出は、このアプリでは変えられない負担の方法を使っています。金額と負担の分け方は変えられません。
+                  {t('expenseUi.lockedSplit')}
                 </Text>
               ) : null}
 
-              <Section label="カテゴリ">
+              <Section label={t('expenseUi.category')}>
                 <Chips
                   disabled={busyNow}
                   options={categoryOptions(ctx).map((category) => ({
                     key: category.id,
                     label: category.name,
-                    note: category.archived ? '使わない設定のカテゴリ' : undefined,
+                    note: category.archived ? t('expenseUi.category.archived') : undefined,
                     leading: (
                       <Ring>
                         <CategoryIcon icon={category.icon} color={category.color} size={22} />
@@ -400,7 +403,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 />
               </Section>
 
-              <Section label="支払った人">
+              <Section label={t('expenseUi.payer')}>
                 <Chips
                   disabled={busyNow}
                   options={payerOptions(ctx, month).map((member) => ({
@@ -417,10 +420,10 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 />
               </Section>
 
-              <Section label="日付">
+              <Section label={t('expenseUi.date')}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`日付、${formatExpenseDate(draft.date)}。変更する`}
+                  accessibilityLabel={t('expenseUi.date.button', { date: formatExpenseDate(draft.date) })}
                   disabled={busyNow}
                   onPress={() => {
                     Keyboard.dismiss();
@@ -433,15 +436,15 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 </Pressable>
               </Section>
 
-              <Section label="内容（任意）">
+              <Section label={t('expenseUi.description')}>
                 <TextInput
-                  accessibilityLabel="内容"
+                  accessibilityLabel={t('expenseUi.description.label')}
                   value={draft.description}
                   onChangeText={(text) => update((current) => ({ ...current, description: text }))}
                   // OSのキーボードで入れるあいだは、キーパッドを隠す。金額をタップすると、戻る
                   onFocus={() => setKeypad(null)}
                   editable={!busyNow}
-                  placeholder="スーパー、ガス代 など"
+                  placeholder={t('expenseUi.description.placeholder')}
                   placeholderTextColor={colors.textSecondary}
                   maxLength={120}
                   returnKeyType="done"
@@ -450,10 +453,10 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
               </Section>
 
               {choices.length >= 2 ? (
-                <Section label="登録する月">
+                <Section label={t('expenseUi.month')}>
                   <Chips
                     disabled={busyNow}
-                    options={choices.map((choice) => ({ key: choice, label: `${formatMonthShort(choice)}分`, note: formatMonth(choice) }))}
+                    options={choices.map((choice) => ({ key: choice, label: t('expenseUi.month.choice', { month: formatMonthShort(choice) }), note: formatMonth(choice) }))}
                     selected={month}
                     onSelect={(choice) => update((current) => syncForMonth({ ...current, monthChoice: choice }, ctx))}
                   />
@@ -465,7 +468,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 <View style={styles.splitBlock}>
                   <Pressable
                     accessibilityRole="checkbox"
-                    accessibilityLabel="この支出だけ負担を変える"
+                    accessibilityLabel={t('expenseUi.customSplit')}
                     accessibilityState={{ checked: draft.split !== null, disabled: busyNow }}
                     disabled={busyNow}
                     onPress={() => {
@@ -479,10 +482,10 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       size={26}
                       color={draft.split !== null ? colors.accent : colors.textSecondary}
                     />
-                    <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>この支出だけ負担を変える</Text>
+                    <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>{t('expenseUi.customSplit')}</Text>
                   </Pressable>
                   {draft.split === null ? (
-                    <Text style={[styles.hint, { color: colors.textSecondary }]}>カテゴリの割合で分けます。</Text>
+                    <Text style={[styles.hint, { color: colors.textSecondary }]}>{t('expenseUi.categorySplitNote')}</Text>
                   ) : (
                     <SplitEditor
                       split={draft.split}
@@ -500,7 +503,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
 
               {editing !== null ? (
                 <View style={styles.remove}>
-                  <PrimaryButton label="この支出を削除" variant="secondary" busy={busy === 'delete'} disabled={busyNow} onPress={confirmRemove} />
+                  <PrimaryButton label={t('expenseUi.delete.button')} variant="secondary" busy={busy === 'delete'} disabled={busyNow} onPress={confirmRemove} />
                 </View>
               ) : null}
             </>

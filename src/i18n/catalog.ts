@@ -6,6 +6,7 @@ import { auth as jaAuth } from './ja/auth.ts';
 import { categoryMessages as jaCategoryMessages } from './ja/categoryMessages.ts';
 import { common as jaCommon } from './ja/common.ts';
 import { errors as jaErrors } from './ja/errors.ts';
+import { expenseUi as jaExpenseUi } from './ja/expenseUi.ts';
 import { forms as jaForms } from './ja/forms.ts';
 import { groupSettingsMessages as jaGroupSettingsMessages } from './ja/groupSettingsMessages.ts';
 import { home as jaHome } from './ja/home.ts';
@@ -13,12 +14,14 @@ import { homeUi as jaHomeUi } from './ja/homeUi.ts';
 import { messages as jaMessages } from './ja/messages.ts';
 import { misc as jaMisc } from './ja/misc.ts';
 import { recurringMessages as jaRecurringMessages } from './ja/recurringMessages.ts';
+import { settings as jaSettings } from './ja/settings.ts';
 import { views as jaViews } from './ja/views.ts';
 import { app as enApp } from './en/app.ts';
 import { auth as enAuth } from './en/auth.ts';
 import { categoryMessages as enCategoryMessages } from './en/categoryMessages.ts';
 import { common as enCommon } from './en/common.ts';
 import { errors as enErrors } from './en/errors.ts';
+import { expenseUi as enExpenseUi } from './en/expenseUi.ts';
 import { forms as enForms } from './en/forms.ts';
 import { groupSettingsMessages as enGroupSettingsMessages } from './en/groupSettingsMessages.ts';
 import { home as enHome } from './en/home.ts';
@@ -26,6 +29,7 @@ import { homeUi as enHomeUi } from './en/homeUi.ts';
 import { messages as enMessages } from './en/messages.ts';
 import { misc as enMisc } from './en/misc.ts';
 import { recurringMessages as enRecurringMessages } from './en/recurringMessages.ts';
+import { settings as enSettings } from './en/settings.ts';
 import { views as enViews } from './en/views.ts';
 
 export const ja = {
@@ -42,6 +46,8 @@ export const ja = {
   ...jaMisc,
   ...jaApp,
   ...jaHomeUi,
+  ...jaSettings,
+  ...jaExpenseUi,
 } as const;
 
 export type MessageKey = keyof typeof ja;
@@ -61,4 +67,6 @@ export const en: Record<MessageKey, string> = {
   ...enMisc,
   ...enApp,
   ...enHomeUi,
+  ...enSettings,
+  ...enExpenseUi,
 };

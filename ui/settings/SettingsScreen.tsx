@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { demoMode } from '../../platform/demoMode.ts';
 import { demoExitLabel, demoSettingsNote } from '../../src/demo/demoMessages.ts';
 import { keypadLayoutLabel } from '../../src/services/keypadLayout.ts';
@@ -26,63 +27,63 @@ export function SettingsScreen() {
     <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          設定
+          {t('settings.title')}
         </Text>
 
         <View style={styles.section}>
           <Text style={[styles.heading, { color: colors.textSecondary }]} accessibilityRole="header">
-            このグループ
+            {t('settings.group.heading')}
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="カテゴリと負担割合"
+            accessibilityLabel={t('settings.row.categories')}
             onPress={() => router.push({ pathname: '/categories', params: { groupId: group.id } })}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>カテゴリと負担割合</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.categories')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="固定費"
+            accessibilityLabel={t('settings.row.recurring')}
             onPress={() => router.push({ pathname: '/recurring', params: { groupId: group.id } })}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>固定費</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.recurring')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="メンバーと招待"
+            accessibilityLabel={t('settings.row.members')}
             onPress={() => router.push({ pathname: '/members', params: { groupId: group.id } })}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>メンバーと招待</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.members')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="グループの設定"
+            accessibilityLabel={t('settings.row.groupSettings')}
             onPress={() => router.push({ pathname: '/group-settings', params: { groupId: group.id } })}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>グループの設定</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.groupSettings')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
         </View>
 
         <View style={styles.section}>
           <Text style={[styles.heading, { color: colors.textSecondary }]} accessibilityRole="header">
-            アプリの設定（この端末だけ）
+            {t('settings.app.heading')}
           </Text>
           {/* 現在の並びを、行の右に出す（選ぶ画面は、2つの並びの小さな図つき） */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`キーパッドの並び、${keypadLayout}`}
+            accessibilityLabel={formats().list([t('settings.row.keypad'), keypadLayout])}
             onPress={() => router.push('/keypad-layout')}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>キーパッドの並び</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.keypad')}</Text>
             <View style={styles.rowValue}>
               <Text style={[styles.rowValueText, { color: colors.textSecondary }]}>{keypadLayout}</Text>
               <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
@@ -92,7 +93,7 @@ export function SettingsScreen() {
 
         <View style={styles.section}>
           <Text style={[styles.heading, { color: colors.textSecondary }]} accessibilityRole="header">
-            アカウント
+            {t('settings.account.heading')}
           </Text>
           {/* デモ（テスト）モードは、ログインしていない。ログアウト・アカウントの削除は無く、テストモードを終える操作だけを出す
               （`platform/demoMode.ts`。ログイン画面へ戻る） */}
@@ -108,18 +109,18 @@ export function SettingsScreen() {
                   {error}
                 </Text>
               ) : null}
-              <PrimaryButton label="ログアウト" variant="secondary" busy={busy} onPress={confirmSignOut} />
+              <PrimaryButton label={t('common.signOut')} variant="secondary" busy={busy} onPress={confirmSignOut} />
               {/* 削除の画面で、説明を読んでから、本人確認を経て削除する。ログアウトの最中は、押せない（セッションを捨てる最中に、
                   削除の手順を始めない） */}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="アカウントを削除"
+                accessibilityLabel={t('settings.row.deleteAccount')}
                 accessibilityState={{ disabled: busy }}
                 disabled={busy}
                 onPress={() => router.push('/delete-account')}
                 style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, busy && styles.dimmed, pressed && styles.pressed]}
               >
-                <Text style={[styles.rowLabel, { color: colors.error }]}>アカウントを削除</Text>
+                <Text style={[styles.rowLabel, { color: colors.error }]}>{t('settings.row.deleteAccount')}</Text>
                 <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
               </Pressable>
             </>
@@ -129,11 +130,11 @@ export function SettingsScreen() {
         <View style={styles.section}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="このアプリについて"
+            accessibilityLabel={t('settings.row.about')}
             onPress={() => router.push('/about')}
             style={({ pressed }) => [styles.row, { borderBottomColor: colors.border }, pressed && styles.pressed]}
           >
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>このアプリについて</Text>
+            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{t('settings.row.about')}</Text>
             <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
           </Pressable>
         </View>

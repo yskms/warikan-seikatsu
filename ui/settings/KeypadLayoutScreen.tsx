@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { keypadLayoutPreference } from '../../platform/keypadLayout.ts';
 import {
   KEYPAD_LAYOUTS,
@@ -67,16 +68,16 @@ export function KeypadLayoutScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          キーパッドの並び
+          {t('settings.row.keypad')}
         </Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.note, { color: colors.textSecondary }]}>
-          金額を入力するキーパッドの、数字の並びを選びます。この端末だけの設定で、グループやほかのメンバーには関係しません。
+          {t('keypadScreen.lead')}
         </Text>
         <View accessibilityRole="radiogroup" style={styles.options}>
           {KEYPAD_LAYOUTS.map((layout) => {

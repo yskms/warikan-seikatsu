@@ -53,6 +53,18 @@ export function defaultCurrencyCode(deviceCurrencyCode: string | null, locale: L
   return locale === 'ja' ? 'JPY' : 'USD';
 }
 
+/**
+ * Workerが、アカウントを削除したメンバーの表示名として**保存している値**（`worker/src/membership.ts` の `DELETED_USER_NAME`。
+ * `src/domain/group.test.ts` が同じ値かを確かめる）。サーバーは言語を知らないので、保存の値は日本語のまま変えず、**画面に出す名前は
+ * アプリが言語に合わせて置き換える**（`shownMemberName`。サーバーから読んだ名前は、必ずこれを通す: `groupRepository`・`monthRepository`）。
+ */
+export const STORED_DELETED_USER_NAME = '削除されたユーザー';
+
+/** サーバーから読んだメンバーの名前を、画面に出す名前にする（削除したアカウントの名前だけ、いまの言語にする）。 */
+export function shownMemberName(name: string): string {
+  return name === STORED_DELETED_USER_NAME ? t('member.deletedUser') : name;
+}
+
 /** グループ名・表示名の長さの上限（前後の空白を落としたあと、コードポイントで数える。Workerの `limits.ts`）。 */
 export const MAX_GROUP_NAME_LENGTH = 30;
 export const MAX_DISPLAY_NAME_LENGTH = 20;

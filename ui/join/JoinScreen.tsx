@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { t } from '../../src/i18n/index.ts';
 import { inviteService } from '../../platform/inviteService.ts';
 import { pendingInvite } from '../../platform/inviteLink.ts';
 import { validateDisplayName } from '../../src/services/groupForm.ts';
@@ -129,12 +130,12 @@ export function JoinScreen({ token }: { token: string }) {
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-            {step.kind === 'unavailable' ? 'この招待は使えません' : 'グループへの招待'}
+            {step.kind === 'unavailable' ? t('join.titleUnavailable') : t('join.title')}
           </Text>
 
           {step.kind === 'loading' ? (
             <View style={styles.center}>
-              <ActivityIndicator color={colors.textSecondary} accessibilityLabel="招待を確認中" />
+              <ActivityIndicator color={colors.textSecondary} accessibilityLabel={t('join.checking')} />
             </View>
           ) : null}
 
@@ -153,8 +154,8 @@ export function JoinScreen({ token }: { token: string }) {
           {ready ? (
             <>
               <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <InfoRow label="グループ" value={ready.groupName} />
-                <InfoRow label="招待した人" value={ready.invitedByDisplayName} />
+                <InfoRow label={t('join.group')} value={ready.groupName} />
+                <InfoRow label={t('join.invitedBy')} value={ready.invitedByDisplayName} />
               </View>
 
               {ready.groupFull ? (
@@ -163,13 +164,13 @@ export function JoinScreen({ token }: { token: string }) {
                 </Text>
               ) : (
                 <TextField
-                  label="自分の表示名"
+                  label={t('createGroup.displayName')}
                   value={displayName}
                   onChangeText={(text) => {
                     setDisplayName(text);
                     setFieldError(undefined);
                   }}
-                  placeholder="このグループの中での名前"
+                  placeholder={t('createGroup.displayNamePlaceholder')}
                   error={fieldError}
                   editable={!busy}
                   returnKeyType="done"
@@ -189,19 +190,19 @@ export function JoinScreen({ token }: { token: string }) {
           ) : null}
           {ready ? (
             <>
-              <PrimaryButton label="参加する" busy={busy} disabled={ready.groupFull} onPress={() => void join()} />
-              <PrimaryButton label="キャンセル" variant="secondary" disabled={busy} onPress={() => pendingInvite.clear(token)} />
+              <PrimaryButton label={t('join.submit')} busy={busy} disabled={ready.groupFull} onPress={() => void join()} />
+              <PrimaryButton label={t('common.cancel')} variant="secondary" disabled={busy} onPress={() => pendingInvite.clear(token)} />
             </>
           ) : null}
           {step.kind === 'error' ? (
             <>
-              <PrimaryButton label="もう一度" onPress={() => setAttempt((n) => n + 1)} />
-              <PrimaryButton label="キャンセル" variant="secondary" onPress={() => pendingInvite.clear(token)} />
+              <PrimaryButton label={t('common.retry')} onPress={() => setAttempt((n) => n + 1)} />
+              <PrimaryButton label={t('common.cancel')} variant="secondary" onPress={() => pendingInvite.clear(token)} />
             </>
           ) : null}
-          {step.kind === 'unavailable' ? <PrimaryButton label="閉じる" onPress={() => pendingInvite.clear(token)} /> : null}
+          {step.kind === 'unavailable' ? <PrimaryButton label={t('common.close')} onPress={() => pendingInvite.clear(token)} /> : null}
           {step.kind === 'loading' ? (
-            <PrimaryButton label="キャンセル" variant="secondary" onPress={() => pendingInvite.clear(token)} />
+            <PrimaryButton label={t('common.cancel')} variant="secondary" onPress={() => pendingInvite.clear(token)} />
           ) : null}
         </View>
       </KeyboardAvoidingView>

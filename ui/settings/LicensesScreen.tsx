@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import { reflowLicense } from '../../src/legal/reflowLicense.ts';
 import { THIRD_PARTY_LICENSE_TEXTS, THIRD_PARTY_PACKAGES } from '../../src/legal/thirdPartyLicenses.ts';
 import { buildLicenseItems, type LicenseItem, licenseOsOf, type TermsItem } from '../../src/services/licenseView.ts';
@@ -34,16 +35,16 @@ export function LicensesScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="戻る" hitSlop={8} onPress={goBack} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={8} onPress={goBack} style={styles.back}>
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.textPrimary} />
         </Pressable>
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-          ライセンス
+          {t('about.licenses')}
         </Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.intro, { color: colors.textSecondary }]}>
-          このアプリは、次のオープンソースソフトウェアを使っています。押すと、ライセンスの全文を表示します。
+          {t('licenses.intro')}
         </Text>
         {openSource.map((item) => (
           <LicenseRow key={item.key} item={item} />
@@ -54,10 +55,10 @@ export function LicensesScreen() {
         {terms.length > 0 ? (
           <>
             <Text style={[styles.section, { color: colors.textSecondary }]} accessibilityRole="header">
-              Googleのライブラリ
+              {t('licenses.googleHeading')}
             </Text>
             <Text style={[styles.intro, { color: colors.textSecondary }]}>
-              次のGoogleのライブラリは、オープンソースではなく、Android Software Development Kit License のもとで提供されています。押すと、含まれるものを表示し、規約を読めます。
+              {t('licenses.googleIntro')}
             </Text>
             {terms.map((item) => (
               <TermsRow key={item.key} item={item} />
@@ -78,8 +79,8 @@ function LicenseRow({ item }: { item: LicenseItem }) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${item.name}、${item.detail}`}
-        accessibilityHint={expanded ? '全文を閉じます' : '全文を表示します'}
+        accessibilityLabel={formats().list([item.name, item.detail])}
+        accessibilityHint={expanded ? t('licenses.hint.collapseText') : t('licenses.hint.expandText')}
         onPress={() => setExpanded((current) => !current)}
         style={({ pressed }) => [styles.itemHeader, pressed && styles.pressed]}
       >
@@ -99,7 +100,7 @@ function LicenseRow({ item }: { item: LicenseItem }) {
         <>
           {item.includes ? (
             <Text selectable style={[styles.includes, { color: colors.textSecondary }]}>
-              {`含むもの:\n${item.includes.join('\n')}`}
+              {t('licenses.includes', { items: item.includes.join('\n') })}
             </Text>
           ) : null}
           <Text selectable style={[styles.licenseText, { color: colors.textSecondary }]}>
@@ -132,8 +133,8 @@ function TermsRow({ item }: { item: TermsItem }) {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${item.name}、${item.detail}`}
-        accessibilityHint={expanded ? '詳細を閉じます' : '含まれるものと規約を表示します'}
+        accessibilityLabel={formats().list([item.name, item.detail])}
+        accessibilityHint={expanded ? t('licenses.hint.collapseDetail') : t('licenses.hint.expandDetail')}
         onPress={() => {
           setExpanded((current) => !current);
           // 閉じて開き直したときに、前の失敗の文言が、押していないのに残らないようにする。
@@ -157,22 +158,22 @@ function TermsRow({ item }: { item: TermsItem }) {
         <>
           {item.includes ? (
             <Text selectable style={[styles.includes, { color: colors.textSecondary }]}>
-              {`含むもの:\n${item.includes.join('\n')}`}
+              {t('licenses.includes', { items: item.includes.join('\n') })}
             </Text>
           ) : null}
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel="規約を読む"
-            accessibilityHint="ブラウザで開きます"
+            accessibilityLabel={t('licenses.readTerms')}
+            accessibilityHint={t('about.openHint')}
             onPress={() => void openTerms()}
             style={({ pressed }) => [styles.termsLink, pressed && styles.pressed]}
           >
-            <Text style={[styles.termsLinkLabel, { color: colors.textPrimary }]}>規約を読む</Text>
+            <Text style={[styles.termsLinkLabel, { color: colors.textPrimary }]}>{t('licenses.readTerms')}</Text>
             <MaterialCommunityIcons name="open-in-new" size={20} color={colors.textSecondary} />
           </Pressable>
           {failed ? (
             <Text style={[styles.error, { color: colors.error }]} accessibilityRole="alert" accessibilityLiveRegion="polite">
-              ページを開けませんでした。ブラウザが使えるか確かめて、もう一度お試しください。
+              {t('about.openFailed')}
             </Text>
           ) : null}
         </>

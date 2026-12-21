@@ -2,18 +2,21 @@
 // 負担の方法は、種類だけを言葉で出す（メンバーごとの負担額は、ホームの内訳が正で、ここでは計算しない）。
 import { StyleSheet, Text, View } from 'react-native';
 
+import { formats, t } from '../../src/i18n/index.ts';
 import type { ExpenseFormContext } from '../../src/services/expenseForm.ts';
 import { formatMonth, formatExpenseDate } from '../../src/services/dateFormat.ts';
 import { formatMoney } from '../../src/services/money.ts';
 import { useColors } from '../useColors.ts';
 
-const SPLIT_LABELS: Record<string, string> = {
-  category: 'カテゴリの割合で分けています',
-  ratio: 'この支出だけ、割合で分けています',
-  equal: 'この支出だけ、均等に分けています',
-  fixed: 'この支出だけ、金額を指定して分けています',
-  single: 'この支出だけ、1人が全額負担しています',
-};
+function splitLabels(): Record<string, string> {
+  return {
+    category: t('expenseUi.readOnly.split.category'),
+    ratio: t('expenseUi.readOnly.split.ratio'),
+    equal: t('expenseUi.readOnly.split.equal'),
+    fixed: t('expenseUi.readOnly.split.fixed'),
+    single: t('expenseUi.readOnly.split.single'),
+  };
+}
 
 export function ReadOnlyExpense({ ctx }: { ctx: ExpenseFormContext }) {
   const colors = useColors();
@@ -21,23 +24,24 @@ export function ReadOnlyExpense({ ctx }: { ctx: ExpenseFormContext }) {
   if (expense === null) return null;
   const category = ctx.categories.find((item) => item.id === expense.categoryId);
   const payer = ctx.members.find((item) => item.id === expense.payerMemberId);
+  const labels = splitLabels();
   const rows: [string, string][] = [
-    ['金額', formatMoney(expense.amountMinor, ctx.currencyCode, ctx.minorUnit)],
-    ['カテゴリ', category?.name ?? '（不明なカテゴリ）'],
-    ['支払った人', payer?.displayName ?? '（不明なメンバー）'],
-    ['日付', formatExpenseDate(expense.expenseDate)],
-    ['登録した月', formatMonth(expense.targetMonth)],
-    ['内容', expense.description ?? 'なし'],
+    [t('expenseUi.amount'), formatMoney(expense.amountMinor, ctx.currencyCode, ctx.minorUnit)],
+    [t('expenseUi.category'), category?.name ?? t('expenseUi.readOnly.unknownCategory')],
+    [t('expenseUi.payer'), payer?.displayName ?? t('expenseUi.readOnly.unknownMember')],
+    [t('expenseUi.date'), formatExpenseDate(expense.expenseDate)],
+    [t('expenseUi.readOnly.registeredMonth'), formatMonth(expense.targetMonth)],
+    [t('expenseUi.readOnly.description'), expense.description ?? t('expenseUi.readOnly.none')],
     // 自分のキーだけを引く（サーバー由来の値で、`constructor` のような継承された名前から、関数を引かない）
-    ['負担の分け方', Object.hasOwn(SPLIT_LABELS, expense.splitMethod) ? SPLIT_LABELS[expense.splitMethod]! : 'この支出だけ、負担を変えています'],
+    [t('expenseUi.readOnly.splitMethod'), Object.hasOwn(labels, expense.splitMethod) ? labels[expense.splitMethod]! : t('expenseUi.readOnly.split.other')],
   ];
   return (
     <View style={styles.box}>
       <Text style={[styles.note, { color: colors.textSecondary }]}>
-        締めた月の支出は、変更できません。
+        {t('expenseUi.readOnly.note')}
       </Text>
       {rows.map(([label, value]) => (
-        <View key={label} accessible accessibilityLabel={`${label}、${value}`} style={[styles.row, { borderColor: colors.border }]}>
+        <View key={label} accessible accessibilityLabel={formats().list([label, value])} style={[styles.row, { borderColor: colors.border }]}>
           <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
           <Text style={[styles.value, { color: colors.textPrimary }]}>{value}</Text>
         </View>

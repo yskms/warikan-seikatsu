@@ -9,6 +9,7 @@
 // 応答は、使う項目の型だけを確かめる（`parse.ts`）。形の違う応答は `invalid-response`（画面が、壊れた値で動かないように）。
 import {
   MEMBER_STATUSES,
+  shownMemberName,
   type GroupDetail,
   type GroupListItem,
   type GroupMember,
@@ -124,7 +125,7 @@ function parseMember(value: unknown): GroupMember {
   const data = record(value);
   return {
     id: id(data.id),
-    displayName: str(data.displayName),
+    displayName: shownMemberName(str(data.displayName)),
     color: str(data.color),
     // 表示にしか使わない。無い（古いサーバー）・読めない値は、名前の頭文字（`null`）にする（グループの情報を、全部失敗にしない）
     avatarText: typeof data.avatarText === 'string' && data.avatarText !== '' ? data.avatarText : null,
