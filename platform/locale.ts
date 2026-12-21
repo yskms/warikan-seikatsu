@@ -20,3 +20,8 @@ export function useDeviceLocale(): Locale {
   setLocale(locale);
   return locale;
 }
+
+/** 端末の地域の通貨のコード（グループ作成の通貨の初期値に使う。`src/domain/group.ts` の `defaultCurrencyCode`）。取れなければ `null`。 */
+export function deviceCurrencyCode(): string | null {
+  return getLocales()[0]?.currencyCode ?? null;
+}

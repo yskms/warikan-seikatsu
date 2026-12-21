@@ -7,6 +7,7 @@
 // アイコンの文字は `PATCH /groups/:id/members/me`）で、別の呼び出し。
 import { CURRENCIES, MEMBER_COLORS, type GroupDetail } from '../domain/group.ts';
 import type { UpdateGroupRequest, UpdateMeRequest } from '../repositories/groupRepository.ts';
+import { t } from '../i18n/index.ts';
 import { validateAvatarText } from './avatarText.ts';
 import { validateDisplayName, validateGroupName } from './groupForm.ts';
 import { initialOf } from './homeView.ts';
@@ -93,7 +94,7 @@ export function checkSettings(draft: GroupSettingsDraft, context: GroupSettingsC
   }
   if (access.canEditCurrency && draft.currencyCode !== baseline.currencyCode) {
     if (CURRENCIES.some((currency) => currency.code === draft.currencyCode)) group.currencyCode = draft.currencyCode;
-    else errors.currencyCode = '通貨を選んでください。';
+    else errors.currencyCode = t('form.currency.required');
   }
   if (draft.displayName.trim() !== baseline.displayName) {
     const result = validateDisplayName(draft.displayName);

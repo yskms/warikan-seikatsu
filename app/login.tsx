@@ -23,9 +23,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { accountService } from '../platform/accountService.ts';
 import { demoMode } from '../platform/demoMode.ts';
-import { DEMO_ENTRY_HINT, DEMO_ENTRY_LABEL } from '../src/demo/demoMessages.ts';
+import { demoEntryHint, demoEntryLabel } from '../src/demo/demoMessages.ts';
 import type { AuthProvider } from '../src/domain/types.ts';
-import { CONTACT_URL, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from '../src/legal/legalUrls.ts';
+import { getLocale, t } from '../src/i18n/index.ts';
+import { LEGAL_URLS } from '../src/legal/legalUrls.ts';
 import { buildLegalLinks } from '../src/services/aboutView.ts';
 import { isAlreadySignedIn, signInErrorMessage } from '../src/services/signInMessage.ts';
 import { useAuth } from '../ui/AuthStateProvider.tsx';
@@ -38,17 +39,12 @@ const titleImage = require('../assets/title.png') as number;
 const PROVIDER_ORDER: readonly AuthProvider[] =
   Platform.OS === 'ios' ? ['apple', 'google'] : ['google', 'apple'];
 
-// 表示名と「公開していないページは出さない」規則は、「このアプリについて」と共通（`src/services/aboutView.ts`）
-const LEGAL_LINKS = buildLegalLinks({
-  privacyPolicy: PRIVACY_POLICY_URL,
-  termsOfService: TERMS_OF_SERVICE_URL,
-  contact: CONTACT_URL,
-});
-
 export default function LoginScreen() {
   const { state, markSignedIn } = useAuth();
   const colors = useColors();
   const invited = usePendingInvite() !== null;
+  // 表示名と「公開していないページは出さない」規則は、「このアプリについて」と共通（`src/services/aboutView.ts`）。URLは、画面の言語のページ
+  const legalLinks = buildLegalLinks(LEGAL_URLS[getLocale()]);
   // アカウントを削除したあとの案内など（`ui/loginNotice.ts`）。ログインが済むまで出す
   const notice = useLoginNotice();
   // iOSは `accessibilityLiveRegion` で読み上げないので、ここで読み上げる（Androidは、下の `accessibilityLiveRegion`）
@@ -97,7 +93,7 @@ export default function LoginScreen() {
           accessibilityRole="text"
         >
           {/* 読点で改行する（狭い画面で、「必／要です」のように中途半端に折り返さない） */}
-          {'ふたりで使うには、\nデータ保護のためログインが必要です'}
+          {t('login.invited')}
         </Text>
       ) : null}
       {/* 削除の結果など。招待の案内の下に出す。`accessibilityLiveRegion` で、ログイン画面に移ったときに読み上げる */}
@@ -124,18 +120,18 @@ export default function LoginScreen() {
           resizeMode="contain"
           accessible
           accessibilityRole="header"
-          accessibilityLabel="わりかん生活"
+          accessibilityLabel={t('login.title')}
         />
         <View style={[styles.rule, { backgroundColor: colors.accent }]} />
         <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-          ふたりの生活費を、決めた割合で月ごとに精算
+          {t('login.tagline')}
         </Text>
       </View>
 
       <View style={styles.actions}>
         {state.status === 'signed-out' && state.unreadable ? (
           <Text style={[styles.notice, { color: colors.textSecondary }]}>
-            この端末に保存したログイン情報を読み取れませんでした。ログインし直してください。
+            {t('login.unreadable')}
           </Text>
         ) : null}
 
@@ -164,22 +160,22 @@ export default function LoginScreen() {
         {!invited ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={DEMO_ENTRY_LABEL}
-            accessibilityHint={DEMO_ENTRY_HINT}
+            accessibilityLabel={demoEntryLabel()}
+            accessibilityHint={demoEntryHint()}
             accessibilityState={{ disabled: busy !== null }}
             disabled={busy !== null}
             hitSlop={8}
             onPress={enterDemo}
             style={({ pressed }) => [styles.demoEntry, busy !== null && styles.dimmed, pressed && styles.pressed]}
           >
-            <Text style={[styles.demoEntryLabel, { color: colors.textPrimary }]}>{DEMO_ENTRY_LABEL}</Text>
+            <Text style={[styles.demoEntryLabel, { color: colors.textPrimary }]}>{demoEntryLabel()}</Text>
             <Ionicons name="chevron-forward" size={16} color={colors.textPrimary} />
           </Pressable>
         ) : null}
 
-        {LEGAL_LINKS.length > 0 ? (
+        {legalLinks.length > 0 ? (
           <View style={styles.legal}>
-            {LEGAL_LINKS.map((link) => (
+            {legalLinks.map((link) => (
               <Pressable
                 key={link.url}
                 accessibilityRole="link"
@@ -263,7 +259,7 @@ function CustomButton({ provider, busy, disabled, onPress }: ProviderButtonProps
         ? { background: '#FFFFFF', text: '#000000', border: '#FFFFFF' }
         : { background: '#000000', text: '#FFFFFF', border: '#000000' }
       : { background: colors.surface, text: colors.textPrimary, border: colors.border };
-  const label = provider === 'apple' ? 'Appleでサインイン' : 'Googleでログイン';
+  const label = provider === 'apple' ? t('login.apple') : t('login.google');
   return (
     <Pressable
       accessibilityRole="button"

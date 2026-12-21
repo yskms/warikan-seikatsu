@@ -9,6 +9,7 @@ import { BASIS_POINTS_TOTAL, type CategoryShareRule } from '../domain/categorySh
 import type { Category } from '../domain/month.ts';
 import type { UpdateCategoryInput } from '../repositories/categoryRepository.ts';
 import type { SaveShareInput } from '../repositories/categorySharesRepository.ts';
+import { t } from '../i18n/index.ts';
 import { CATEGORY_ICON_KEYS } from '../theme/categoryIcons.ts';
 import { palette } from '../theme/palette.ts';
 import { amountState, expressionFromAmount } from './amountExpression.ts';
@@ -204,36 +205,36 @@ function nameOf(text: string): string {
 export function checkDraft(draft: CategoryDraft, ctx: CategoryFormContext): DraftCheck {
   const name = nameOf(draft.name);
   const length = Array.from(name).length;
-  if (length === 0) return { ok: false, message: '名前を入力してください。' };
-  if (length > MAX_CATEGORY_NAME_LENGTH) return { ok: false, message: `名前は${MAX_CATEGORY_NAME_LENGTH}文字までです。` };
+  if (length === 0) return { ok: false, message: t('form.category.nameRequired') };
+  if (length > MAX_CATEGORY_NAME_LENGTH) return { ok: false, message: t('form.category.nameTooLong', { max: MAX_CATEGORY_NAME_LENGTH }) };
   if (!canEditShares(ctx)) return { ok: true, name, shares: null, cap: null };
 
   const shares: SaveShareInput['shares'] = [];
   let total = 0;
   for (const memberId of ctx.memberOrder) {
     const basisPoints = parsePercent(draft.percents[memberId] ?? '');
-    if (basisPoints === null) return { ok: false, message: '割合は、0〜100の数字で入力してください。' };
+    if (basisPoints === null) return { ok: false, message: t('form.category.percentInvalid') };
     shares.push({ memberId, basisPoints });
     total += basisPoints;
   }
   if (total !== BASIS_POINTS_TOTAL) {
-    return { ok: false, message: `合計が100%になるように入力してください（いま ${percentText(total)}%）。` };
+    return { ok: false, message: t('form.percentTotal', { total: percentText(total) }) };
   }
 
   if (!draft.capEnabled) return { ok: true, name, shares, cap: null };
   if (draft.capMemberId === null || !ctx.memberOrder.includes(draft.capMemberId)) {
-    return { ok: false, message: '上限まで負担する人を選んでください。' };
+    return { ok: false, message: t('form.category.pickCapMember') };
   }
   const amount = amountState(draft.capAmount, ctx.minorUnit);
   switch (amount.kind) {
     case 'ok':
       return { ok: true, name, shares, cap: { memberId: draft.capMemberId, capMinor: amount.minor } };
     case 'empty':
-      return { ok: false, message: '上限額を入力してください。' };
+      return { ok: false, message: t('form.category.capRequired') };
     case 'too-large':
-      return { ok: false, message: '上限額が大きすぎます。' };
+      return { ok: false, message: t('form.category.capTooLarge') };
     default:
-      return { ok: false, message: '上限額は、0より大きい金額で入力してください。' };
+      return { ok: false, message: t('form.category.capNotPositive') };
   }
 }
 

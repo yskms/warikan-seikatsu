@@ -2,6 +2,9 @@
 // コードを共有しない（`worker/src/groups.ts`・`worker/src/currencies.ts`・`worker/src/limits.ts` と揃える。通貨の表は
 // `src/domain/group.test.ts` が、Workerの表と食い違っていないかを確かめる）。
 
+import { t } from '../i18n/index.ts';
+import type { Locale } from '../i18n/locales.ts';
+
 export const MEMBER_STATUSES = ['active', 'leaving', 'left', 'deleted'] as const;
 export type MemberStatus = (typeof MEMBER_STATUSES)[number];
 
@@ -21,32 +24,44 @@ export const MEMBER_COLORS = [
 
 export interface Currency {
   code: string;
-  /** 画面に出す名前 */
-  name: string;
   /** 小数桁数（最小単位への換算に使う。Workerの表と同じ） */
   minorUnit: number;
 }
 
-/** 選べる通貨（docs/backend-design.md 2章）。先頭が初期値（日本円）。 */
+/** 選べる通貨（docs/backend-design.md 2章）。先頭は日本円。画面に出す名前は `currencyName`（言語ごと）。初期値は `defaultCurrencyCode`。 */
 export const CURRENCIES: readonly Currency[] = [
-  { code: 'JPY', name: '日本円', minorUnit: 0 },
-  { code: 'USD', name: '米ドル', minorUnit: 2 },
-  { code: 'EUR', name: 'ユーロ', minorUnit: 2 },
-  { code: 'GBP', name: '英ポンド', minorUnit: 2 },
-  { code: 'AUD', name: '豪ドル', minorUnit: 2 },
-  { code: 'CAD', name: 'カナダドル', minorUnit: 2 },
-  { code: 'CNY', name: '人民元', minorUnit: 2 },
-  { code: 'KRW', name: '韓国ウォン', minorUnit: 0 },
+  { code: 'JPY', minorUnit: 0 },
+  { code: 'USD', minorUnit: 2 },
+  { code: 'EUR', minorUnit: 2 },
+  { code: 'GBP', minorUnit: 2 },
+  { code: 'AUD', minorUnit: 2 },
+  { code: 'CAD', minorUnit: 2 },
+  { code: 'CNY', minorUnit: 2 },
+  { code: 'KRW', minorUnit: 0 },
 ];
-export const DEFAULT_CURRENCY_CODE = 'JPY';
+
+/** 通貨の、画面に出す名前（いまの言語）。選べない通貨は、コードのまま。 */
+export function currencyName(code: string): string {
+  return CURRENCIES.some((currency) => currency.code === code) ? t(`currency.${code as CurrencyCode}`) : code;
+}
+
+export type CurrencyCode = 'JPY' | 'USD' | 'EUR' | 'GBP' | 'AUD' | 'CAD' | 'CNY' | 'KRW';
+
+/** グループ作成の通貨の初期値の、端末に応じた決め方。端末の地域の通貨が選べるならそれ、なければ、言語から（日本語は日本円、それ以外は米ドル）。 */
+export function defaultCurrencyCode(deviceCurrencyCode: string | null, locale: Locale): string {
+  if (deviceCurrencyCode !== null && CURRENCIES.some((currency) => currency.code === deviceCurrencyCode)) return deviceCurrencyCode;
+  return locale === 'ja' ? 'JPY' : 'USD';
+}
 
 /** グループ名・表示名の長さの上限（前後の空白を落としたあと、コードポイントで数える。Workerの `limits.ts`）。 */
 export const MAX_GROUP_NAME_LENGTH = 30;
 export const MAX_DISPLAY_NAME_LENGTH = 20;
 /** アイコンの文字の、コードポイント数の上限（Workerの `limits.ts`。見える文字は1つだが、絵文字は複数のコードポイントでできる）。 */
 export const MAX_AVATAR_TEXT_LENGTH = 16;
-/** グループ作成の、グループ名の初期値（docs/screens.md 2章） */
-export const DEFAULT_GROUP_NAME = 'ふたりの生活費';
+/** グループ作成の、グループ名の初期値（docs/screens.md 2章。いまの言語） */
+export function defaultGroupName(): string {
+  return t('group.defaultName');
+}
 
 /** `GET /groups` の1件。所属グループの一覧に出る（`active`・`leaving` のグループだけ）。 */
 export interface GroupListItem {

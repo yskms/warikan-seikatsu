@@ -9,6 +9,7 @@
 // アプリが2文字以上と数える。タイ語・デーヴァナーガリーなどの結合する記号、分解形のハングル）は、サーバーまで届かず、保存できない。
 // 日本語の利用者が打ちうる文字（半角カナの濁点）だけを足してあり、それ以外は、この割り切りのまま（作り込まない）。
 import { MAX_AVATAR_TEXT_LENGTH } from '../domain/group.ts';
+import { t } from '../i18n/index.ts';
 
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/;
@@ -83,7 +84,9 @@ export function splitGraphemes(text: string): string[] {
 }
 
 /** 見えない文字だけで、アイコンに出せない（空の丸になる）。サーバーが400で断った（`field: 'avatarText'`）ときも、この文言を出す。 */
-export const AVATAR_TEXT_UNUSABLE = 'この文字は、アイコンに使えません。別の文字にしてください。';
+export function avatarTextUnusable(): string {
+  return t('avatar.error.unusable');
+}
 
 /** 見えない文字（書式・フィラー・空白）。`isExtend`（結合文字など）と合わせて、「見える文字」を決める。 */
 function isInvisible(cp: number): boolean {
@@ -131,12 +134,12 @@ export type AvatarTextResult = { ok: true; value: string | null } | { ok: false;
 export function validateAvatarText(text: string): AvatarTextResult {
   const trimmed = text.trim();
   if (trimmed === '') return { ok: true, value: null };
-  if (CONTROL_CHARACTERS.test(trimmed)) return { ok: false, error: '使えない文字が含まれています。' };
+  if (CONTROL_CHARACTERS.test(trimmed)) return { ok: false, error: t('form.invalidChars') };
   if ([...trimmed].length > MAX_AVATAR_TEXT_LENGTH || splitGraphemes(trimmed).length !== 1) {
-    return { ok: false, error: 'アイコンの文字は、1文字にしてください。' };
+    return { ok: false, error: t('avatar.error.oneCharacter') };
   }
   // 見えない文字だけ（ゼロ幅スペース・ZWJ・異体字セレクタ・結合文字だけ・ハングルの埋め字など）は、空の丸になる。「空にすると頭文字に戻る」
   // と思って入れた人に、戻らない理由が分からないので、断る（頭文字に戻すのは、空にしたとき）
-  if (!hasVisibleCharacter(trimmed)) return { ok: false, error: AVATAR_TEXT_UNUSABLE };
+  if (!hasVisibleCharacter(trimmed)) return { ok: false, error: avatarTextUnusable() };
   return { ok: true, value: trimmed };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { AVATAR_TEXT_UNUSABLE, splitGraphemes, validateAvatarText } from './avatarText.ts';
+import { avatarTextUnusable, splitGraphemes, validateAvatarText } from './avatarText.ts';
 
 describe('splitGraphemes', () => {
   it('ふつうの文字は、1文字ずつ', () => {
@@ -64,7 +64,7 @@ describe('validateAvatarText', () => {
 
   it('見えない文字だけは断る（空の丸になる。頭文字に戻すのは、空にしたとき）', () => {
     for (const text of ['\u200b', '\u200d', '\ufe0f', '\u0301', '\u3164', '\u200b\u200d', '\u2800', '\u00ad']) {
-      assert.deepEqual(validateAvatarText(text), { ok: false, error: AVATAR_TEXT_UNUSABLE }, JSON.stringify(text));
+      assert.deepEqual(validateAvatarText(text), { ok: false, error: avatarTextUnusable() }, JSON.stringify(text));
     }
     // BOM（U+FEFF）は、`trim()` が空白として落とすので、空と同じ（名前の頭文字に戻す）。サーバーは、空は400だが、アプリは `null` を送る
     assert.deepEqual(validateAvatarText('\ufeff'), { ok: true, value: null });

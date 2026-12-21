@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createDemoMode, DEMO_SESSION } from './demoMode.ts';
-import { DEMO_BLOCKED_DIALOG, DEMO_BUTTONS, DEMO_ENTER_DIALOG } from './demoMessages.ts';
+import { demoBlockedDialog, demoButtons, demoEnterDialog } from './demoMessages.ts';
 
 describe('createDemoMode', () => {
   it('はじめは、デモではない', () => {
@@ -62,21 +62,21 @@ describe('見せかけのセッション', () => {
 
 describe('案内の文言', () => {
   it('入ったときの案内に、「利用はできない」ことと「ログインすれば使える」ことが書いてある', () => {
-    assert.match(DEMO_ENTER_DIALOG.message, /テストモードでのアプリ利用はできません/);
-    assert.match(DEMO_ENTER_DIALOG.message, /ログインすると使えます/);
+    assert.match(demoEnterDialog().message, /テストモードでのアプリ利用はできません/);
+    assert.match(demoEnterDialog().message, /ログインすると使えます/);
   });
 
   it('書き込みを止めたときの案内は、ログインへ誘う', () => {
-    assert.match(DEMO_BLOCKED_DIALOG.message, /ログインすると使えます/);
-    assert.equal(DEMO_BUTTONS.login, 'ログイン画面へ');
+    assert.match(demoBlockedDialog().message, /ログインすると使えます/);
+    assert.equal(demoButtons().login, 'ログイン画面へ');
   });
 
   it('emダッシュ（長いダッシュ）を使わない', () => {
     for (const text of [
-      DEMO_ENTER_DIALOG.title,
-      DEMO_ENTER_DIALOG.message,
-      DEMO_BLOCKED_DIALOG.title,
-      DEMO_BLOCKED_DIALOG.message,
+      demoEnterDialog().title,
+      demoEnterDialog().message,
+      demoBlockedDialog().title,
+      demoBlockedDialog().message,
     ]) {
       assert.doesNotMatch(text, /[—―]|--/);
     }

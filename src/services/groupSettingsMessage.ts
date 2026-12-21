@@ -5,7 +5,7 @@
 import { AuthError } from '../repositories/authError.ts';
 import { GroupRejectedError } from '../repositories/groupRepository.ts';
 import { sentences, t } from '../i18n/index.ts';
-import { AVATAR_TEXT_UNUSABLE } from './avatarText.ts';
+import { avatarTextUnusable } from './avatarText.ts';
 import type { SaveStep } from './groupSettingsSave.ts';
 
 function codeOf(error: unknown): string {
@@ -24,7 +24,7 @@ export function shouldReloadAfterSave(error: unknown): boolean {
 /**
  * サーバーが、アイコンの文字を断ったか（400 `invalid_request`・`field: 'avatarText'`）。アプリの検査を通った文字を、サーバーが
  * 断ることがある（「1文字」の判定が、アプリは簡易で、サーバーは `Intl.Segmenter`。`avatarText.ts`）。このとき画面は、アイコンの文字の
- * 入力欄の下に `AVATAR_TEXT_UNUSABLE` を出す。「アプリを更新して」とは案内しない（最新の版でも直らない）。
+ * 入力欄の下に `avatarTextUnusable()` を出す。「アプリを更新して」とは案内しない（最新の版でも直らない）。
  */
 export function rejectedAvatarText(error: unknown): boolean {
   return error instanceof GroupRejectedError && error.reason === 'invalid_request' && error.field === 'avatarText';

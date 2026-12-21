@@ -5,6 +5,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Tabs, useRouter } from 'expo-router';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { t } from '../../src/i18n/index.ts';
 import { CurrentGroupProvider, useCurrentGroup } from '../../ui/CurrentGroup.tsx';
 import { DemoEntryNotice } from '../../ui/demo/DemoEntryNotice.tsx';
 import { GroupGate } from '../../ui/GroupGate.tsx';
@@ -43,7 +44,7 @@ function MainTabs() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'ホーム',
+          title: t('tabs.home'),
           tabBarIcon: ({ color, focused, size }) => (
             <MaterialCommunityIcons name={focused ? 'home' : 'home-outline'} size={size} color={color} />
           ),
@@ -52,13 +53,13 @@ function MainTabs() {
       <Tabs.Screen
         name="add"
         options={{
-          title: '支出を登録',
-          tabBarAccessibilityLabel: '支出を登録',
+          title: t('tabs.add'),
+          tabBarAccessibilityLabel: t('tabs.add'),
           tabBarLabel: () => null,
           tabBarButton: ({ onPress, accessibilityLabel }) => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={accessibilityLabel ?? '支出を登録'}
+              accessibilityLabel={accessibilityLabel ?? t('tabs.add')}
               onPress={onPress}
               style={styles.addSlot}
             >
@@ -84,7 +85,7 @@ function MainTabs() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: '設定',
+          title: t('tabs.settings'),
           tabBarIcon: ({ color, focused, size }) => (
             <MaterialCommunityIcons name={focused ? 'cog' : 'cog-outline'} size={size} color={color} />
           ),

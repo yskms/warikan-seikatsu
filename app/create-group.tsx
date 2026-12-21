@@ -20,7 +20,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { groupService } from '../platform/groupService.ts';
 import { newId } from '../platform/randomId.ts';
-import { CURRENCIES, DEFAULT_CURRENCY_CODE, DEFAULT_GROUP_NAME } from '../src/domain/group.ts';
+import { deviceCurrencyCode } from '../platform/locale.ts';
+import { CURRENCIES, currencyName, defaultCurrencyCode, defaultGroupName } from '../src/domain/group.ts';
+import { getLocale, t } from '../src/i18n/index.ts';
 import { createGroupErrorMessage } from '../src/services/groupMessage.ts';
 import { validateCreateGroupForm, type CreateGroupFormErrors } from '../src/services/groupForm.ts';
 import { getDeviceTimeZone } from '../src/services/timeZone.ts';
@@ -34,9 +36,9 @@ import { useSignOut } from '../ui/useSignOut.ts';
 export default function CreateGroupScreen() {
   const router = useRouter();
   const colors = useColors();
-  const [name, setName] = useState(DEFAULT_GROUP_NAME);
+  const [name, setName] = useState(defaultGroupName);
   const [displayName, setDisplayName] = useState('');
-  const [currencyCode, setCurrencyCode] = useState(DEFAULT_CURRENCY_CODE);
+  const [currencyCode, setCurrencyCode] = useState(() => defaultCurrencyCode(deviceCurrencyCode(), getLocale()));
   const [fieldErrors, setFieldErrors] = useState<CreateGroupFormErrors>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,7 +74,7 @@ export default function CreateGroupScreen() {
     setFieldErrors({});
     const timezone = getDeviceTimeZone();
     if (timezone === null) {
-      setError('この端末のタイムゾーンを取得できませんでした。端末の日付と時刻の設定を確認してください。');
+      setError(t('createGroup.timezoneError'));
       return;
     }
     submitting.current = true;
@@ -98,16 +100,16 @@ export default function CreateGroupScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-            グループを作る
+            {t('createGroup.title')}
           </Text>
           <Text style={[styles.lead, { color: colors.textSecondary }]}>
-            生活費を一緒に記録するグループです。相手は、あとから招待できます。
+            {t('createGroup.lead')}
           </Text>
           {/* 招待を受け取った人の入口。専用の画面（`app/join-by-url.tsx`）へ進む。同じ画面に置くと、ピンクの「作成」が常に出ていて、
               押し間違えやすかった。作成の最中は押せない */}
           <Pressable
             accessibilityRole="link"
-            accessibilityHint="招待URLを貼り付ける画面を開きます"
+            accessibilityHint={t('createGroup.joinLinkHint')}
             accessibilityState={{ disabled: locked }}
             disabled={locked}
             hitSlop={8}
@@ -115,13 +117,13 @@ export default function CreateGroupScreen() {
             style={styles.joinLink}
           >
             <Text style={[styles.joinLinkLabel, { color: colors.textPrimary }, locked && styles.dimmed]}>
-              招待を受け取った方はこちら
+              {t('createGroup.joinLink')}
             </Text>
           </Pressable>
 
           <View style={styles.form}>
             <TextField
-              label="グループ名"
+              label={t('createGroup.name')}
               value={name}
               onChangeText={(text) => {
                 setName(text);
@@ -135,14 +137,14 @@ export default function CreateGroupScreen() {
               onSubmitEditing={() => displayNameInput.current?.focus()}
             />
             <TextField
-              label="自分の表示名"
+              label={t('createGroup.displayName')}
               value={displayName}
               onChangeText={(text) => {
                 setDisplayName(text);
                 clearFieldError('displayName');
               }}
               inputRef={displayNameInput}
-              placeholder="このグループの中での名前"
+              placeholder={t('createGroup.displayNamePlaceholder')}
               error={fieldErrors.displayName}
               editable={!locked}
               returnKeyType="done"
@@ -150,7 +152,7 @@ export default function CreateGroupScreen() {
             />
 
             <View style={styles.currency}>
-              <Text style={[styles.label, { color: colors.textSecondary }]}>通貨</Text>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>{t('createGroup.currency')}</Text>
               <View style={styles.chips} accessibilityRole="radiogroup">
                 {CURRENCIES.map((currency) => {
                   const selected = currency.code === currencyCode;
@@ -158,7 +160,7 @@ export default function CreateGroupScreen() {
                     <Pressable
                       key={currency.code}
                       accessibilityRole="radio"
-                      accessibilityLabel={currency.name}
+                      accessibilityLabel={currencyName(currency.code)}
                       accessibilityState={{ selected, disabled: locked }}
                       disabled={locked}
                       onPress={() => setCurrencyCode(currency.code)}
@@ -170,7 +172,7 @@ export default function CreateGroupScreen() {
                       ]}
                     >
                       <Text style={[styles.chipLabel, { color: selected ? colors.onAccent : colors.textPrimary }]}>
-                        {currency.name}
+                        {currencyName(currency.code)}
                       </Text>
                     </Pressable>
                   );
@@ -182,7 +184,7 @@ export default function CreateGroupScreen() {
                 </Text>
               ) : (
                 <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                  支出を登録したあとは、通貨を変えられません。
+                  {t('createGroup.currencyHint')}
                 </Text>
               )}
             </View>
@@ -197,14 +199,14 @@ export default function CreateGroupScreen() {
             ) : null}
             <Pressable
               accessibilityRole="button"
-              accessibilityHint="確認のあとで、ログアウトします"
+              accessibilityHint={t('createGroup.signOutHint')}
               accessibilityState={{ disabled: locked }}
               disabled={locked}
               hitSlop={8}
               onPress={confirmSignOut}
             >
               <Text style={[styles.signOutLabel, { color: colors.textSecondary }, locked && styles.dimmed]}>
-                別のアカウントでログインし直す
+                {t('createGroup.signOut')}
               </Text>
             </Pressable>
           </View>
@@ -218,7 +220,7 @@ export default function CreateGroupScreen() {
               {error}
             </Text>
           ) : null}
-          <PrimaryButton label="作成" busy={busy} disabled={signingOut} onPress={() => void submit()} />
+          <PrimaryButton label={t('createGroup.submit')} busy={busy} disabled={signingOut} onPress={() => void submit()} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

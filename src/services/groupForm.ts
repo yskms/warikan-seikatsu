@@ -7,6 +7,7 @@ import {
   MAX_DISPLAY_NAME_LENGTH,
   MAX_GROUP_NAME_LENGTH,
 } from '../domain/group.ts';
+import { t } from '../i18n/index.ts';
 
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/;
@@ -31,7 +32,7 @@ function checkLabel(text: string, maxLength: number, emptyMessage: string, longM
   const trimmed = text.trim();
   if (trimmed === '') return emptyMessage;
   if ([...trimmed].length > maxLength) return longMessage;
-  if (CONTROL_CHARACTERS.test(trimmed)) return '使えない文字が含まれています。';
+  if (CONTROL_CHARACTERS.test(trimmed)) return t('form.invalidChars');
   return null;
 }
 
@@ -45,8 +46,8 @@ export function validateDisplayName(displayName: string): DisplayNameResult {
   const error = checkLabel(
     displayName,
     MAX_DISPLAY_NAME_LENGTH,
-    '表示名を入力してください。',
-    `表示名は${MAX_DISPLAY_NAME_LENGTH}文字までです。`,
+    t('form.displayName.required'),
+    t('form.displayName.tooLong', { max: MAX_DISPLAY_NAME_LENGTH }),
   );
   return error === null ? { ok: true, value: displayName.trim() } : { ok: false, error };
 }
@@ -56,8 +57,8 @@ export function validateGroupName(name: string): DisplayNameResult {
   const error = checkLabel(
     name,
     MAX_GROUP_NAME_LENGTH,
-    'グループ名を入力してください。',
-    `グループ名は${MAX_GROUP_NAME_LENGTH}文字までです。`,
+    t('form.groupName.required'),
+    t('form.groupName.tooLong', { max: MAX_GROUP_NAME_LENGTH }),
   );
   return error === null ? { ok: true, value: name.trim() } : { ok: false, error };
 }
@@ -70,7 +71,7 @@ export function validateCreateGroupForm(form: CreateGroupForm): CreateGroupFormR
   const displayNameResult = validateDisplayName(form.displayName);
   if (!displayNameResult.ok) errors.displayName = displayNameResult.error;
   if (!CURRENCIES.some((currency) => currency.code === form.currencyCode)) {
-    errors.currencyCode = '通貨を選んでください。';
+    errors.currencyCode = t('form.currency.required');
   }
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {

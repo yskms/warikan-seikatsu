@@ -11,6 +11,7 @@
 //   `apple-app-site-association`・`assetlinks.json` が要る）。
 // - 道は `/invite/<token>` にする（`inviteUrl`）。トークンは、この道の最後の1区切り。
 // リリース前に、`npm run release-check` で、仮の値が残っていないことを確かめる（`legalUrls.ts` と同じ）。
+import { t } from '../i18n/index.ts';
 import { isPlaceholderUrl } from '../legal/legalUrls.ts';
 
 export const INVITE_URL_ORIGIN = 'https://warikan-seikatsu.app';
@@ -30,5 +31,5 @@ export function isInviteOriginPlaceholder(origin: string = INVITE_URL_ORIGIN): b
  * 有効期間は発行から3日（`worker/src/invites.ts`）。
  */
 export function inviteShareMessage(url: string): string {
-  return `わりかん生活で生活費を一緒に記録しよう。このURLから参加できます（3日間有効）\n${url}`;
+  return t('invite.shareMessage', { url });
 }

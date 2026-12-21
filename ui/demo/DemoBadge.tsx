@@ -3,7 +3,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { showDemoEnterDialog } from '../../platform/demoGuard.ts';
-import { DEMO_BADGE_LABEL } from '../../src/demo/demoMessages.ts';
+import { demoBadgeLabel } from '../../src/demo/demoMessages.ts';
 import { useColors } from '../useColors.ts';
 import { useIsDemo } from './useIsDemo.ts';
 
@@ -14,13 +14,13 @@ export function DemoBadge() {
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={DEMO_BADGE_LABEL}
+        accessibilityLabel={demoBadgeLabel()}
         accessibilityHint="タップすると、テストモードの説明を出します"
         hitSlop={8}
         onPress={showDemoEnterDialog}
         style={({ pressed }) => [styles.badge, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
       >
-        <Text style={[styles.label, { color: colors.textPrimary }]}>{DEMO_BADGE_LABEL}</Text>
+        <Text style={[styles.label, { color: colors.textPrimary }]}>{demoBadgeLabel()}</Text>
       </Pressable>
     </View>
   );

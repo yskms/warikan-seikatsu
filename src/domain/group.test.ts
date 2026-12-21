@@ -7,11 +7,13 @@ import { describe, it } from 'node:test';
 
 import {
   CURRENCIES,
-  DEFAULT_CURRENCY_CODE,
+  currencyName,
+  defaultCurrencyCode,
   MAX_DISPLAY_NAME_LENGTH,
   MAX_GROUP_NAME_LENGTH,
   MEMBER_COLORS,
 } from './group.ts';
+import { setLocale } from '../i18n/index.ts';
 
 const workerFile = (name: string) => readFileSync(new URL(`../../worker/src/${name}`, import.meta.url), 'utf8');
 
@@ -26,8 +28,8 @@ describe('Workerとの表の一致', () => {
       CURRENCIES.map((currency) => [currency.code, currency.minorUnit]),
       worker,
     );
-    assert.match(source, new RegExp(`DEFAULT_CURRENCY_CODE\\s*=\\s*'${DEFAULT_CURRENCY_CODE}'`));
-    assert.equal(CURRENCIES[0]?.code, DEFAULT_CURRENCY_CODE);
+    assert.match(source, /DEFAULT_CURRENCY_CODE\s*=\s*'JPY'/);
+    assert.equal(CURRENCIES[0]?.code, 'JPY');
   });
 
   it('メンバーの色が、worker/src/membership.ts と同じ並び', () => {
@@ -41,5 +43,28 @@ describe('Workerとの表の一致', () => {
     const source = workerFile('limits.ts');
     assert.match(source, new RegExp(`MAX_GROUP_NAME_LENGTH\\s*=\\s*${MAX_GROUP_NAME_LENGTH}\\b`));
     assert.match(source, new RegExp(`MAX_DISPLAY_NAME_LENGTH\\s*=\\s*${MAX_DISPLAY_NAME_LENGTH}\\b`));
+  });
+});
+
+describe('通貨の名前と初期値（言語ごと）', () => {
+  it('通貨の名前は、いまの言語で出る（選べない通貨は、コードのまま）', () => {
+    try {
+      setLocale('ja');
+      assert.equal(currencyName('JPY'), '日本円');
+      setLocale('en');
+      assert.equal(currencyName('USD'), 'US dollar (USD)');
+      assert.equal(currencyName('XYZ'), 'XYZ');
+    } finally {
+      setLocale('ja');
+    }
+  });
+
+  it('通貨の初期値: 端末の地域の通貨が選べるならそれ、なければ言語から', () => {
+    assert.equal(defaultCurrencyCode('EUR', 'en'), 'EUR');
+    assert.equal(defaultCurrencyCode('EUR', 'ja'), 'EUR');
+    assert.equal(defaultCurrencyCode('INR', 'en'), 'USD');
+    assert.equal(defaultCurrencyCode(null, 'en'), 'USD');
+    assert.equal(defaultCurrencyCode(null, 'ja'), 'JPY');
+    assert.equal(defaultCurrencyCode('INR', 'ja'), 'JPY');
   });
 });

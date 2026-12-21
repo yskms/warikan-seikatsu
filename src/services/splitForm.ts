@@ -5,6 +5,7 @@
 // 書き写さない。ここでするのは、入力の形の検査（合計が100%・金額の合計が一致、など）と、リクエストの組み立てだけ。
 // 負担の対象に選べるメンバー（月による）は、呼び出し側が決めて、IDの並びで渡す。
 import { evaluateExpression, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState } from './amountExpression.ts';
+import { t } from '../i18n/index.ts';
 import { formatMoney, formatSignedMoney } from './money.ts';
 import type { SplitRequest } from '../domain/expense.ts';
 
@@ -143,36 +144,39 @@ export function checkSplitDraft(
       let total = 0;
       for (const id of memberIds) {
         const basisPoints = parsePercent(split.percents[id] ?? '');
-        if (basisPoints === null) return { ok: false, message: '割合は、0から100の数で入力してください（小数は2桁まで）。' };
+        if (basisPoints === null) return { ok: false, message: t('form.split.percentInvalid') };
         total += basisPoints;
       }
       return total === BASIS_POINTS_TOTAL
         ? { ok: true, message: null }
-        : { ok: false, message: `合計が100%になるように入力してください（いま ${percentText(total)}%）。` };
+        : { ok: false, message: t('form.percentTotal', { total: percentText(total) }) };
     }
     case 'equal':
       return split.equalIds.some((id) => memberIds.includes(id))
         ? { ok: true, message: null }
-        : { ok: false, message: '負担する人を、1人以上選んでください。' };
+        : { ok: false, message: t('form.split.needOne') };
     case 'single':
       return split.singleId !== null && memberIds.includes(split.singleId)
         ? { ok: true, message: null }
-        : { ok: false, message: '全額を負担する人を選んでください。' };
+        : { ok: false, message: t('form.split.pickSingle') };
     case 'fixed': {
       let total = 0;
       for (const id of memberIds) {
         const result = evaluateExpression(split.amounts[id] ?? '', currency.minorUnit);
         if (result.kind === 'invalid' || (result.kind === 'value' && (result.minor < 0 || result.minor > MAX_AMOUNT_MINOR))) {
-          return { ok: false, message: '金額を読み取れません。入力し直してください。' };
+          return { ok: false, message: t('form.split.amountUnreadable') };
         }
         total += result.kind === 'value' ? result.minor : 0;
       }
-      if (amount.kind !== 'ok') return { ok: false, message: '先に、上の金額を入力してください。' };
+      if (amount.kind !== 'ok') return { ok: false, message: t('form.split.enterAmountFirst') };
       return total === amount.minor
         ? { ok: true, message: null }
         : {
             ok: false,
-            message: `合計が${money(amount.minor)}になるように入力してください（差 ${formatSignedMoney(total - amount.minor, currency.currencyCode, currency.minorUnit)}）。`,
+            message: t('form.split.fixedTotal', {
+              total: money(amount.minor),
+              diff: formatSignedMoney(total - amount.minor, currency.currencyCode, currency.minorUnit),
+            }),
           };
     }
   }

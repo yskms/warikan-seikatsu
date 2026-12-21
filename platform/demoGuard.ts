@@ -6,7 +6,7 @@
 // 画面には、通信の失敗の文言が出る）。書き込みの画面を新しく作るときは、入口に `blockedInDemo()` を足す。
 import { Alert } from 'react-native';
 
-import { DEMO_BLOCKED_DIALOG, DEMO_BUTTONS, DEMO_ENTER_DIALOG } from '../src/demo/demoMessages.ts';
+import { demoBlockedDialog, demoButtons, demoEnterDialog } from '../src/demo/demoMessages.ts';
 import { demoMode } from './demoMode.ts';
 
 // 案内を出しているあいだは、重ねて出さない（ボタンの連打・素早い2回の操作で、同じダイアログが積み重ならないように）
@@ -20,7 +20,7 @@ function done(): void {
 export function showDemoEnterDialog(): void {
   if (showing) return;
   showing = true;
-  Alert.alert(DEMO_ENTER_DIALOG.title, DEMO_ENTER_DIALOG.message, [{ text: DEMO_BUTTONS.ok, onPress: done }], {
+  Alert.alert(demoEnterDialog().title, demoEnterDialog().message, [{ text: demoButtons().ok, onPress: done }], {
     cancelable: true,
     onDismiss: done,
   });
@@ -31,12 +31,12 @@ export function showDemoBlockedDialog(): void {
   if (showing) return;
   showing = true;
   Alert.alert(
-    DEMO_BLOCKED_DIALOG.title,
-    DEMO_BLOCKED_DIALOG.message,
+    demoBlockedDialog().title,
+    demoBlockedDialog().message,
     [
-      { text: DEMO_BUTTONS.close, style: 'cancel', onPress: done },
+      { text: demoButtons().close, style: 'cancel', onPress: done },
       {
-        text: DEMO_BUTTONS.login,
+        text: demoButtons().login,
         onPress: () => {
           done();
           demoMode.exit();

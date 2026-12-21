@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { demoMode } from '../../platform/demoMode.ts';
-import { DEMO_EXIT_LABEL, DEMO_SETTINGS_NOTE } from '../../src/demo/demoMessages.ts';
+import { demoExitLabel, demoSettingsNote } from '../../src/demo/demoMessages.ts';
 import { keypadLayoutLabel } from '../../src/services/keypadLayout.ts';
 import { useCurrentGroup } from '../CurrentGroup.tsx';
 import { useIsDemo } from '../demo/useIsDemo.ts';
@@ -98,8 +98,8 @@ export function SettingsScreen() {
               （`platform/demoMode.ts`。ログイン画面へ戻る） */}
           {demo ? (
             <>
-              <Text style={[styles.demoNote, { color: colors.textSecondary }]}>{DEMO_SETTINGS_NOTE}</Text>
-              <PrimaryButton label={DEMO_EXIT_LABEL} variant="secondary" onPress={() => demoMode.exit()} />
+              <Text style={[styles.demoNote, { color: colors.textSecondary }]}>{demoSettingsNote()}</Text>
+              <PrimaryButton label={demoExitLabel()} variant="secondary" onPress={() => demoMode.exit()} />
             </>
           ) : (
             <>

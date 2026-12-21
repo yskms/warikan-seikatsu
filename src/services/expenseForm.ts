@@ -9,6 +9,7 @@
 // 登録できる月は、アプリで計算せず、月の一覧（`GET /groups/:id/months`）の `open`（未締め）の月を使う。
 import { amountState, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState } from './amountExpression.ts';
 import { isRealDate, monthIndex, monthOfDate, todayIn } from './calendar.ts';
+import { t } from '../i18n/index.ts';
 import { formatMonthShort } from './dateFormat.ts';
 import { formatMoney } from './money.ts';
 import {
@@ -135,8 +136,8 @@ export function monthNote(draft: ExpenseDraft, ctx: ExpenseFormContext): string 
   const status = ctx.months.find((item) => item.month === dateMonth)?.status;
   const closed = status === 'unsettled' || status === 'settled';
   return closed
-    ? `${formatMonthShort(dateMonth)}は締めたため、${formatMonthShort(target)}分として登録します。`
-    : `${formatMonthShort(dateMonth)}分は登録できないため、${formatMonthShort(target)}分として登録します。`;
+    ? t('form.month.closedRedirect', { from: formatMonthShort(dateMonth), to: formatMonthShort(target) })
+    : t('form.month.notRegisterableRedirect', { from: formatMonthShort(dateMonth), to: formatMonthShort(target) });
 }
 
 // --- メンバー・費目 ---
@@ -305,11 +306,11 @@ function checkSplit(split: SplitDraft, ctx: ExpenseFormContext, month: string | 
 export function amountBlocker(amount: AmountState, ctx: { currencyCode: string; minorUnit: number }): string | null {
   switch (amount.kind) {
     case 'invalid':
-      return '金額を計算できません。式を直してください。';
+      return t('form.amount.invalid');
     case 'not-positive':
-      return '金額は、1以上にしてください。';
+      return t('form.amount.notPositive');
     case 'too-large':
-      return `金額は、${formatMoney(MAX_AMOUNT_MINOR, ctx.currencyCode, ctx.minorUnit)}以下にしてください。`;
+      return t('form.amount.tooLarge', { max: formatMoney(MAX_AMOUNT_MINOR, ctx.currencyCode, ctx.minorUnit) });
     default:
       return null;
   }
@@ -321,23 +322,25 @@ export function checkDraft(draft: ExpenseDraft, ctx: ExpenseFormContext): FormCh
   const month = targetMonthOf(draft, ctx);
   const split = draft.split === null ? null : checkSplit(draft.split, ctx, month, amount);
   const saveLabel =
-    amount.kind === 'ok' ? `保存 ${formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit)}` : '保存';
+    amount.kind === 'ok'
+      ? t('form.saveWithAmount', { amount: formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
+      : t('form.save');
 
   let blocker: string | null = amountBlocker(amount, ctx);
   if (blocker === null && amount.kind === 'ok' && splitLocked(ctx) && amount.minor !== ctx.editing?.amountMinor) {
-    blocker = 'この支出の負担の方法は、このアプリでは変えられないため、金額は変えられません。';
+    blocker = t('form.expense.splitLocked');
   }
   // 登録できる月が無いときは、支払者などより先に、その案内を出す（登録できる月が無いと、支払者の選択肢も無い）
-  if (blocker === null && month === null) blocker = '登録できる月がありません。';
-  if (blocker === null && draft.categoryId === null) blocker = 'カテゴリを選んでください。';
-  if (blocker === null && draft.payerMemberId === null) blocker = '支払った人を選んでください。';
+  if (blocker === null && month === null) blocker = t('form.expense.noMonth');
+  if (blocker === null && draft.categoryId === null) blocker = t('form.pickCategory');
+  if (blocker === null && draft.payerMemberId === null) blocker = t('form.expense.pickPayer');
   // 登録先の月で選べない支払者（月・日付を変えたあと。その月に戻せば、また選べる。`syncForMonth`）
   if (blocker === null && !payerOptions(ctx, month).some((member) => member.id === draft.payerMemberId)) {
-    blocker = '支払った人を選び直してください。';
+    blocker = t('form.expense.repickPayer');
   }
-  if (blocker === null && !isRealDate(draft.date)) blocker = '日付を選んでください。';
+  if (blocker === null && !isRealDate(draft.date)) blocker = t('form.pickDate');
   if (blocker === null && codePointLength(draft.description.trim()) > MAX_DESCRIPTION_LENGTH) {
-    blocker = `内容は、${MAX_DESCRIPTION_LENGTH}文字までにしてください。`;
+    blocker = t('form.descriptionTooLong', { max: MAX_DESCRIPTION_LENGTH });
   }
   if (blocker === null && split !== null && !split.ok) blocker = split.message;
 

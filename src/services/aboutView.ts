@@ -1,4 +1,5 @@
 // 「このアプリについて」（docs/screens.md 6章）の、画面に出す内容を決める。RN・Expoに触れない（Nodeのテストから実行する）。
+import { t } from '../i18n/index.ts';
 import { isPlaceholderUrl } from '../legal/legalUrls.ts';
 
 export interface AboutUrls {
@@ -19,9 +20,9 @@ export interface AboutLink {
  */
 export function buildAboutLinks(urls: AboutUrls): AboutLink[] {
   const links: AboutLink[] = [
-    { key: 'privacyPolicy', label: 'プライバシーポリシー', url: urls.privacyPolicy },
-    { key: 'termsOfService', label: '利用規約', url: urls.termsOfService },
-    { key: 'contact', label: 'お問い合わせ', url: urls.contact },
+    { key: 'privacyPolicy', label: t('about.link.privacyPolicy'), url: urls.privacyPolicy },
+    { key: 'termsOfService', label: t('about.link.termsOfService'), url: urls.termsOfService },
+    { key: 'contact', label: t('about.link.contact'), url: urls.contact },
   ];
   return links.filter((link) => !isPlaceholderUrl(link.url));
 }
@@ -37,5 +38,5 @@ export function buildLegalLinks(urls: AboutUrls): AboutLink[] {
 /** バージョンの表示。読めなかったとき（`null`・空）は、「不明」とする（行ごと消さず、報告の手がかりとして残す）。 */
 export function versionLabel(version: string | null | undefined): string {
   const trimmed = version?.trim();
-  return trimmed ? trimmed : '不明';
+  return trimmed ? trimmed : t('about.versionUnknown');
 }

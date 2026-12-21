@@ -19,7 +19,15 @@ import { describe, it } from 'node:test';
 
 import { API_ORIGIN } from '../repositories/apiClient.ts';
 import { INVITE_URL_ORIGIN } from '../services/inviteUrl.ts';
-import { CONTACT_URL, isPlaceholderUrl, PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from './legalUrls.ts';
+import {
+  CONTACT_URL,
+  CONTACT_URL_EN,
+  isPlaceholderUrl,
+  PRIVACY_POLICY_URL,
+  PRIVACY_POLICY_URL_EN,
+  TERMS_OF_SERVICE_URL,
+  TERMS_OF_SERVICE_URL_EN,
+} from './legalUrls.ts';
 
 const enabled = process.env.RELEASE_CHECK === '1';
 
@@ -28,6 +36,9 @@ describe('リリース前の確認（仮の値が残っていないこと）', {
     ['PRIVACY_POLICY_URL', 'src/legal/legalUrls.ts', PRIVACY_POLICY_URL],
     ['TERMS_OF_SERVICE_URL', 'src/legal/legalUrls.ts', TERMS_OF_SERVICE_URL],
     ['CONTACT_URL', 'src/legal/legalUrls.ts', CONTACT_URL],
+    ['PRIVACY_POLICY_URL_EN', 'src/legal/legalUrls.ts', PRIVACY_POLICY_URL_EN],
+    ['TERMS_OF_SERVICE_URL_EN', 'src/legal/legalUrls.ts', TERMS_OF_SERVICE_URL_EN],
+    ['CONTACT_URL_EN', 'src/legal/legalUrls.ts', CONTACT_URL_EN],
     ['INVITE_URL_ORIGIN', 'src/services/inviteUrl.ts', INVITE_URL_ORIGIN],
     ['API_ORIGIN', 'src/repositories/apiClient.ts', API_ORIGIN],
   ];

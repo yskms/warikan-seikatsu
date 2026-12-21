@@ -10,6 +10,7 @@
 import { amountState, expressionFromAmount, type AmountState } from './amountExpression.ts';
 import { shiftMonth } from './calendar.ts';
 import { amountBlocker, codePointLength, isMemberSelectable, MAX_DESCRIPTION_LENGTH } from './expenseForm.ts';
+import { t } from '../i18n/index.ts';
 import { formatMoney } from './money.ts';
 import {
   blankSplitDraft,
@@ -227,25 +228,30 @@ export function checkDraft(draft: RecurringDraft, ctx: RecurringFormContext): Re
   const amount = amountState(draft.amount, ctx.minorUnit);
   const month = firstTargetMonth(draft.startMonth, ctx);
   const split = draft.split === null ? null : checkSplitDraft(draft.split, splitMemberIds(ctx, month), amount, ctx);
-  const verb = ctx.editing === null ? '登録' : '保存';
-  const saveLabel = amount.kind === 'ok' ? `${verb} ${formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit)}` : verb;
+  const adding = ctx.editing === null;
+  const saveLabel =
+    amount.kind === 'ok'
+      ? t(adding ? 'form.registerWithAmount' : 'form.saveWithAmount', {
+          amount: formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit),
+        })
+      : t(adding ? 'form.register' : 'form.save');
 
   let blocker: string | null = amountBlocker(amount, ctx);
   if (blocker === null && amount.kind === 'ok' && splitLocked(ctx) && amount.minor !== ctx.editing?.amountMinor) {
-    blocker = 'この固定費の負担の方法は、このアプリでは変えられないため、金額は変えられません。';
+    blocker = t('form.recurring.splitLocked');
   }
-  if (blocker === null && draft.categoryId === null) blocker = 'カテゴリを選んでください。';
-  if (blocker === null && draft.payerMemberId === null) blocker = '支払う人を選んでください。';
+  if (blocker === null && draft.categoryId === null) blocker = t('form.pickCategory');
+  if (blocker === null && draft.payerMemberId === null) blocker = t('form.recurring.pickPayer');
   // 最初に支出を作る月に選べない支払う人（開始する月を変えたあと。その月に戻せば、また選べる）
   if (blocker === null && !payerOptions(ctx, month).some((member) => member.id === draft.payerMemberId)) {
-    blocker = '支払う人を選び直してください。';
+    blocker = t('form.recurring.repickPayer');
   }
-  if (blocker === null && draft.dayOfMonth === null) blocker = '毎月の日を選んでください。';
+  if (blocker === null && draft.dayOfMonth === null) blocker = t('form.recurring.pickDay');
   if (blocker === null && codePointLength(draft.description.trim()) > MAX_DESCRIPTION_LENGTH) {
-    blocker = `内容は、${MAX_DESCRIPTION_LENGTH}文字までにしてください。`;
+    blocker = t('form.descriptionTooLong', { max: MAX_DESCRIPTION_LENGTH });
   }
   if (blocker === null && draft.endMonth !== null && draft.endMonth < draft.startMonth) {
-    blocker = '終了する月は、開始する月以降にしてください。';
+    blocker = t('form.recurring.endBeforeStart');
   }
   if (blocker === null && split !== null && !split.ok) blocker = split.message;
 
@@ -262,19 +268,19 @@ export function resumeBlocker(draft: RecurringDraft, ctx: RecurringFormContext):
   const editing = ctx.editing;
   if (editing === null) return null;
   if (splitLocked(ctx)) {
-    return 'この固定費の負担の方法は、このアプリでは扱えないため、再開できません。アプリを最新の版に更新してください。';
+    return t('form.recurring.resumeUnsupported');
   }
   const month = firstTargetMonth(draft.startMonth, ctx);
   const usable = (memberId: string) => ctx.members.some((member) => member.id === memberId && isMemberSelectable(member, month));
-  if (draft.payerMemberId === null || !usable(draft.payerMemberId)) return '支払う人が使えないため、再開できません。支払う人を選び直してください。';
+  if (draft.payerMemberId === null || !usable(draft.payerMemberId)) return t('form.recurring.resumePayerUnusable');
   const category = ctx.categories.find((item) => item.id === draft.categoryId);
   if (category === undefined || category.archived) {
-    return 'カテゴリが「使わない」設定のため、再開できません。別のカテゴリを選ぶか、カテゴリを「また使う」に戻してください。';
+    return t('form.recurring.resumeCategoryArchived');
   }
   const split = buildSplitRequest(draft.split, splitMemberIds(ctx, month), ctx.minorUnit);
-  if (split === null) return '負担の分け方を直してください。';
+  if (split === null) return t('form.recurring.resumeFixSplit');
   if (memberIdsOfSplit(split).some((memberId) => !usable(memberId))) {
-    return '負担の対象に、使えないメンバーがいます。負担の分け方を直してから、再開してください。';
+    return t('form.recurring.resumeSplitMemberUnusable');
   }
   return null;
 }

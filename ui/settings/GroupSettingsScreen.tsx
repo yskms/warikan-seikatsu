@@ -35,8 +35,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { blockedInDemo } from '../../platform/demoGuard.ts';
 import { groupService } from '../../platform/groupService.ts';
-import { CURRENCIES, MEMBER_COLORS } from '../../src/domain/group.ts';
-import { AVATAR_TEXT_UNUSABLE } from '../../src/services/avatarText.ts';
+import { CURRENCIES, currencyName, MEMBER_COLORS } from '../../src/domain/group.ts';
+import { avatarTextUnusable } from '../../src/services/avatarText.ts';
 import {
   checkSettings,
   contextOf,
@@ -226,7 +226,7 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
         setLoad((current) => (current.status === 'ready' ? { ...current, context: result.context } : current));
         setError(message);
         // アプリの検査を通った文字を、サーバーが断った。直す場所（アイコンの文字の欄）を示す
-        if (rejectedAvatarText(result.error)) setFieldErrors({ avatarText: AVATAR_TEXT_UNUSABLE });
+        if (rejectedAvatarText(result.error)) setFieldErrors({ avatarText: avatarTextUnusable() });
       }
     } finally {
       running.current = false;
@@ -297,7 +297,7 @@ export function GroupSettingsScreen({ groupId }: { groupId: string }) {
                 <Text style={[styles.label, { color: colors.textSecondary }]}>通貨</Text>
                 <Chips
                   wrap
-                  options={CURRENCIES.map((currency) => ({ key: currency.code, label: currency.name }))}
+                  options={CURRENCIES.map((currency) => ({ key: currency.code, label: currencyName(currency.code) }))}
                   selected={load.draft.currencyCode}
                   onSelect={(currencyCode) => update({ ...load.draft, currencyCode })}
                   disabled={frozen || !load.context.access.canEditCurrency}
