@@ -3,6 +3,7 @@
 // （呼び出し側）。`unauthorized`・`not-signed-in` は、層がセッションを捨てて、画面がログイン画面へ戻す
 // （`ui/AuthStateProvider.tsx`）ので、ここの文言は、ほとんど見えない。
 import { AuthError } from '../repositories/authError.ts';
+import { t } from '../i18n/index.ts';
 import { ExpenseRejectedError } from '../repositories/expenseRepository.ts';
 
 export type ExpenseWriteAction = 'create' | 'update' | 'remove';
@@ -32,60 +33,56 @@ export function saveExpenseErrorMessage(
   memberName: (memberId: string) => string | undefined = () => undefined,
   context: ExpenseSaveContext = {},
 ): string {
-  const verb = action === 'remove' ? '削除' : '保存';
+  const verb = action === 'remove' ? t('expense.verb.remove') : t('expense.verb.save');
   if (error instanceof ExpenseRejectedError) {
     switch (error.reason) {
       case 'conflict':
         // 読み直して1回やり直しても、他のメンバーの書き込みと競合した（docs/backend-design.md 8章）
-        return `他のメンバーが更新しました。もう一度${verb}してください。`;
+        return t('expense.error.conflict', { verb });
       case 'month_closed':
-        return 'この月は締められたため、変更できません。シートを閉じて、ホームで確認してください。';
+        return t('expense.error.monthClosed');
       case 'month_not_registerable':
-        return 'この月には登録できなくなりました。登録する月を選び直してください。';
+        return t('expense.error.monthNotRegisterable');
       case 'member_not_available': {
         const memberId = error.memberId;
         const name = memberId === null ? undefined : memberName(memberId);
         const asPayer = memberId !== null && memberId === context.payerMemberId;
         const inSplit = memberId !== null && (context.splitMemberIds ?? []).includes(memberId);
-        const who = name === undefined ? 'この月の支出に使えないメンバー' : `${name}さん`;
-        if (asPayer && inSplit) return `${who}は、この月の支払った人にも負担の対象にもできません。支払った人と負担の分け方を変えてください。`;
-        if (asPayer) return `${who}は、この月の支払った人にできません。支払った人を選び直してください。`;
-        return name === undefined
-          ? 'この月の支出に使えないメンバーが含まれています。負担の分け方を変えてください。'
-          : `${name}さんは負担の対象にできません。負担の分け方を変えてください。`;
+        const who = name === undefined ? t('expense.error.memberUnnamed') : t('expense.error.memberNamed', { name });
+        if (asPayer && inSplit) return t('expense.error.memberAsPayerAndSplit', { who });
+        if (asPayer) return t('expense.error.memberAsPayer', { who });
+        return name === undefined ? t('expense.error.memberUnnamedInSplit') : t('expense.error.memberNamedInSplit', { name });
       }
       case 'category_not_available':
-        return 'この費目は使えなくなりました。別の費目を選んでください。';
+        return t('expense.error.categoryNotAvailable');
       case 'currency_mismatch':
-        return 'グループの通貨が変わりました。シートを閉じて、開き直してください。';
+        return t('expense.error.currencyMismatch');
       case 'not_found':
-        return action === 'remove'
-          ? 'この支出は、すでに削除されています。シートを閉じて、ホームで確認してください。'
-          : 'この支出は、すでに削除されたか、見られない状態です。シートを閉じて、ホームで確認してください。';
+        return action === 'remove' ? t('expense.error.notFoundRemove') : t('expense.error.notFound');
       case 'forbidden':
-        return 'このグループでは、支出を登録・変更できません。';
+        return t('expense.error.forbidden');
       default:
         // 400（形の違う入力）など。入力は画面で検査済みなので、残るのは、アプリとサーバーの食い違い
-        return `${verb}できませんでした。アプリを最新の版に更新して、お試しください。`;
+        return t('expense.error.invalidRequest', { verb });
     }
   }
   switch (codeOf(error)) {
     case 'network':
-      return '通信できませんでした。入力内容はそのままです。電波のよいところで、もう一度お試しください。';
+      return t('expense.error.network');
     case 'unavailable':
-      return 'サーバーが混み合っています。入力内容はそのままです。しばらくしてから、もう一度お試しください。';
+      return t('expense.error.serverBusy');
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
     case 'invalid-request':
-      return `${verb}できませんでした。アプリを最新の版に更新して、お試しください。`;
+      return t('expense.error.invalidRequest', { verb });
     case 'invalid-response':
       // 応答が読めない。サーバーでは済んでいるかもしれない。同じ内容でやり直しても、二重にはならない（登録は同じ `id`、
       // 編集は同じ内容、削除は2回目が「すでに無い」になるだけ）
-      return `結果を確認できませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度${verb}しても、二重にはなりません。`;
+      return t('expense.error.invalidResponse', { verb });
     default:
-      return `${verb}できませんでした。時間をおいて、もう一度お試しください。`;
+      return t('expense.error.generic', { verb });
   }
 }

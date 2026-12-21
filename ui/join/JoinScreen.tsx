@@ -20,8 +20,8 @@ import { validateDisplayName } from '../../src/services/groupForm.ts';
 import {
   classifyJoinFailure,
   classifyPreviewFailure,
-  GROUP_FULL_MESSAGE,
-  INVITE_UNAVAILABLE_MESSAGE,
+  groupFullMessage,
+  inviteUnavailableMessage,
 } from '../../src/services/joinMessage.ts';
 import { openGroup } from '../activeGroup.ts';
 import { PrimaryButton } from '../PrimaryButton.tsx';
@@ -146,7 +146,7 @@ export function JoinScreen({ token }: { token: string }) {
 
           {step.kind === 'unavailable' ? (
             <Text style={[styles.message, { color: colors.textSecondary }]} accessibilityRole="alert">
-              {INVITE_UNAVAILABLE_MESSAGE}
+              {inviteUnavailableMessage()}
             </Text>
           ) : null}
 
@@ -159,7 +159,7 @@ export function JoinScreen({ token }: { token: string }) {
 
               {ready.groupFull ? (
                 <Text style={[styles.message, { color: colors.error }]} accessibilityRole="alert">
-                  {GROUP_FULL_MESSAGE}
+                  {groupFullMessage()}
                 </Text>
               ) : (
                 <TextField

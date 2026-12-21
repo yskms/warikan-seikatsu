@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import { AuthError, type AuthErrorCode } from '../repositories/authError.ts';
 import { SettlementRejectedError } from '../repositories/settlementRepository.ts';
 import {
-  GROUP_DELETED_MESSAGE,
+  groupDeletedMessage,
   settlementErrorMessage,
   shouldReloadAfter,
   withReloadFailure,
@@ -119,7 +119,7 @@ describe('settlementErrorMessage', () => {
         assert.ok(!DASHES.test(text), text);
       }
     }
-    assert.ok(!DASHES.test(GROUP_DELETED_MESSAGE));
+    assert.ok(!DASHES.test(groupDeletedMessage()));
   });
 });
 

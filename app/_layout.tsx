@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { demoMode } from '../platform/demoMode.ts';
 import { startInviteLinks } from '../platform/inviteLink.ts';
 import { keypadLayoutPreference } from '../platform/keypadLayout.ts';
+import { useDeviceLocale } from '../platform/locale.ts';
 import { AuthStateProvider, useAuth } from '../ui/AuthStateProvider.tsx';
 import { useColors } from '../ui/useColors.ts';
 import { useInviteSwapHeld } from '../ui/inviteHold.ts';
@@ -17,6 +18,10 @@ import { useInviteLinksReady, usePendingInvite } from '../ui/usePendingInvite.ts
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  // 画面の言語は、端末の言語に従う。文言は React の状態ではない（`src/i18n/index.ts`）ので、言語が変わったら、`key` を変えて、
+  // 画面を作り直す（開いていた画面は、最初の画面に戻る。言語を変えるのは、まれな操作）。`AuthStateProvider` は、作り直さない
+  // （ログインの確認を、やり直さない）。
+  const locale = useDeviceLocale();
   // 招待URLの受け取りを始める。**ルートがマウントされるたび**（依存は `[]`。描画のたびではない）に、起動したときのURLを読み直す
   // （Androidで、新しいActivityが作られ、ルートがマウントし直されたとき、`url` イベントが届かないため。`platform/inviteLink.ts`）。
   useEffect(() => {
@@ -32,7 +37,7 @@ export default function RootLayout() {
   return (
     <AuthStateProvider>
       <StatusBar style="auto" />
-      <RootNavigator />
+      <RootNavigator key={locale} />
     </AuthStateProvider>
   );
 }

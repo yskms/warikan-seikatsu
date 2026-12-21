@@ -3,6 +3,7 @@
 // 層がセッションを捨てて、画面がログイン画面へ戻す（`ui/AuthStateProvider.tsx`）ので、ここの文言は、ほとんど見えない。
 // 読み込みの失敗は、ホームと同じ文言（`loadHomeErrorMessage`）。
 import { AuthError } from '../repositories/authError.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { GroupRejectedError, type LeaveRequested } from '../repositories/groupRepository.ts';
 
 export type LeaveAction = 'request' | 'cancel';
@@ -39,43 +40,43 @@ export function leaveResultUnknown(error: unknown): boolean {
 
 /** 脱退を選べなかった・取り消せなかったときの、画面の文言。 */
 export function leaveErrorMessage(error: unknown, action: LeaveAction): string {
-  const failed = action === 'request' ? '脱退を選べませんでした。' : '脱退を取り消せませんでした。';
+  const failed = action === 'request' ? t('leave.failed.request') : t('leave.failed.cancel');
   switch (codeOf(error)) {
     case 'network':
-      return `${failed}通信できませんでした。電波のよいところで、もう一度お試しください。`;
+      return sentences(failed, t('error.network'));
     case 'unavailable':
-      return `${failed}サーバーが混み合っています。しばらくしてから、もう一度お試しください。`;
+      return sentences(failed, t('error.serverBusy'));
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
   }
   if (error instanceof GroupRejectedError) {
     switch (error.reason) {
       case 'leave_already_requested':
-        return `${failed}すでに脱退を選んでいます。`;
+        return sentences(failed, t('leave.error.alreadyRequested'));
       case 'leave_confirmed':
-        return `${failed}すでに脱退が確定しています。`;
+        return sentences(failed, t('leave.error.confirmed'));
       case 'not_leaving':
-        return `${failed}脱退は選んでいません。`;
+        return sentences(failed, t('leave.error.notLeaving'));
       case 'delete_not_acknowledged':
         // 確認を出したあとで、他のメンバーが脱退済みになった、など。脱退が確定すると、グループのデータがすべて削除されることに
         // なったので、何も消さずに断られた。読み直すと、警告つきの確認になる
-        return `${failed}状況が変わり、脱退が確定すると、グループのデータがすべて削除されることになりました。確認し直してください。`;
+        return sentences(failed, t('leave.error.deleteNotAcknowledged'));
       case 'not_found':
-        return `${failed}このグループを開けませんでした。グループの状態が変わったかもしれません。`;
+        return sentences(failed, t('leave.error.notFound'));
       case 'conflict':
-        return `${failed}他の操作と重なりました。もう一度お試しください。`;
+        return sentences(failed, t('error.conflict'));
       default:
-        return `${failed}アプリを最新の版に更新して、お試しください。`;
+        return sentences(failed, t('error.updateApp'));
     }
   }
   if (codeOf(error) === 'invalid-response') {
     // 応答が読めない（JSONでない200、たとえば宿のWi-Fiの認証画面）。サーバーでは、済んでいないかもしれない
-    return `${failed}サーバーの応答を読み取れませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度お試しください。`;
+    return sentences(failed, t('leave.error.invalidResponse'));
   }
-  return `${failed}時間をおいて、もう一度お試しください。`;
+  return sentences(failed, t('error.tryAgainLater'));
 }
 
 /** 脱退を選んだ結果。`requested` は、確定するまで取り消せる状態。 */
@@ -101,13 +102,13 @@ export function leaveDone(outcome: LeaveOutcome): LeaveDone | null {
       return null;
     case 'confirmed':
       return {
-        title: '脱退しました',
-        message: '脱退が確定しました。精算が残っているときは、そのあいだ、このグループの記録を見られます。',
+        title: t('leave.done.confirmedTitle'),
+        message: t('leave.done.confirmedMessage'),
       };
     case 'group-deleted':
       return {
-        title: 'グループを削除しました',
-        message: '最後のメンバーが脱退したため、グループのデータをすべて削除しました。元に戻すことはできません。',
+        title: t('leave.done.groupDeletedTitle'),
+        message: t('leave.done.groupDeletedMessage'),
       };
   }
 }

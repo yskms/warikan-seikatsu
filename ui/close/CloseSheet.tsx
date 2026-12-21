@@ -27,7 +27,7 @@ import { buildCloseConfirm } from '../../src/services/closeView.ts';
 import { formatMonthShort } from '../../src/services/dateFormat.ts';
 import { loadHomeErrorMessage } from '../../src/services/homeMessage.ts';
 import {
-  GROUP_DELETED_MESSAGE,
+  groupDeletedMessage,
   settlementErrorMessage,
   shouldReloadAfter,
   withReloadFailure,
@@ -187,7 +187,7 @@ export function CloseSheet({ groupId, month }: CloseSheetProps) {
       {groupDeleted ? (
         <View style={styles.centered}>
           <Text style={[styles.message, { color: colors.textPrimary }]} accessibilityRole="alert">
-            {GROUP_DELETED_MESSAGE}
+            {groupDeletedMessage()}
           </Text>
           <PrimaryButton label="閉じる" onPress={leave} />
         </View>

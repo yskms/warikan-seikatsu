@@ -48,7 +48,7 @@ import {
   resultUnknown,
   revokeInviteErrorMessage,
   shouldReloadAfter,
-  SHARE_FAILED_MESSAGE,
+  shareFailedMessage,
 } from '../../src/services/inviteMessage.ts';
 import { inviteShareMessage, inviteUrl } from '../../src/services/inviteUrl.ts';
 import {
@@ -195,7 +195,7 @@ export function MembersScreen({ groupId }: { groupId: string }) {
     try {
       await Share.share({ message: inviteShareMessage(inviteUrl(token)) });
     } catch {
-      onError(SHARE_FAILED_MESSAGE);
+      onError(shareFailedMessage());
     }
   }
 

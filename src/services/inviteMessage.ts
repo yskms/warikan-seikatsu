@@ -3,6 +3,7 @@
 // 層がセッションを捨てて、画面がログイン画面へ戻す（`ui/AuthStateProvider.tsx`）ので、ここの文言は、ほとんど見えない。
 // 読み込みの失敗は、ホームと同じ文言（`loadHomeErrorMessage`）。
 import { AuthError } from '../repositories/authError.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { InviteRejectedError } from '../repositories/inviteRepository.ts';
 
 export type InviteAction = 'issue' | 'revoke';
@@ -11,8 +12,9 @@ export type InviteAction = 'issue' | 'revoke';
  * 共有シートを開けなかったとき。招待は、発行の時点でできている（共有に失敗しても取り消されない）ので、一覧の「共有」からやり直せる
  * ことを伝える。
  */
-export const SHARE_FAILED_MESSAGE =
-  '共有を開けませんでした。招待は作られているので、下の一覧の「共有」から、もう一度お試しください。';
+export function shareFailedMessage(): string {
+  return t('invite.shareFailed');
+}
 
 function codeOf(error: unknown): string {
   return error instanceof AuthError ? error.code : 'unexpected';
@@ -47,14 +49,14 @@ export function resultUnknown(error: unknown): boolean {
 function commonMessage(error: unknown, failed: string): string | null {
   switch (codeOf(error)) {
     case 'network':
-      return `${failed}通信できませんでした。電波のよいところで、もう一度お試しください。`;
+      return sentences(failed, t('error.network'));
     case 'unavailable':
-      return `${failed}サーバーが混み合っています。しばらくしてから、もう一度お試しください。`;
+      return sentences(failed, t('error.serverBusy'));
     case 'unauthorized':
     case 'not-signed-in':
-      return 'ログインを確認できませんでした。もう一度ログインしてください。';
+      return t('error.signInUnconfirmed');
     case 'storage-failed':
-      return 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。';
+      return t('error.storageRead');
     default:
       return null;
   }
@@ -62,51 +64,51 @@ function commonMessage(error: unknown, failed: string): string | null {
 
 /** 招待を発行できなかったとき。 */
 export function issueInviteErrorMessage(error: unknown): string {
-  const failed = '招待を作れませんでした。';
+  const failed = t('invite.issue.failed');
   const common = commonMessage(error, failed);
   if (common !== null) return common;
   if (error instanceof InviteRejectedError) {
     switch (error.reason) {
       case 'group_full':
-        return `${failed}このグループは満員です。`;
+        return sentences(failed, t('invite.issue.groupFull'));
       case 'too_many_invites':
-        return `${failed}使っていない招待が多すぎます。不要な招待を取り消してから、もう一度お試しください。`;
+        return sentences(failed, t('invite.issue.tooMany'));
       case 'forbidden':
-        return `${failed}脱退が確定しているため、このグループには招待できません。`;
+        return sentences(failed, t('invite.issue.forbidden'));
       case 'not_found':
-        return `${failed}このグループを開けませんでした。グループの状態が変わったかもしれません。`;
+        return sentences(failed, t('invite.issue.notFound'));
       case 'conflict':
-        return `${failed}他の操作と重なりました。もう一度お試しください。`;
+        return sentences(failed, t('error.conflict'));
       default:
-        return `${failed}アプリを最新の版に更新して、お試しください。`;
+        return sentences(failed, t('error.updateApp'));
     }
   }
   if (codeOf(error) === 'invalid-response') {
     // 発行の応答から、招待のIDとトークンを読めなかった。サーバーでは、招待ができているかもしれない（JSONでない200、
     // たとえば宿のWi-Fiの認証画面なら、できていない）。トークンは、この応答でしか分からない
-    return `${failed}サーバーの応答を読み取れませんでした。Wi-Fiの認証画面など、通信環境が原因のこともあります。もう一度お試しください。`;
+    return sentences(failed, t('invite.issue.invalidResponse'));
   }
-  return `${failed}時間をおいて、もう一度お試しください。`;
+  return sentences(failed, t('error.tryAgainLater'));
 }
 
 /** 招待を取り消せなかったとき。 */
 export function revokeInviteErrorMessage(error: unknown): string {
-  const failed = '招待を取り消せませんでした。';
+  const failed = t('invite.revoke.failed');
   const common = commonMessage(error, failed);
   if (common !== null) return common;
   if (error instanceof InviteRejectedError) {
     switch (error.reason) {
       case 'invite_already_used':
-        return `${failed}この招待は、すでに使われています。`;
+        return sentences(failed, t('invite.revoke.alreadyUsed'));
       case 'not_found':
         // サーバーが404にするのは、自分がもうメンバーでない・グループが無い・自分が発行した招待でない、のいずれか。取り消し済みと
         // 期限切れは、404ではなく成功にする（`worker/src/invites.ts`）ので、その理由は書かない
-        return `${failed}この招待を開けませんでした。グループの状態が変わったかもしれません。`;
+        return sentences(failed, t('invite.revoke.notFound'));
       case 'conflict':
-        return `${failed}他の操作と重なりました。もう一度お試しください。`;
+        return sentences(failed, t('error.conflict'));
       default:
-        return `${failed}アプリを最新の版に更新して、お試しください。`;
+        return sentences(failed, t('error.updateApp'));
     }
   }
-  return `${failed}時間をおいて、もう一度お試しください。`;
+  return sentences(failed, t('error.tryAgainLater'));
 }

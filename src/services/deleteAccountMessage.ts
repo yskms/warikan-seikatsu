@@ -5,6 +5,7 @@
 // サーバーが混み合っている、など。`accountService.ts` の `deleteAccount`。500・503・429も、何も消えていない）。要求を送ったあとの
 // 通信の失敗と読めない応答（`delete-unconfirmed`）は、削除が済んでいるかもしれない。想定外の失敗は、どちらとも言わない。
 import { AuthError } from '../repositories/authError.ts';
+import { t } from '../i18n/index.ts';
 import type { DeleteAccountResult } from './accountService.ts';
 
 export interface DeleteFailure {
@@ -23,43 +24,40 @@ export function deleteAccountFailure(error: unknown): DeleteFailure {
     case 'cancelled':
       return { message: null, signedOut: false };
     case 'network':
-      return { message: '通信できませんでした。アカウントは削除されていません。電波のよいところで、もう一度お試しください。', signedOut: false };
+      return { message: t('deleteAccount.error.network'), signedOut: false };
     case 'unavailable':
-      return { message: 'サーバーが混み合っています。アカウントは削除されていません。しばらくしてから、もう一度お試しください。', signedOut: false };
+      return { message: t('deleteAccount.error.serverBusy'), signedOut: false };
     case 'delete-unconfirmed':
       return {
-        message:
-          'サーバーと通信できず、アカウントが削除されたかどうか分かりません。もう一度お試しください。ログイン画面に戻ったときは、すでに削除されている可能性があります。',
+        message: t('deleteAccount.error.unconfirmed'),
         signedOut: false,
       };
     case 'unauthorized':
       return {
-        message:
-          'ログインが切れました。アカウントはすでに削除されている可能性があります。残っているときは、ログインし直して、もう一度削除してください。',
+        message: t('deleteAccount.error.sessionExpiredMaybeDeleted'),
         signedOut: true,
       };
     case 'not-signed-in':
-      return { message: 'ログインが切れました。アカウントは削除されていません。ログインし直してください。', signedOut: true };
+      return { message: t('deleteAccount.error.sessionExpired'), signedOut: true };
     case 'reauth-failed':
     case 'provider-failed':
     case 'timeout':
-      return { message: '本人確認ができなかったため、アカウントは削除されていません。もう一度お試しください。', signedOut: false };
+      return { message: t('deleteAccount.error.reauthFailed'), signedOut: false };
     case 'account-mismatch':
       return {
-        message: 'ログイン中のアカウントと違うため、アカウントは削除されていません。同じアカウントで、もう一度お試しください。',
+        message: t('deleteAccount.error.accountMismatch'),
         signedOut: false,
       };
     case 'provider-unavailable':
-      return { message: 'この端末では、ログインに使った方法での本人確認を使えません。アカウントは削除されていません。', signedOut: false };
+      return { message: t('deleteAccount.error.providerUnavailable'), signedOut: false };
     case 'storage-failed':
       // 端末のログイン情報を読めなかった（端末のロック中かもしれない）。要求は送っていない
       return {
-        message:
-          'ログインの情報を、この端末から読み取れませんでした。アカウントは削除されていません。もう一度お試しください。続くときは、端末を再起動してみてください。',
+        message: t('deleteAccount.error.storageFailed'),
         signedOut: false,
       };
     default:
-      return { message: 'アカウントの削除を完了できませんでした。時間をおいて、もう一度お試しください。', signedOut: false };
+      return { message: t('deleteAccount.error.generic'), signedOut: false };
   }
 }
 
@@ -70,14 +68,12 @@ export function deleteAccountFailure(error: unknown): DeleteFailure {
  *   Googleは失効するものが無い（`null`）ので、何も足さない。
  */
 export function deletedNotice(result: DeleteAccountResult): string[] {
-  const lines = ['アカウントを削除しました。'];
+  const lines = [t('deleteAccount.done.deleted')];
   if (!result.sessionCleared) {
-    lines.push('この端末には、ログインの情報が残っています。「ログアウト」を押して、完了してください。');
+    lines.push(t('deleteAccount.done.sessionRemains'));
   }
   if (result.appleRevoked === false) {
-    lines.push(
-      'Appleでサインインの連携も解除するには、端末の設定で Apple Account の「Appleでサインイン」を開き、このアプリの使用を停止してください。',
-    );
+    lines.push(t('deleteAccount.done.appleNotRevoked'));
   }
   return lines;
 }

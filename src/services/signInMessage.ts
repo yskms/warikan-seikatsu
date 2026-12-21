@@ -2,6 +2,7 @@
 // （`message` は英語のログ用）。トークン・応答の内容は、`AuthError` にも文言にも載らない。
 import type { AuthProvider } from '../domain/types.ts';
 import { AuthError } from '../repositories/authError.ts';
+import { t } from '../i18n/index.ts';
 
 const PROVIDER_NAMES: Record<AuthProvider, string> = { apple: 'Apple', google: 'Google' };
 
@@ -21,22 +22,22 @@ export function signInErrorMessage(error: unknown, provider: AuthProvider): stri
     case 'already-signed-in':
       return null;
     case 'network':
-      return '通信できませんでした。電波のよいところで、もう一度お試しください。';
+      return t('error.network');
     case 'unavailable':
-      return 'サーバーが混み合っています。しばらくしてから、もう一度お試しください。';
+      return t('error.serverBusy');
     case 'timeout':
-      return 'ログインが時間内に終わりませんでした。もう一度お試しください。';
+      return t('signIn.error.timeout');
     case 'unauthorized':
-      return 'ログインを確認できませんでした。もう一度お試しください。';
+      return t('signIn.error.unauthorized');
     case 'provider-failed':
-      return `${name}でログインできませんでした。端末で${name}のアカウントにサインインしているかを確認して、もう一度お試しください。`;
+      return t('signIn.error.providerFailed', { provider: name });
     case 'provider-unavailable':
-      return `この端末では、${name}でのログインをまだ使えません。`;
+      return t('signIn.error.providerUnavailable', { provider: name });
     case 'storage-failed':
       // ログインは利用者の操作で始まる（端末のロックは解除されている）ので、ロックの案内は出さない。
-      return 'ログインの情報を、この端末に保存できませんでした。もう一度お試しください。続くときは、端末を再起動してみてください。';
+      return t('signIn.error.storageFailed');
     default:
-      return 'ログインできませんでした。時間をおいて、もう一度お試しください。';
+      return t('signIn.error.generic');
   }
 }
 

@@ -8,10 +8,10 @@ import { InviteRejectedError } from '../repositories/inviteRepository.ts';
 import {
   classifyJoinFailure,
   classifyPreviewFailure,
-  GROUP_FULL_MESSAGE,
-  INVITE_INPUT_EMPTY_MESSAGE,
-  INVITE_INPUT_NOT_FOUND_MESSAGE,
-  INVITE_UNAVAILABLE_MESSAGE,
+  groupFullMessage,
+  inviteInputEmptyMessage,
+  inviteInputNotFoundMessage,
+  inviteUnavailableMessage,
   readInviteInput,
 } from './joinMessage.ts';
 import { inviteUrl } from './inviteUrl.ts';
@@ -117,8 +117,8 @@ describe('classifyJoinFailure（参加の失敗）', () => {
 
 describe('固定の文言', () => {
   it('使えない招待と満員の文言は、画面設計（docs/screens.md 2章）のとおり', () => {
-    assert.equal(INVITE_UNAVAILABLE_MESSAGE, 'この招待URLは使えません。招待した人に、新しいURLを送ってもらってください。');
-    assert.equal(GROUP_FULL_MESSAGE, 'このグループは満員です（5人まで）。');
+    assert.equal(inviteUnavailableMessage(), 'この招待URLは使えません。招待した人に、新しいURLを送ってもらってください。');
+    assert.equal(groupFullMessage(), 'このグループは満員です（5人まで）。');
   });
 });
 
@@ -131,12 +131,12 @@ describe('readInviteInput（貼り付けの画面で、貼り付けた文字か�
   });
 
   it('空・空白だけなら、貼り付けを促す', () => {
-    assert.deepEqual(readInviteInput(''), { ok: false, message: INVITE_INPUT_EMPTY_MESSAGE });
-    assert.deepEqual(readInviteInput('  \n '), { ok: false, message: INVITE_INPUT_EMPTY_MESSAGE });
+    assert.deepEqual(readInviteInput(''), { ok: false, message: inviteInputEmptyMessage() });
+    assert.deepEqual(readInviteInput('  \n '), { ok: false, message: inviteInputEmptyMessage() });
   });
 
   it('招待URLが見つからなければ、そう伝える（ほかのURLも、見つからない扱い）', () => {
-    assert.deepEqual(readInviteInput('こんにちは'), { ok: false, message: INVITE_INPUT_NOT_FOUND_MESSAGE });
-    assert.deepEqual(readInviteInput(`https://evil.example.org/invite/${TOKEN}`), { ok: false, message: INVITE_INPUT_NOT_FOUND_MESSAGE });
+    assert.deepEqual(readInviteInput('こんにちは'), { ok: false, message: inviteInputNotFoundMessage() });
+    assert.deepEqual(readInviteInput(`https://evil.example.org/invite/${TOKEN}`), { ok: false, message: inviteInputNotFoundMessage() });
   });
 });

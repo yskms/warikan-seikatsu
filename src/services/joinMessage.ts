@@ -7,15 +7,19 @@
 // 409 `already_member`（`groupId` つき）を返す。これを成功として扱い、そのグループを開く（`already-member`）。そのため、
 // 結果が分からない失敗の文言は、「参加できている場合があります。もう一度押してください」と案内する。
 import { AuthError } from '../repositories/authError.ts';
+import { sentences, t } from '../i18n/index.ts';
 import { InviteRejectedError } from '../repositories/inviteRepository.ts';
 import { findInviteToken } from './inviteLink.ts';
 
 /** 貼り付けが空のとき */
-export const INVITE_INPUT_EMPTY_MESSAGE = '招待URLを貼り付けてください。';
+export function inviteInputEmptyMessage(): string {
+  return t('join.input.empty');
+}
 
 /** 貼り付けた文字の中に、招待URLが無いとき */
-export const INVITE_INPUT_NOT_FOUND_MESSAGE =
-  '招待URLが見つかりません。招待してくれた人から届いたURLを、そのまま貼り付けてください。うまくいかないときは、URLの部分だけを貼り付けてください。';
+export function inviteInputNotFoundMessage(): string {
+  return t('join.input.notFound');
+}
 
 /**
  * 貼り付けの画面（`/join-by-url`。`ui/join/JoinByUrlScreen.tsx`）で、利用者が貼り付けた文字から、招待のトークンを取り出す
@@ -24,18 +28,22 @@ export const INVITE_INPUT_NOT_FOUND_MESSAGE =
  * 決める。使えない招待は、そこで「使えません」と案内する）。招待の文面ごと貼られても読める（`findInviteToken`）。
  */
 export function readInviteInput(text: string): { ok: true; token: string } | { ok: false; message: string } {
-  if (text.trim().length === 0) return { ok: false, message: INVITE_INPUT_EMPTY_MESSAGE };
+  if (text.trim().length === 0) return { ok: false, message: inviteInputEmptyMessage() };
   const token = findInviteToken(text);
-  return token === null ? { ok: false, message: INVITE_INPUT_NOT_FOUND_MESSAGE } : { ok: true, token };
+  return token === null ? { ok: false, message: inviteInputNotFoundMessage() } : { ok: true, token };
 }
 
-export const INVITE_UNAVAILABLE_MESSAGE = 'この招待URLは使えません。招待した人に、新しいURLを送ってもらってください。';
+export function inviteUnavailableMessage(): string {
+  return t('join.unavailable');
+}
 
 /**
  * 満員の案内。人数の上限（5人）は、サーバーが決める値（`worker/src/limits.ts`）で、**表示にだけ**書く。満員かどうかは、招待内容の
  * 確認の `groupFull` と、参加の409 `group_full` で決める（アプリで人数を数えない）。
  */
-export const GROUP_FULL_MESSAGE = 'このグループは満員です（5人まで）。';
+export function groupFullMessage(): string {
+  return t('join.groupFull');
+}
 
 function codeOf(error: unknown): string {
   return error instanceof AuthError ? error.code : 'unexpected';
@@ -51,31 +59,31 @@ export type PreviewFailure = { kind: 'unavailable' } | { kind: 'retry'; message:
 
 export function classifyPreviewFailure(error: unknown): PreviewFailure {
   if (isUnavailable(error)) return { kind: 'unavailable' };
-  const failed = '招待の内容を確認できませんでした。';
+  const failed = t('join.preview.failed');
   switch (codeOf(error)) {
     case 'network':
-      return { kind: 'retry', message: `${failed}通信できませんでした。電波のよいところで、もう一度お試しください。` };
+      return { kind: 'retry', message: sentences(failed, t('error.network')) };
     case 'unavailable':
-      return { kind: 'retry', message: `${failed}サーバーが混み合っています。しばらくしてから、もう一度お試しください。` };
+      return { kind: 'retry', message: sentences(failed, t('error.serverBusy')) };
     case 'unauthorized':
     case 'not-signed-in':
-      return { kind: 'retry', message: 'ログインを確認できませんでした。もう一度ログインしてください。' };
+      return { kind: 'retry', message: t('error.signInUnconfirmed') };
     case 'storage-failed':
       return {
         kind: 'retry',
-        message: 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。',
+        message: t('error.storageRead'),
       };
     case 'invalid-response':
       // サーバーとアプリの食い違いのほかに、JSONでない200（宿のWi-Fiの認証画面など）もこれに当たる（`apiClient.ts`）
       return {
         kind: 'retry',
-        message: `${failed}Wi-Fiの認証画面など、通信環境が原因のこともあります。直らないときは、アプリを最新の版に更新して、お試しください。`,
+        message: sentences(failed, t('join.preview.invalidResponse')),
       };
     case 'invalid-request':
       // サーバーが断った（404以外）。やり直しても直らない、アプリとサーバーの食い違い
-      return { kind: 'retry', message: `${failed}アプリを最新の版に更新して、お試しください。` };
+      return { kind: 'retry', message: sentences(failed, t('error.updateApp')) };
     default:
-      return { kind: 'retry', message: `${failed}時間をおいて、もう一度お試しください。` };
+      return { kind: 'retry', message: sentences(failed, t('error.tryAgainLater')) };
   }
 }
 
@@ -93,9 +101,8 @@ export type JoinFailure =
   | { kind: 'already-member'; groupId: string | null }
   | { kind: 'failed'; message: string };
 
-// 参加の失敗のあとの案内。済んでいるかもしれないので、もう一度押せば、済んでいれば先へ進める（`already-member`）ことを伝える
-const MAYBE_JOINED = '参加できている場合があります。';
-const PRESS_AGAIN = 'もう一度「参加する」を押してください。';
+// 参加の失敗のあとの案内は、「参加できている場合があります」と「もう一度押してください」を伝える（済んでいれば、押し直すと
+// 先へ進める: `already-member`）。
 
 export function classifyJoinFailure(error: unknown): JoinFailure {
   if (isUnavailable(error)) return { kind: 'unavailable' };
@@ -107,33 +114,33 @@ export function classifyJoinFailure(error: unknown): JoinFailure {
         return { kind: 'already-member', groupId: error.groupId };
       case 'conflict':
         // 同時に参加しようとした人と重なった。サーバーでは、片方だけが参加する
-        return { kind: 'failed', message: `他の操作と重なりました。${PRESS_AGAIN}` };
+        return { kind: 'failed', message: t('join.failed.conflict') };
       default:
         // 400・403 など。入力は画面で検査済みなので、残るのは、アプリとサーバーの食い違い。やり直しても直らない
-        return { kind: 'failed', message: '参加できませんでした。アプリを最新の版に更新して、お試しください。' };
+        return { kind: 'failed', message: t('join.rejected.invalidRequest') };
     }
   }
   switch (codeOf(error)) {
     case 'network':
-      return { kind: 'failed', message: `通信できませんでした。${MAYBE_JOINED}電波のよいところで、${PRESS_AGAIN}` };
+      return { kind: 'failed', message: t('join.failed.network') };
     case 'unavailable':
-      return { kind: 'failed', message: `サーバーが混み合っています。${MAYBE_JOINED}しばらくしてから、${PRESS_AGAIN}` };
+      return { kind: 'failed', message: t('join.failed.serverBusy') };
     case 'unauthorized':
     case 'not-signed-in':
-      return { kind: 'failed', message: 'ログインを確認できませんでした。もう一度ログインしてください。' };
+      return { kind: 'failed', message: t('error.signInUnconfirmed') };
     case 'storage-failed':
       return {
         kind: 'failed',
-        message: 'この端末に保存したログイン情報を読み取れませんでした。端末のロックを解除して、もう一度お試しください。',
+        message: t('error.storageRead'),
       };
     case 'invalid-response':
       // 参加の応答から `groupId` を読めなかった。サーバーでは、参加が済んでいるかもしれない（JSONでない200、たとえば
       // 宿のWi-Fiの認証画面なら、済んでいない）。送り直せば、済んでいれば `already-member` になる
       return {
         kind: 'failed',
-        message: `サーバーの応答を読み取れませんでした。${MAYBE_JOINED}${PRESS_AGAIN}Wi-Fiの認証画面など、通信環境が原因のこともあります。`,
+        message: t('join.failed.invalidResponse'),
       };
     default:
-      return { kind: 'failed', message: `参加できませんでした。${MAYBE_JOINED}時間をおいて、${PRESS_AGAIN}` };
+      return { kind: 'failed', message: t('join.failed.generic') };
   }
 }

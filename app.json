@@ -45,7 +45,8 @@
       "./plugins/withAndroidR8.js",
       "expo-router",
       "expo-apple-authentication",
-      ["expo-build-properties", { "ios": { "enableSceneSupport": true } }]
+      ["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
+      ["expo-localization", { "supportedLocales": { "ios": ["ja", "en"], "android": ["ja", "en"] } }]
     ],
     "owner": "yskms",
     "extra": {
