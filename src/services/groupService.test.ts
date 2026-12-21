@@ -24,6 +24,7 @@ const request: CreateGroupRequest = {
   displayName: 'あなた',
   currencyCode: 'JPY',
   timezone: 'Asia/Tokyo',
+  language: 'ja',
 };
 
 function setup(options: { session?: string; failWith?: Error } = {}) {

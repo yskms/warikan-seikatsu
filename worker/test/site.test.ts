@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 import vm from 'node:vm';
 import { unstable_readConfig } from 'wrangler';
 import { isInviteToken } from '../src/invites.ts';
+import { pickLanguage } from '../src/languages.ts';
 import { MAX_MEMBERS_PER_GROUP } from '../src/limits.ts';
 import { APPLE_APP_SITE_ASSOCIATION, ASSET_LINKS, handleSite } from '../src/site.ts';
 import { workerDir } from './localDatabase.ts';
@@ -27,26 +28,29 @@ const app = JSON.parse(readFileSync(path.join(workerDir, '..', 'app.json'), 'utf
 
 const TOKEN = 'A'.repeat(43);
 const INVITE_HTML = '<!doctype html><title>invite</title>';
+const INVITE_HTML_EN = '<!doctype html><title>invite-en</title>';
 
-/** `ASSETS` の偽物。`/invite` だけ、案内ページを返す。 */
+/** `ASSETS` の偽物。`/invite`（日本語）・`/invite-en`（英語）だけ、案内ページを返す。 */
 function fakeAssets(options: { ok?: boolean } = {}) {
   const requested: string[] = [];
   const assets = {
     async fetch(request: Request): Promise<Response> {
       requested.push(new URL(request.url).pathname);
       if (options.ok === false) return new Response('missing', { status: 404 });
-      return new Response(INVITE_HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      const body = new URL(request.url).pathname === '/invite-en' ? INVITE_HTML_EN : INVITE_HTML;
+      return new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   } as unknown as Fetcher;
   return { assets, requested };
 }
 
-const get = (pathname: string, method = 'GET') => new Request(`https://warikan-seikatsu.app${pathname}`, { method });
+const get = (pathname: string, method = 'GET', acceptLanguage?: string) =>
+  new Request(`https://warikan-seikatsu.app${pathname}`, { method, headers: acceptLanguage === undefined ? {} : { 'accept-language': acceptLanguage } });
 
 describe('招待URLの案内ページ（/invite/<トークン>）', () => {
   it('トークンの形なら、案内ページを返す。キャッシュさせず、リファラーに載せない', async () => {
     const { assets, requested } = fakeAssets();
-    const response = await handleSite(get(`/invite/${TOKEN}`), { ASSETS: assets });
+    const response = await handleSite(get(`/invite/${TOKEN}`, 'GET', 'ja-JP,ja;q=0.9'), { ASSETS: assets });
     assert.ok(response);
     assert.equal(response.status, 200);
     assert.equal(await response.text(), INVITE_HTML);
@@ -56,6 +60,42 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     assert.equal(response.headers.get('x-robots-tag'), 'noindex');
     // ASSETS へ渡すのは、トークンを含まない固定のパス（トークンを、アセットの取得にも使わない）。
     assert.deepEqual(requested, ['/invite']);
+    // 言語で案内が変わるので、キャッシュの鍵に `Accept-Language` を含める（`no-store` でも、途中の中継が見るので付ける）。
+    assert.equal(response.headers.get('vary'), 'accept-language');
+  });
+
+  it('ブラウザの言語（Accept-Language）で、日本語か英語の案内ページを返す。英語・対応していない言語・ヘッダー無しは英語', async () => {
+    const cases: Array<[string | undefined, string, string]> = [
+      ['ja', INVITE_HTML, '/invite'],
+      ['ja-JP,ja;q=0.9,en;q=0.8', INVITE_HTML, '/invite'],
+      ['en-US,en;q=0.9,ja;q=0.8', INVITE_HTML_EN, '/invite-en'],
+      ['fr-FR,fr;q=0.9', INVITE_HTML_EN, '/invite-en'],
+      [undefined, INVITE_HTML_EN, '/invite-en'],
+    ];
+    for (const [header, html, asset] of cases) {
+      const { assets, requested } = fakeAssets();
+      const response = await handleSite(get(`/invite/${TOKEN}`, 'GET', header), { ASSETS: assets });
+      assert.equal(await response?.text(), html, String(header));
+      assert.deepEqual(requested, [asset], String(header));
+      assert.equal(response?.headers.get('vary'), 'accept-language');
+      assert.equal(response?.headers.get('x-robots-tag'), 'noindex');
+    }
+  });
+
+  it('pickLanguage: 品質値（q）の高い順に、最初に対応している言語。q=0 は使わない。どれも無ければ英語', () => {
+    assert.equal(pickLanguage(null), 'en');
+    assert.equal(pickLanguage(''), 'en');
+    assert.equal(pickLanguage('ja'), 'ja');
+    assert.equal(pickLanguage('JA-jp'), 'ja');
+    assert.equal(pickLanguage('en;q=0.5, ja;q=0.9'), 'ja');
+    assert.equal(pickLanguage('de, ja;q=0.5'), 'ja');
+    assert.equal(pickLanguage('ja;q=0, en'), 'en');
+    assert.equal(pickLanguage('ja;q=abc, en'), 'en');
+    assert.equal(pickLanguage('es-ES,es;q=0.9'), 'en');
+    assert.equal(pickLanguage('*'), 'en');
+    // 同じ品質値なら、先に書いてあるほう。
+    assert.equal(pickLanguage('en, ja'), 'en');
+    assert.equal(pickLanguage('ja, en'), 'ja');
   });
 
   it('HEAD は本文なし', async () => {
@@ -138,7 +178,18 @@ describe('Universal Links・App Links の設定ファイル', () => {
 });
 
 describe('worker/public/（静的アセット）', () => {
-  const pages = ['index.html', 'en/index.html', 'privacy-policy.html', 'terms.html', 'contact.html', 'invite.html'];
+  const pages = [
+    'index.html',
+    'en/index.html',
+    'privacy-policy.html',
+    'terms.html',
+    'contact.html',
+    'en/privacy-policy.html',
+    'en/terms.html',
+    'en/contact.html',
+    'invite.html',
+    'invite-en.html',
+  ];
   // 公開のURLのパス → ページのファイル（`/en/` は、Workersの静的アセットが `en/index.html` を返す）。
   const routes = new Map<string, string>([
     ['/', 'index.html'],
@@ -146,6 +197,9 @@ describe('worker/public/（静的アセット）', () => {
     ['/privacy-policy', 'privacy-policy.html'],
     ['/terms', 'terms.html'],
     ['/contact', 'contact.html'],
+    ['/en/privacy-policy', 'en/privacy-policy.html'],
+    ['/en/terms', 'en/terms.html'],
+    ['/en/contact', 'en/contact.html'],
   ]);
   const read = (file: string) => readFileSync(path.join(publicDir, file), 'utf8');
   /** 本番のドメインの絶対URLが、公開のページ・ファイルを指すこと（アンカーは、ページにあること）。 */
@@ -222,6 +276,9 @@ describe('worker/public/（静的アセット）', () => {
       ['PRIVACY_POLICY_URL', 'privacy-policy.html'],
       ['TERMS_OF_SERVICE_URL', 'terms.html'],
       ['CONTACT_URL', 'contact.html'],
+      ['PRIVACY_POLICY_URL_EN', 'en/privacy-policy.html'],
+      ['TERMS_OF_SERVICE_URL_EN', 'en/terms.html'],
+      ['CONTACT_URL_EN', 'en/contact.html'],
     ] as const) {
       const url = new RegExp(`export const ${name} = '([^']*)';`).exec(source)?.[1];
       assert.ok(url, name);
@@ -229,6 +286,41 @@ describe('worker/public/（静的アセット）', () => {
       assert.equal(existsSync(path.join(publicDir, file)), true, `${name} の行き先 ${file}`);
       assert.equal(new URL(url).pathname, `/${file.replace(/\.html$/, '')}`, name);
     }
+  });
+
+  it('法務ページ: 日本語と英語が、互いに hreflang で結ばれ、canonical が自分のURL。英語は、日本語版が原文であることを書き、言語の切り替えのリンクがある', () => {
+    for (const name of ['privacy-policy', 'terms', 'contact']) {
+      const ja = read(`${name}.html`);
+      const en = read(`en/${name}.html`);
+      assert.ok(ja.includes('<html lang="ja">') && en.includes('<html lang="en">'), name);
+      assert.ok(ja.includes(`<link rel="canonical" href="https://warikan-seikatsu.app/${name}" />`), `${name}: ja canonical`);
+      assert.ok(en.includes(`<link rel="canonical" href="https://warikan-seikatsu.app/en/${name}" />`), `${name}: en canonical`);
+      for (const html of [ja, en]) {
+        assert.ok(html.includes(`<link rel="alternate" hreflang="ja" href="https://warikan-seikatsu.app/${name}" />`), name);
+        assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="https://warikan-seikatsu.app/en/${name}" />`), name);
+      }
+      assert.ok(ja.includes(`<a href="/en/${name}" hreflang="en" lang="en">English</a>`), `${name}: 日本語版から英語版へ`);
+      assert.ok(en.includes(`<a href="/${name}" hreflang="ja" lang="ja">日本語</a>`), `${name}: 英語版から日本語版へ`);
+    }
+    // 英語版は、日本語版の訳。食い違ったときは、日本語版が優先される（利用者の判断で変えうる。docs/i18n.md）。
+    for (const name of ['privacy-policy', 'terms']) {
+      assert.match(read(`en/${name}.html`), /Japanese (?:version|text)/i, name);
+    }
+  });
+
+  it('英語の法務ページ: 日本語の文字は、lang="ja" の要素の中にだけある。お問い合わせの窓口・アカウント削除のアンカー・「日本の外のサーバー」に当たる記述が、日本語版と同じようにある', () => {
+    for (const name of ['privacy-policy', 'terms', 'contact']) {
+      const body = /<body>([\s\S]*)<\/body>/.exec(read(`en/${name}.html`))?.[1];
+      assert.ok(body, name);
+      const rest = body.replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
+      assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/, name);
+    }
+    for (const page of ['en/contact.html', 'en/privacy-policy.html']) {
+      assert.match(read(page), /mailto:support@warikan-seikatsu\.app/, page);
+    }
+    assert.match(read('en/privacy-policy.html'), /id="contact-info"/);
+    assert.match(read('en/privacy-policy.html'), /id="account-deletion"/);
+    assert.match(read('en/privacy-policy.html'), /outside Japan/);
   });
 
   it('お問い合わせの窓口（メール）が、お問い合わせ・プライバシーポリシーに載っている', () => {
@@ -369,13 +461,15 @@ describe('worker/public/（静的アセット）', () => {
       }
     });
 
-    it('アプリの画面が日本語だけであることを、英語のページの上に書いている（本文より前）', () => {
+    it('英語のトップは、アプリが英語にも対応していることを書き、法務ページは英語版へリンクする（「日本語のみ」の注意書きは無い）', () => {
       const html = read('en/index.html');
-      const note = html.indexOf('The app screens are currently in Japanese only');
-      assert.ok(note >= 0);
-      assert.ok(note < html.indexOf('<h2'), '最初の見出しより前');
-      // 英語の画面は、まだ無い（docs/wbs.md 7.9）。出来上がるまで、ページの文面を、英語の画面があるように書かない。
-      assert.doesNotMatch(html, /available in English|English (?:version|UI|interface)/i);
+      assert.doesNotMatch(html, /currently in Japanese only|in Japanese\)/i);
+      assert.match(html, /<meta name="description" content="[^"]*Available in English and Japanese\./);
+      assert.match(html, /"inLanguage": \["en", "ja"\]/);
+      for (const name of ['privacy-policy', 'terms', 'contact']) {
+        assert.ok(html.includes(`href="/en/${name}"`), name);
+        assert.ok(!html.includes(`href="/${name}"`), `${name}: 日本語版へ直接リンクしない`);
+      }
     });
 
     // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/ja/）だけ。作り物の画面を、アプリの画面として載せない。
@@ -499,6 +593,9 @@ describe('worker/public/（静的アセット）', () => {
       'https://warikan-seikatsu.app/privacy-policy',
       'https://warikan-seikatsu.app/terms',
       'https://warikan-seikatsu.app/contact',
+      'https://warikan-seikatsu.app/en/privacy-policy',
+      'https://warikan-seikatsu.app/en/terms',
+      'https://warikan-seikatsu.app/en/contact',
     ]);
     for (const url of urls) assertSiteUrl(url, 'sitemap.xml');
     const robots = read('robots.txt');
@@ -506,7 +603,9 @@ describe('worker/public/（静的アセット）', () => {
     // 招待のURLは、トークンを含む。検索に出さないのは、noindex（ページの meta と、応答の X-Robots-Tag）で行う。
     // robots.txt でクロールを禁止すると、検索エンジンが noindex を読めず、外部にリンクされたとき、URLだけが載ることがある。
     assert.doesNotMatch(robots, /invite/i);
-    assert.match(read('invite.html'), /<meta name="robots" content="noindex" \/>/);
+    for (const page of ['invite.html', 'invite-en.html']) {
+      assert.match(read(page), /<meta name="robots" content="noindex" \/>/, page);
+    }
   });
 
   // 料金・広告のことは、トップに書かない（広告・Premiumを入れる予定がある。docs/backend-design.md 9章）。書くと、入れる前に直す場所が増える。
@@ -543,12 +642,22 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(body, /<span lang="ja">わりかん生活<\/span>/);
   });
 
-  it('招待の案内ページ: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {
-    const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
-    assert.ok(html.indexOf('id="invalid"') < html.indexOf('id="content"'), '不正な形の案内は、本文より前');
-    assert.match(readFileSync(path.join(publicDir, 'invite.js'), 'utf8'), /content\.hidden = true/);
-    // アプリのインストール後は、サインインのあとに参加確認が出る（docs/screens.md 2章。招待はメモリに持たれる）。
-    assert.match(html, /サインインすると、参加の確認の画面が出ます/);
+  it('招待の案内ページ（日本語・英語）: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {
+    for (const [page, signIn] of [
+      ['invite.html', /サインインすると、参加の確認の画面が出ます/],
+      ['invite-en.html', /sign in\. A screen will ask you to confirm joining/],
+    ] as const) {
+      const html = readFileSync(path.join(publicDir, page), 'utf8');
+      assert.ok(html.indexOf('id="invalid"') < html.indexOf('id="content"'), `${page}: 不正な形の案内は、本文より前`);
+      assert.match(readFileSync(path.join(publicDir, 'invite.js'), 'utf8'), /content\.hidden = true/);
+      // アプリのインストール後は、サインインのあとに参加確認が出る（docs/screens.md 2章。招待はメモリに持たれる）。
+      assert.match(html, signIn, page);
+      // invite.js が使う要素が、どちらのページにもある（同じスクリプトを使う）。
+      for (const id of ['invalid', 'content', 'install', 'open-app', 'open-failed']) {
+        assert.ok(html.includes(`id="${id}"`), `${page}: #${id}`);
+      }
+      assert.ok(html.includes('<script src="/invite.js"></script>'), page);
+    }
   });
 
   describe('招待の案内ページ（invite.js）: 「アプリで開く」を押したあと、アプリが開かなかったときの案内', () => {
@@ -652,16 +761,23 @@ describe('worker/public/（静的アセット）', () => {
       assert.doesNotMatch(code, /blur/);
     });
 
-    it('invite.html に、案内の欄と、インストールのバッジへの行き先がある。案内は、読み上げの欄（role="status"。最初から置く）の中で出し入れする', () => {
-      const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
-      assert.match(html, /<div role="status">\s*<p id="open-failed"[^>]*\bhidden\b/);
-      assert.match(html, /href="#install"/);
-      assert.match(html, /id="install"/);
+    it('invite.html・invite-en.html に、案内の欄と、インストールのバッジへの行き先がある。案内は、読み上げの欄（role="status"。最初から置く）の中で出し入れする', () => {
+      for (const page of ['invite.html', 'invite-en.html']) {
+        const html = readFileSync(path.join(publicDir, page), 'utf8');
+        assert.match(html, /<div role="status">\s*<p id="open-failed"[^>]*\bhidden\b/, page);
+        assert.match(html, /href="#install"/, page);
+        assert.match(html, /id="install"/, page);
+      }
     });
   });
 
-  it('招待の案内ページ: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
-    const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
+  it('招待の案内ページ（日本語・英語）: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
+    for (const page of ['invite.html', 'invite-en.html']) {
+      assertInviteStoreLinks(readFileSync(path.join(publicDir, page), 'utf8'));
+    }
+  });
+
+  function assertInviteStoreLinks(html: string): void {
     const storeLinks = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/[^"]*)"[^>]*>/g)];
     // 外へ出るリンクは、ストアの2つだけ（招待のトークンを含むページなので、増やすときは、行き先を見直す）。
     assert.deepEqual(
@@ -675,7 +791,7 @@ describe('worker/public/（静的アセット）', () => {
     assert.doesNotMatch(html, /apps\.apple\.com\/[a-z]{2}\//);
     // 「アプリで開く」は、アプリが入っていない端末では何も起きないので、インストールの案内より後ろに置く。
     assert.ok(html.indexOf('apps.apple.com') < html.indexOf('id="open-app"'), 'インストールのボタンが先');
-  });
+  }
 
   it('招待の案内ページ: ストアのバッジは、各社の公式の画像（日本語版）で、同じ場所から配る。商標の表記がある', () => {
     const html = readFileSync(path.join(publicDir, 'invite.html'), 'utf8');
@@ -696,6 +812,25 @@ describe('worker/public/（静的アセット）', () => {
     // 商標の表記（Google Play のバッジの利用規約）。
     assert.match(html, /Google Play および Google Play ロゴは Google LLC の商標です/);
     assert.match(html, /App Store は Apple Inc\. のサービスマークです/);
+  });
+
+  it('招待の案内ページ（英語）: ストアのバッジは、公式の画像（英語版）。商標の表記がある。日本語の文字は、lang="ja" の要素の中にだけある', () => {
+    const html = readFileSync(path.join(publicDir, 'invite-en.html'), 'utf8');
+    assert.ok(html.includes('<html lang="en">'));
+    for (const src of ['/badge-app-store-en.svg', '/badge-google-play-en.png']) {
+      assert.ok(html.includes(`src="${src}"`), src);
+      assert.equal(existsSync(path.join(publicDir, src)), true, src);
+    }
+    assert.ok(!html.includes('src="/badge-app-store.svg"') && !html.includes('src="/badge-google-play.png"'), '日本語版のバッジが混ざっている');
+    assert.match(html, /<img\b[^>]*alt="Download on the App Store"/);
+    assert.match(html, /<img\b[^>]*alt="Get it on Google Play"/);
+    assert.match(html, /Google Play and the Google Play logo are trademarks of Google LLC/);
+    assert.match(html, /App Store is a service mark of Apple Inc\./);
+    assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc="\/invite\.js")/);
+    const body = /<body>([\s\S]*)<\/body>/.exec(html)?.[1];
+    assert.ok(body);
+    const rest = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
+    assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/);
   });
 
   it('_headers: 外部への通信と、スクリプトの外部読み込みを、CSPで禁止する', () => {

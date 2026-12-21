@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>You're invited to わりかん生活 (Warikan Seikatsu)</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <main>
+      <h1>You're invited to <span lang="ja">わりかん生活</span></h1>
+
+      <p id="invalid" class="note" hidden>
+        This URL is not in the right format. Ask the person who invited you to send the URL again.
+      </p>
+
+      <div id="content">
+        <p class="lead">You've been invited to a group.</p>
+
+        <p>
+          <span lang="ja">わりかん生活</span> (Warikan Seikatsu) is an app for people who live together. It splits shared living costs by the ratios you set and settles up each month.
+          You can join the group from this URL.
+        </p>
+
+        <h2>If you don't have the app yet</h2>
+        <p>
+          Install the app from a badge below.
+          After installing, open this URL again and sign in. A screen will ask you to confirm joining.
+        </p>
+        <!-- 行き先は、ストアの掲載ページ。App Store は、国を含まない形（利用者のストアの国へ移る）。トークンを含むこのURLは、リファラーに載せない。
+             バッジは、各社の公式の画像（英語版）を、加工せずに置いている（badge-app-store-en.svg・badge-google-play-en.png）。 -->
+        <p id="install" class="store-badges">
+          <a href="https://apps.apple.com/app/id6839769283" rel="noopener noreferrer"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Download on the App Store" width="162" height="54" /></a>
+          <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener noreferrer"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Get it on Google Play" width="181" height="70" /></a>
+        </p>
+        <p class="muted small">App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+
+        <h2>If you already have the app</h2>
+        <p>Tap the button below to open the app. A screen will ask you to confirm joining. It does nothing on a device without the app.</p>
+        <a id="open-app" class="button secondary" href="warikan-seikatsu://invite" hidden>Open in the app</a>
+        <!-- 読み上げ（VoiceOverなど）に伝わるよう、role="status" の欄は、最初から置いておき、中の文だけを出し入れする。 -->
+        <div role="status">
+          <p id="open-failed" class="note" hidden>
+            If the app didn't open, it may not be installed, or it may be an old version. <a href="#install">Go to the install and update badges</a>
+          </p>
+        </div>
+
+        <div class="note">
+          <p class="muted">
+            Only the person who was invited can use this URL. Please don't forward it to anyone else.
+            It works only once, and expires 3 days after it was issued.
+          </p>
+        </div>
+      </div>
+
+      <script src="/invite.js"></script>
+    </main>
+  </body>
+</html>

@@ -22,6 +22,7 @@ import {
   writeToGroupWithRetry,
 } from './groupWrite.ts';
 import { conflict, forbidden, invalidRequest, json, notFound, readJsonObject, unauthorized } from './http.ts';
+import { type Language } from './languages.ts';
 import { MAX_MEMBERS_PER_GROUP } from './limits.ts';
 import { parseUpdateMe } from './memberInput.ts';
 import { countSeatedMembers, isGroupFull, isLastMember, pickMemberColor, toMemberInfo } from './membership.ts';
@@ -43,6 +44,21 @@ export const DEFAULT_CATEGORIES = [
   { name: '通信費', icon: 'wifi', color: 'purple' },
   { name: 'その他', icon: 'more', color: 'gray' },
 ] as const;
+
+/**
+ * `DEFAULT_CATEGORIES` の名前の、言語ごとの版（同じ順）。作るときの言語（`language`。保存しない）で選ぶ。**並びと数を、
+ * `DEFAULT_CATEGORIES` と揃える**（`test/groups.test.ts` が確かめる）。アイコン・色は、言語によらず同じ。
+ */
+export const DEFAULT_CATEGORY_NAMES: Readonly<Record<Language, readonly string[]>> = {
+  ja: DEFAULT_CATEGORIES.map((category) => category.name),
+  en: ['Rent', 'Groceries', 'Household items', 'Utilities', 'Dining out', 'Phone & internet', 'Other'],
+};
+
+/** 新しいグループの初期の費目（その言語の名前）。 */
+export function defaultCategoriesFor(language: Language): { name: string; icon: string; color: string }[] {
+  const names = DEFAULT_CATEGORY_NAMES[language];
+  return DEFAULT_CATEGORIES.map((category, index) => ({ name: names[index] ?? category.name, icon: category.icon, color: category.color }));
+}
 
 // ---------------------------------------------------------------------------
 // 読み取り
@@ -176,7 +192,8 @@ export async function handleCreateGroup(request: Request, env: Env, now: number)
   const memberId = crypto.randomUUID();
   const month = monthIn(input.timezone, now);
   const token = crypto.randomUUID();
-  const categoryIds = DEFAULT_CATEGORIES.map(() => crypto.randomUUID());
+  const categories = defaultCategoriesFor(input.language);
+  const categoryIds = categories.map(() => crypto.randomUUID());
 
   try {
     await db.batch([
@@ -201,7 +218,7 @@ export async function handleCreateGroup(request: Request, env: Env, now: number)
         groupId,
         'categories',
         ['id', 'group_id', 'name', 'icon', 'color', 'sort_order', 'created_at'],
-        DEFAULT_CATEGORIES.map((category, index) => [
+        categories.map((category, index) => [
           categoryIds[index]!,
           groupId,
           category.name,

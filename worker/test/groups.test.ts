@@ -5,7 +5,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { handleCreateExpense } from '../src/expenses.ts';
-import { DEFAULT_CATEGORIES } from '../src/groups.ts';
+import { DEFAULT_CATEGORIES, DEFAULT_CATEGORY_NAMES } from '../src/groups.ts';
+import { LANGUAGES } from '../src/languages.ts';
 import worker from '../src/index.ts';
 import { MAX_MEMBERS_PER_GROUP } from '../src/limits.ts';
 import {
@@ -119,6 +120,44 @@ describe('グループのAPI', () => {
       // 通貨の小数桁数は、クライアントの申告を受け付けない（知らない項目）。
       const sent = await api.createGroup(user, { ...VALID, currencyCode: 'USD', currencyMinorUnit: 0 });
       assert.deepEqual(sent, { status: 400, body: { error: 'invalid_request', field: 'currencyMinorUnit' } });
+    });
+
+    it('初期の費目の名前は、作るときの言語で決まる（送らなければ日本語。言語は保存しない）', async () => {
+      const user = await factory.addUser('language');
+      const namesOf = async (groupId: string) =>
+        (await all<{ name: string }>('SELECT name FROM categories WHERE group_id = ? ORDER BY sort_order', groupId)).map((row) => row.name);
+      const english = await api.createGroup(user, { ...VALID, language: 'en' });
+      assert.equal(english.status, 201);
+      assert.deepEqual(await namesOf(english.body.group.id), [
+        'Rent',
+        'Groceries',
+        'Household items',
+        'Utilities',
+        'Dining out',
+        'Phone & internet',
+        'Other',
+      ]);
+      // アイコンと並びは、言語によらず同じ
+      const icons = await all<{ icon: string }>('SELECT icon FROM categories WHERE group_id = ? ORDER BY sort_order', english.body.group.id);
+      assert.deepEqual(icons.map((row) => row.icon), DEFAULT_CATEGORIES.map((category) => category.icon));
+      const japanese = await api.createGroup(user, { ...VALID, language: 'ja' });
+      assert.deepEqual(await namesOf(japanese.body.group.id), DEFAULT_CATEGORIES.map((category) => category.name));
+      const omitted = await api.createGroup(user, VALID);
+      assert.deepEqual(await namesOf(omitted.body.group.id), DEFAULT_CATEGORIES.map((category) => category.name));
+      // 知らない言語は断る。応答は、言語を返さない
+      assert.deepEqual(await api.createGroup(user, { ...VALID, language: 'fr' }), {
+        status: 400,
+        body: { error: 'invalid_request', field: 'language' },
+      });
+      assert.equal('language' in english.body.group, false);
+    });
+
+    it('言語ごとの初期の費目の名前は、日本語と同じ数・空でない', () => {
+      for (const language of LANGUAGES) {
+        const names = DEFAULT_CATEGORY_NAMES[language];
+        assert.equal(names.length, DEFAULT_CATEGORIES.length, language);
+        for (const name of names) assert.ok(name.trim() !== '' && name.length <= 30, `${language}: ${name}`);
+      }
     });
 
     it('作った月は、グループのタイムゾーンで決める', async () => {

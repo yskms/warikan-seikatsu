@@ -82,7 +82,7 @@ export default function CreateGroupScreen() {
     setError(null);
     try {
       requestId.current ??= newId();
-      await groupService.createGroup({ id: requestId.current, ...result.value, timezone });
+      await groupService.createGroup({ id: requestId.current, ...result.value, timezone, language: getLocale() });
       // グループができたので、最初の画面へ戻る（そこで読み直して、ホームを出す）。外れたあとは、動かさない（`ui/useMounted.ts`）。
       if (mounted.current) router.replace('/');
     } catch (e) {

@@ -6,6 +6,7 @@
 // 招待のトークンは、この入口では検査・保存・転送をしない（形が合うかだけ見て、案内ページを返す）。トークンを含むURLに対する
 // 応答は、キャッシュさせず、リファラーにも載せない。
 import { isInviteToken } from './invites.ts';
+import { pickLanguage } from './languages.ts';
 
 // iOS。`appIDs` は `<Team ID>.<bundle ID>`（`test/config.test.ts` が、`wrangler.jsonc` と `app.json` との一致を固定している）。
 // 道は、招待URLの `/invite/*` だけ。
@@ -77,10 +78,14 @@ export async function handleSite(request: Request, env: Pick<Env, 'ASSETS'>): Pr
   if (!isRead) return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
   // トークンの形でないものは、案内ページを出さない（ページの中の処理が、形の合わない値を扱わないように）。
   if (!isInviteToken(safeDecode(invite[1]!))) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
-  const page = await env.ASSETS.fetch(new Request(new URL('/invite', request.url), { method: 'GET' }));
+  // ブラウザの言語（`Accept-Language`）で、日本語（`invite.html`）か英語（`invite-en.html`）かを選ぶ。どちらも、同じ `invite.js` を使う
+  const asset = pickLanguage(request.headers.get('accept-language')) === 'ja' ? '/invite' : '/invite-en';
+  const page = await env.ASSETS.fetch(new Request(new URL(asset, request.url), { method: 'GET' }));
   if (!page.ok) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
   const headers = new Headers(page.headers);
   headers.set('cache-control', 'no-store');
+  // 同じURLで、言語ごとに別のページを返す（共有キャッシュに、別の言語を返させない）
+  headers.set('vary', 'accept-language');
   // トークンを含むURLを、リンク先（ストアなど）に、リファラーとして渡さない。
   headers.set('referrer-policy', 'no-referrer');
   // 検索に載せない。トークンを含むURLなので、robots.txt でクロールを禁止する形にはしない（禁止すると、検索エンジンが

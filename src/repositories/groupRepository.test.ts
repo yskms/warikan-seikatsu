@@ -212,9 +212,10 @@ describe('create', () => {
     displayName: 'あなた',
     currencyCode: 'JPY',
     timezone: 'Asia/Tokyo',
+    language: 'en',
   };
 
-  it('POST /groups に、id・name・displayName・currencyCode・timezone を送り、作ったグループの id を返す', async () => {
+  it('POST /groups に、id・name・displayName・currencyCode・timezone・language を送り、作ったグループの id を返す', async () => {
     const { fetchImpl, calls } = fakeFetch(() => reply(201, { group }));
     const created = await createGroupRepository(fetchImpl).create(SESSION, request);
     assert.deepEqual(created, { id: 'g1' });

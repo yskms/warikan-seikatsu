@@ -14,6 +14,7 @@ import {
   type GroupListItem,
   type GroupMember,
 } from '../domain/group.ts';
+import type { Locale } from '../i18n/locales.ts';
 import { createApiClient, isOpaqueValue, type ApiFetchLike } from './apiClient.ts';
 import { AuthError } from './authError.ts';
 import { array, bool, id, int, invalid, nullableStr, oneOfOrUnknown, record, str } from './parse.ts';
@@ -101,6 +102,11 @@ export interface CreateGroupRequest {
   currencyCode: string;
   /** 端末のIANAのタイムゾーン名（`Asia/Tokyo` など）。月の境目を決める */
   timezone: string;
+  /**
+   * 画面の言語。サーバーが、初期の費目の名前をこの言語で作る（保存はしない）。**必須**（送り忘れると、英語の画面なのに日本語の費目になる）。
+   * この項目を知らない古いWorkerは400で断るので、**Workerを先にデプロイする**（docs/i18n.md）。
+   */
+  language: Locale;
 }
 
 function parseListItem(value: unknown): GroupListItem {

@@ -5,6 +5,7 @@
 // - 失敗は、直すべき項目の名前を返す。値は返さない。
 import { isUuid, unknownKey, type ParseResult } from './expenseInput.ts';
 import { DEFAULT_CURRENCY_CODE, minorUnitOf } from './currencies.ts';
+import { DEFAULT_LANGUAGE, isLanguage, type Language } from './languages.ts';
 import { MAX_DISPLAY_NAME_LENGTH, MAX_GROUP_NAME_LENGTH } from './limits.ts';
 import { parseLabel } from './textInput.ts';
 
@@ -17,6 +18,8 @@ export interface CreateGroupInput {
   currencyCode: string;
   /** IANAのタイムゾーン名。月の境目（今月）を決める（4章・8章）。 */
   timezone: string;
+  /** 初期の費目の名前の言語（保存しない。送らなければ日本語）。 */
+  language: Language;
 }
 
 export interface UpdateGroupInput {
@@ -48,11 +51,12 @@ function isSelectableCurrency(value: unknown): value is string {
 }
 
 /**
- * 作成の本文: `{ id?, name, displayName, currencyCode?, timezone }`。通貨の初期値は日本円（2章）。
+ * 作成の本文: `{ id?, name, displayName, currencyCode?, timezone, language? }`。通貨の初期値は日本円（2章）。`language`（`ja`・`en`）は、
+ * 初期の費目の名前の言語で、送らなければ日本語。
  * 名前は1〜30文字、表示名は1〜20文字（どちらも前後の空白を落とす。コードポイントで数える）。
  */
 export function parseCreateGroup(body: Record<string, unknown>): ParseResult<CreateGroupInput> {
-  const extra = unknownKey(body, ['id', 'name', 'displayName', 'currencyCode', 'timezone']);
+  const extra = unknownKey(body, ['id', 'name', 'displayName', 'currencyCode', 'timezone', 'language']);
   if (extra !== null) return fail(extra);
   if (body.id !== undefined && !isUuid(body.id)) return fail('id');
   const name = parseLabel(body.name, MAX_GROUP_NAME_LENGTH);
@@ -62,9 +66,17 @@ export function parseCreateGroup(body: Record<string, unknown>): ParseResult<Cre
   const currencyCode = body.currencyCode === undefined ? DEFAULT_CURRENCY_CODE : body.currencyCode;
   if (!isSelectableCurrency(currencyCode)) return fail('currencyCode');
   if (!isTimeZone(body.timezone)) return fail('timezone');
+  if (body.language !== undefined && !isLanguage(body.language)) return fail('language');
   return {
     ok: true,
-    value: { id: body.id === undefined ? null : body.id, name, displayName, currencyCode, timezone: body.timezone },
+    value: {
+      id: body.id === undefined ? null : body.id,
+      name,
+      displayName,
+      currencyCode,
+      timezone: body.timezone,
+      language: body.language === undefined ? DEFAULT_LANGUAGE : body.language,
+    },
   };
 }
 
