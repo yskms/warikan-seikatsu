@@ -593,6 +593,13 @@ export const THIRD_PARTY_PACKAGES: readonly ThirdPartyPackage[] = [
   },
   {
     "kind": "npm",
+    "name": "expo-localization",
+    "version": "57.0.2",
+    "license": "MIT",
+    "text": 2
+  },
+  {
+    "kind": "npm",
     "name": "expo-modules-core",
     "version": "57.0.26",
     "license": "MIT",
