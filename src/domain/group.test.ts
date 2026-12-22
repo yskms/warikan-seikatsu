@@ -79,6 +79,20 @@ describe('通貨の名前と初期値（言語ごと）', () => {
     }
   });
 
+  it('選べる通貨の全件が、全言語で、空でない名前を持つ（辞書の足し忘れが、実行時に落ちない）', () => {
+    try {
+      for (const locale of ['ja', 'en'] as const) {
+        setLocale(locale);
+        for (const currency of CURRENCIES) {
+          const name = currencyName(currency.code);
+          assert.ok(name.length > 0 && name !== currency.code, `${locale}: ${currency.code}`);
+        }
+      }
+    } finally {
+      setLocale('ja');
+    }
+  });
+
   it('通貨の初期値: 端末の地域の通貨が選べるならそれ、なければ言語から', () => {
     assert.equal(defaultCurrencyCode('EUR', 'en'), 'EUR');
     assert.equal(defaultCurrencyCode('EUR', 'ja'), 'EUR');

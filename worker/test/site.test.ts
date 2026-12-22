@@ -64,6 +64,36 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     assert.equal(response.headers.get('vary'), 'accept-language');
   });
 
+  it('アセットの応答にある Vary は、上書きせず、Accept-Language を足す', async () => {
+    const assets = {
+      async fetch(): Promise<Response> {
+        return new Response(INVITE_HTML, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', vary: 'Accept-Encoding' } });
+      },
+    } as unknown as Fetcher;
+    const response = await handleSite(get(`/invite/${TOKEN}`, 'GET', 'ja'), { ASSETS: assets });
+    const vary = (response?.headers.get('vary') ?? '').toLowerCase().split(',').map((value) => value.trim());
+    assert.deepEqual(vary.sort(), ['accept-encoding', 'accept-language']);
+  });
+
+  it('対応する言語が無い・ヘッダーが無いときは、日本からのアクセス（request.cf.country が JP）なら日本語、それ以外は英語', async () => {
+    const cases: Array<[string | undefined, string | undefined, string]> = [
+      [undefined, 'JP', '/invite'],
+      ['zh-CN,zh;q=0.9', 'JP', '/invite'],
+      ['zh-CN,zh;q=0.9', 'CN', '/invite-en'],
+      [undefined, undefined, '/invite-en'],
+      // 対応する言語があれば、国より、そちら。
+      ['en-US,en;q=0.9', 'JP', '/invite-en'],
+      ['ja', 'US', '/invite'],
+    ];
+    for (const [header, country, asset] of cases) {
+      const { assets, requested } = fakeAssets();
+      const request = get(`/invite/${TOKEN}`, 'GET', header);
+      if (country !== undefined) Object.defineProperty(request, 'cf', { value: { country } });
+      await handleSite(request, { ASSETS: assets });
+      assert.deepEqual(requested, [asset], `${String(header)} / ${String(country)}`);
+    }
+  });
+
   it('ブラウザの言語（Accept-Language）で、日本語か英語の案内ページを返す。英語・対応していない言語・ヘッダー無しは英語', async () => {
     const cases: Array<[string | undefined, string, string]> = [
       ['ja', INVITE_HTML, '/invite'],
@@ -93,6 +123,12 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     assert.equal(pickLanguage('ja;q=abc, en'), 'en');
     assert.equal(pickLanguage('es-ES,es;q=0.9'), 'en');
     assert.equal(pickLanguage('*'), 'en');
+    // 対応する言語が無いときだけ、国（日本）が効く。
+    assert.equal(pickLanguage(null, 'JP'), 'ja');
+    assert.equal(pickLanguage('zh-CN', 'jp'), 'ja');
+    assert.equal(pickLanguage('zh-CN', 'CN'), 'en');
+    assert.equal(pickLanguage('en-US', 'JP'), 'en');
+    assert.equal(pickLanguage('ja', 'US'), 'ja');
     // 同じ品質値なら、先に書いてあるほう。
     assert.equal(pickLanguage('en, ja'), 'en');
     assert.equal(pickLanguage('ja, en'), 'ja');

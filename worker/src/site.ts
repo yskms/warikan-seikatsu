@@ -79,13 +79,15 @@ export async function handleSite(request: Request, env: Pick<Env, 'ASSETS'>): Pr
   // トークンの形でないものは、案内ページを出さない（ページの中の処理が、形の合わない値を扱わないように）。
   if (!isInviteToken(safeDecode(invite[1]!))) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
   // ブラウザの言語（`Accept-Language`）で、日本語（`invite.html`）か英語（`invite-en.html`）かを選ぶ。どちらも、同じ `invite.js` を使う
-  const asset = pickLanguage(request.headers.get('accept-language')) === 'ja' ? '/invite' : '/invite-en';
+  const country: unknown = request.cf?.country;
+  const language = pickLanguage(request.headers.get('accept-language'), typeof country === 'string' ? country : null);
+  const asset = language === 'ja' ? '/invite' : '/invite-en';
   const page = await env.ASSETS.fetch(new Request(new URL(asset, request.url), { method: 'GET' }));
   if (!page.ok) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
   const headers = new Headers(page.headers);
   headers.set('cache-control', 'no-store');
-  // 同じURLで、言語ごとに別のページを返す（共有キャッシュに、別の言語を返させない）
-  headers.set('vary', 'accept-language');
+  // 同じURLで、言語ごとに別のページを返す（共有キャッシュに、別の言語を返させない）。アセットの応答にある `Vary` は残す（上書きしない）。
+  headers.append('vary', 'accept-language');
   // トークンを含むURLを、リンク先（ストアなど）に、リファラーとして渡さない。
   headers.set('referrer-policy', 'no-referrer');
   // 検索に載せない。トークンを含むURLなので、robots.txt でクロールを禁止する形にはしない（禁止すると、検索エンジンが

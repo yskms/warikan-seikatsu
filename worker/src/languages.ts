@@ -13,10 +13,13 @@ export function isLanguage(value: unknown): value is Language {
 
 /**
  * `Accept-Language` から、使う言語を決める（招待URLの案内ページ。ブラウザの言語に合わせる）。品質値（`q`）の高い順に見て、
- * 最初に対応している言語。1つも無い・ヘッダーが無いときは英語（アプリの `FALLBACK_LOCALE` と同じ。日本語は、日本語を選んでいる人にだけ出す）。
+ * 最初に対応している言語。1つも無い・ヘッダーが無いときは、英語（アプリの `FALLBACK_LOCALE` と同じ）。**ただし、日本からのアクセス
+ * （`country` が `JP`。Cloudflareが付ける `request.cf.country`）なら、日本語**（アプリの `JAPAN_REGION` と同じ考え。多言語になる前は、
+ * 案内ページは誰にでも日本語だった）。
  */
-export function pickLanguage(acceptLanguage: string | null): Language {
-  if (acceptLanguage === null) return 'en';
+export function pickLanguage(acceptLanguage: string | null, country?: string | null): Language {
+  const fallback: Language = country?.toUpperCase() === 'JP' ? 'ja' : 'en';
+  if (acceptLanguage === null) return fallback;
   const candidates = acceptLanguage
     .split(',')
     .map((part, index) => {
@@ -30,5 +33,5 @@ export function pickLanguage(acceptLanguage: string | null): Language {
   for (const candidate of candidates) {
     if (isLanguage(candidate.language)) return candidate.language;
   }
-  return 'en';
+  return fallback;
 }

@@ -108,6 +108,15 @@ describe('言語の選択', () => {
     assert.equal(pickLocale([]), 'en');
   });
 
+  it('1つも対応していなくても、端末の地域が日本なら日本語（これまで日本語だった人の画面を、更新で英語にしない）。対応する言語があれば、地域より、そちら', () => {
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hans-JP', regionCode: 'JP' }]), 'ja');
+    assert.equal(pickLocale([{ languageCode: 'ko', languageTag: 'ko-JP', regionCode: 'jp' }]), 'ja');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hans-CN', regionCode: 'CN' }]), 'en');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hans', regionCode: null }]), 'en');
+    // 対応する言語（英語）が優先順にあれば、地域が日本でも、その言語。
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hans-JP', regionCode: 'JP' }, { languageCode: 'en', languageTag: 'en-JP', regionCode: 'JP' }]), 'en');
+  });
+
   it('languageCode が無くても、タグから読む', () => {
     assert.equal(pickLocale([{ languageCode: null, languageTag: 'ja_JP' }]), 'ja');
     assert.equal(pickLocale([{ languageCode: null, languageTag: 'EN-us' }]), 'en');

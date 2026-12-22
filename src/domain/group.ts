@@ -28,24 +28,29 @@ export interface Currency {
   minorUnit: number;
 }
 
+/** 通貨の表（通貨のコード → 小数桁数）。並びが、選ぶ画面の並び（先頭は日本円）。 */
+const MINOR_UNITS = { JPY: 0, USD: 2, EUR: 2, GBP: 2, AUD: 2, CAD: 2, CNY: 2, KRW: 0 } as const;
+
+/**
+ * 選べる通貨のコード。**表（`MINOR_UNITS`）から導く**。通貨を足して、辞書（`currency.<コード>`。`src/i18n/` の各言語の `misc.ts`）に
+ * 名前を足し忘れると、`currencyName` の `t()` が型エラーになる（足し忘れたまま、実行時に落ちない）。
+ */
+export type CurrencyCode = keyof typeof MINOR_UNITS;
+
 /** 選べる通貨（docs/backend-design.md 2章）。先頭は日本円。画面に出す名前は `currencyName`（言語ごと）。初期値は `defaultCurrencyCode`。 */
-export const CURRENCIES: readonly Currency[] = [
-  { code: 'JPY', minorUnit: 0 },
-  { code: 'USD', minorUnit: 2 },
-  { code: 'EUR', minorUnit: 2 },
-  { code: 'GBP', minorUnit: 2 },
-  { code: 'AUD', minorUnit: 2 },
-  { code: 'CAD', minorUnit: 2 },
-  { code: 'CNY', minorUnit: 2 },
-  { code: 'KRW', minorUnit: 0 },
-];
+export const CURRENCIES: readonly Currency[] = (Object.keys(MINOR_UNITS) as CurrencyCode[]).map((code) => ({
+  code,
+  minorUnit: MINOR_UNITS[code],
+}));
+
+function isCurrencyCode(code: string): code is CurrencyCode {
+  return Object.hasOwn(MINOR_UNITS, code);
+}
 
 /** 通貨の、画面に出す名前（いまの言語）。選べない通貨は、コードのまま。 */
 export function currencyName(code: string): string {
-  return CURRENCIES.some((currency) => currency.code === code) ? t(`currency.${code as CurrencyCode}`) : code;
+  return isCurrencyCode(code) ? t(`currency.${code}`) : code;
 }
-
-export type CurrencyCode = 'JPY' | 'USD' | 'EUR' | 'GBP' | 'AUD' | 'CAD' | 'CNY' | 'KRW';
 
 /** グループ作成の通貨の初期値の、端末に応じた決め方。端末の地域の通貨が選べるならそれ、なければ、言語から（日本語は日本円、それ以外は米ドル）。 */
 export function defaultCurrencyCode(deviceCurrencyCode: string | null, locale: Locale): string {
