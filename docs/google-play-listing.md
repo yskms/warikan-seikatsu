@@ -77,15 +77,15 @@ On Japanese devices, it still appears in Japanese.
 
 ## 2E. 英語の掲載情報（English, en-US。2026-12-22に作成。未入力）
 
-**方針（利用者の決定。2026-12-22）**: デフォルト言語は日本語のまま、英語の翻訳（掲載情報）を足す。日本語の名前「わりかん生活」は変えない。入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理（翻訳を追加）→ English（英語）。**Playの掲載は、国ではなく言語で出し分ける**（利用者の端末の言語が、掲載の言語にない場合は、デフォルト言語の日本語が出る。英語圏以外の端末には、日本語の掲載が出る）。英語（米国）の掲載が、英国・豪州などの英語の端末にも出るかは、**未確認**。
-**入れる前に確かめること**: 名前は、別のアプリと近い綴りにならないこと（「Warikan」に近い名前のアプリが、PlayにもApp Storeにもある〔2026-12-22〕。そのためブランドだけの名前にせず、説明の語を足した）。
+**方針（利用者の決定。2026-12-22）**: デフォルト言語は日本語のまま、英語の翻訳（掲載情報）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理（翻訳を追加）→ English（英語）。**Playの掲載は、国ではなく言語で出し分ける**（利用者の端末の言語が、掲載の言語にない場合は、デフォルト言語の日本語が出る。英語圏以外の端末には、日本語の掲載が出る）。英語（米国）の掲載が、英国・豪州などの英語の端末にも出るかは、**未確認**。
+**入れる前に確かめること**: 名前は、別のアプリと近い綴りにならないこと（「Warikan」に近い名前のアプリが、PlayにもApp Storeにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。
 
-### アプリ名（30/30）
+### アプリ名（29/30）
 
-App Store の英語の名前と同じ（案の比較は [ios-app-store-listing.md](ios-app-store-listing.md) の「2E」）。
+App Store の英語の名前と同じ（利用者の決定。2026-12-22）。
 
 ```text
-Warikan: Split Shared Expenses
+Warikan Life: Shared Expenses
 ```
 
 ### 簡単な説明（74/80）
@@ -96,12 +96,12 @@ Warikan: Split Shared Expenses
 Split rent and bills by ratio and settle up each month. For 2 to 5 people.
 ```
 
-### 詳しい説明（2111/4000）
+### 詳しい説明（2116/4000）
 
 App Store の英語の概要と同じ文で、**機種の行だけPlay用**（日本語と同じ扱い。Android を先に書く）。
 
 ```text
-Warikan is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+Warikan Life is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
 
 Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
 
@@ -135,7 +135,8 @@ There is no connection to bank accounts or credit cards, and no receipt scanning
 
 ### 英語のグラフィック
 
-- アプリアイコン・フィーチャーグラフィック: 日本語と同じ（フィーチャーグラフィックの「わりかん生活」は、画像の文字。英語用は、まだ作っていない。英語の掲載にも、日本語の画像が出る）。
+- アプリアイコン: 日本語と共通（「わ」。`assets/play-store-icon-512.png`）。
+- フィーチャーグラフィック: **英語用 `assets/feature-graphic-en.png`**（1024×500、透過なし。日本語の `assets/feature-graphic.png` の「わりかん生活」の下に、「- Warikan Life -」を足した。作り方は `scripts/generate-feature-graphic-en.sh`）。日本語の画像は変えていない。
 - スマートフォンのスクリーンショット: `assets/store-screenshots/play/en/`（1080×1920。7枚。`01-home` から `07-recurring` の順）。
 
 ## 3. グラフィック（同じ「ストアの掲載情報」）

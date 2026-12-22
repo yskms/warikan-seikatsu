@@ -108,21 +108,21 @@ https://warikan-seikatsu.app/
 
 ## 2E. 英語のバージョン情報（English (U.S.)。2026-12-22に作成。未入力）
 
-**方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない（英語のローカライズだけ、別の名前を付ける）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
-**入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランドだけの名前にせず、説明の語を足した）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
+**方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。アイコンは、日本語・英語で共通（「わ」のまま）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
+**入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
 
-### 名前（30/30）
+### 名前（29/30）
 
-案A（推奨）。検索される語（split・shared・expenses）を名前に入れた。案B: `Warikan Seikatsu: Shared Costs`（30字。アプリ内の英語の題・ドメインと同じ綴りだが、検索語が弱い）。案C: `Warikan Seikatsu`（名前だけ。検索語は、サブタイトルとキーワードに任せる）。
+利用者の決定（2026-12-22）。ブランド名は `Warikan Life`。検索される語（shared・expenses）を名前に入れ、split はサブタイトルに入れた。検討した他の案（使わない）: `Warikan: Split Shared Expenses`・`Warikan Seikatsu: Shared Costs`・`Warikan Seikatsu`。
 
 ```text
-Warikan: Split Shared Expenses
+Warikan Life: Shared Expenses
 ```
 
-### サブタイトル（28/30）
+### サブタイトル（27/30）
 
 ```text
-Settle rent & bills by ratio
+Split rent & bills by ratio
 ```
 
 ### プロモーション用テキスト（167/170）
@@ -133,12 +133,12 @@ Settle rent & bills by ratio
 Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record what you spend and see who owes whom at month's end. Works with iPhone and Android.
 ```
 
-### 概要（2111/4000）
+### 概要（2116/4000）
 
 「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
 
 ```text
-Warikan is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+Warikan Life is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
 
 Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
 
@@ -179,12 +179,12 @@ The app is now available in English. It appears in English when your device lang
 On Japanese devices, it still appears in Japanese.
 ```
 
-### キーワード（93/100）
+### キーワード（100/100）
 
-名前・サブタイトルにある語（warikan・split・shared・expenses・settle・rent・bills・ratio）は、重ねない。
+名前・サブタイトルにある語（warikan・life・shared・expenses・split・rent・bills・ratio）は、重ねない。ちょうど100字なので、足すときは、何かを外す。
 
 ```text
-couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spouse,joint,cost
+couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spouse,joint,cost,settle
 ```
 
 ### URL
@@ -237,6 +237,7 @@ The app has no ads, no in-app purchases, and no tracking. Privacy policy: https:
 
 上の「メモ」の英文は、1.0.5までの内容で、**1.0.6を審査に出すときは、次の点を直す**（App Review は、英語の端末で審査することが多い）。デモのアカウントの中身（グループ名「ふたりの生活費」、費目、支出）は、日本語のまま残るので、その旨も書く。
 
+- 冒頭のアプリ名「Warikan Seikatsu」→ `Warikan Life (わりかん生活)`（英語の名前が `Warikan Life: Shared Expenses` に決まり、英語の端末のホーム画面の名前も「Warikan Life」になるため。審査員が、英語の端末で、ホーム画面の名前を探せるように）。
 - 冒頭の「The screens are in Japanese only.」→ `The screens are in Japanese and English and follow the device language. The sample group in the demo accounts has a Japanese name and Japanese category names (they were entered in Japanese), so some text inside that group appears in Japanese even on an English device.`
 - サインインの手順: 英語の端末では、ボタンは `Sign in with Google`（日本語の端末は「Googleでログイン」）。
 - デモの手順の画面名（英語の端末での表示）: 月を締める `Close this month`、送金の操作 `Mark as settled`（精算完了）・`Carry over`（繰越）、設定の `Members and invitations`（メンバーと招待）、確認の `Join`（参加する）、`Delete account`（アカウントを削除）。
