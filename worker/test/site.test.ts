@@ -497,11 +497,14 @@ describe('worker/public/（静的アセット）', () => {
       }
     });
 
-    it('英語のトップは、アプリが英語にも対応していることを書き、法務ページは英語版へリンクする（「日本語のみ」の注意書きは無い）', () => {
+    it('英語のトップは、法務ページが英語版へリンクし、「日本語のみ」の注意書きも、対応言語の一覧も無い', () => {
       const html = read('en/index.html');
       assert.doesNotMatch(html, /currently in Japanese only|in Japanese\)/i);
-      assert.match(html, /<meta name="description" content="[^"]*Available in English and Japanese\./);
-      assert.match(html, /"inLanguage": \["en", "ja"\]/);
+      // 説明文・JSON-LD に、対応する言語の一覧を書かない（言語を足すたびに直す場所が増え、直し忘れると事実と違う一覧が残る）。
+      // `inLanguage` は、そのページ自身の言語（日本語のトップが "ja" なのと同じ）。
+      assert.doesNotMatch(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '', /English|Japanese|languages?/i);
+      assert.match(html, /"inLanguage": "en",/);
+      assert.match(read('index.html'), /"inLanguage": "ja",/);
       for (const name of ['privacy-policy', 'terms', 'contact']) {
         assert.ok(html.includes(`href="/en/${name}"`), name);
         assert.ok(!html.includes(`href="/${name}"`), `${name}: 日本語版へ直接リンクしない`);
