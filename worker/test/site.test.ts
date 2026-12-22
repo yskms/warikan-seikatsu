@@ -513,7 +513,7 @@ describe('worker/public/（静的アセット）', () => {
       }
     });
 
-    // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/ja/）だけ。作り物の画面を、アプリの画面として載せない。
+    // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/ja/。英語のトップは raw/en/）だけ。作り物の画面を、アプリの画面として載せない。
     // スマートフォンの枠は、CSS（.phone）で描く。画像に枠を焼き込まない。
     const SHOTS = ['breakdown', 'cap', 'expense', 'home', 'recurring', 'settle', 'shares'];
 
@@ -521,9 +521,11 @@ describe('worker/public/（静的アセット）', () => {
       for (const top of tops) {
         const html = read(top.file);
         const images = [...html.matchAll(/<img\b[^>]*\bsrc="(\/images\/shot-[^"]+)"[^>]*>/g)];
+        // 英語のトップは、英語の画面（shot-en-*.webp。assets/store-screenshots/raw/en/）。
+        const prefix = top.lang === 'en' ? 'shot-en-' : 'shot-';
         assert.deepEqual(
           images.map((image) => image[1]).sort(),
-          SHOTS.map((name) => `/images/shot-${name}.webp`),
+          SHOTS.map((name) => `/images/${prefix}${name}.webp`),
           `${top.file}: 載せている画面`,
         );
         for (const image of images) {
@@ -536,13 +538,13 @@ describe('worker/public/（静的アセット）', () => {
         // 画面の画像は、枠（.phone）の中。1枚目（ファーストビュー）以外は、遅延読み込み。
         for (const image of images) {
           const lazy = /\sloading="lazy"/.test(image[0]);
-          assert.equal(lazy, image[1] !== '/images/shot-home.webp', `${top.file}: ${image[1]} の loading`);
+          assert.equal(lazy, image[1] !== `/images/${prefix}home.webp`, `${top.file}: ${image[1]} の loading`);
           assert.match(html, new RegExp(`<div class="phone">\\s*<img\\b[^>]*src="${image[1]!.replaceAll('/', '\\/')}"`), `${top.file}: ${image[1]} が .phone の中にある`);
         }
       }
       // images/ の shot-*.webp は、トップが使うものだけ（使わない画面を置きっぱなしにしない）。
       const files = readdirSync(path.join(publicDir, 'images')).filter((name) => name.startsWith('shot-'));
-      assert.deepEqual(files.sort(), SHOTS.map((name) => `shot-${name}.webp`));
+      assert.deepEqual(files.sort(), [...SHOTS.map((name) => `shot-${name}.webp`), ...SHOTS.map((name) => `shot-en-${name}.webp`)].sort());
     });
 
     it('一番上は、フィーチャーグラフィックのバナー（見出しより前）。背景の赤は、CSSの --brand と同じで、全幅に広げられる', () => {
@@ -623,9 +625,9 @@ describe('worker/public/（静的アセット）', () => {
         const html = read(file);
         return [
           ...html.matchAll(/<section class="([^"]+)"|\bsrc="(\/images\/[^"]+)"|class="icon (icon-[a-z-]+)"|class="(bar bar-\d+)"/g),
-        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]).map((item) => (item === '/images/hero-en.webp' ? '/images/hero.webp' : item));
+        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]).map((item) => item?.replace('/images/hero-en.webp', '/images/hero.webp').replace('/images/shot-en-', '/images/shot-'));
       };
-      // 言語ごとに違うのは、バッジの画像（/badge-*.* は /images/ の外）と、バナーの画像（英語は hero-en.webp。同じ位置・同じ大きさ）だけ。
+      // 言語ごとに違うのは、バッジの画像（/badge-*.* は /images/ の外）と、バナー・画面の画像（英語は hero-en.webp・shot-en-*.webp。同じ位置・同じ大きさ）だけ。
       assert.deepEqual(outline('en/index.html'), outline('index.html'));
     });
   });

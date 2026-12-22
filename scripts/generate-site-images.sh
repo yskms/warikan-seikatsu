@@ -3,7 +3,8 @@
 # 元の画像（assets/）を直したときや、載せるスクリーンショットを替えるときに、もう一度実行する。
 #   - images/hero.webp   : トップの一番上のバナー（assets/feature-graphic.png。Google Play のフィーチャーグラフィックと同じ絵。切り取らない）
 #   - images/hero-en.webp・og-en.jpg : 英語のトップ（/en/）用。assets/feature-graphic-en.png（「わりかん生活」の下に「- Warikan Life -」。scripts/generate-feature-graphic-en.sh で作る）から、hero.webp・og.jpg と同じ作り方で。
-#   - images/shot-*.webp : アプリの画面（ヘッドライン・枠なしの assets/store-screenshots/raw/ja/ を縮小）。トップの、スマートフォンの枠の中に載せる。
+#   - images/shot-en-*.webp : 英語のトップ（/en/）用の画面（assets/store-screenshots/raw/en/。米ドル・Alex と Jamie。日本語と同じ7枚）
+#   - images/shot-*.webp : アプリの画面（ヘッドライン・枠なしの assets/store-screenshots/raw/ja/ を縮小。英語は shot-en-*.webp）。トップの、スマートフォンの枠の中に載せる。
 #     枠は CSS で描く（site.css の .phone）。画像は、実際のアプリの画面だけ（作り物の画面を作らない）。
 #   - images/og.jpg      : SNS・検索で出る画像（1200x630。assets/feature-graphic.png の赤い背景を広げたもの）
 #   - app-icon.png・apple-touch-icon.png・favicon.ico : アイコン（assets/icon.png から）。
@@ -12,7 +13,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-raw="$root/assets/store-screenshots/raw/ja"
+raw="$root/assets/store-screenshots/raw"
 out="$root/worker/public"
 
 mkdir -p "$out/images"
@@ -22,16 +23,19 @@ magick "$root/assets/feature-graphic.png" -alpha off -strip -define webp:lossles
 magick "$root/assets/feature-graphic-en.png" -alpha off -strip -define webp:lossless=true "$out/images/hero-en.webp"
 
 # スクリーンショット。幅600px（表示は、最大でも約17rem。2倍の密度までは足りない大きさだが、枠の中で見る大きさでは十分）。
-shot() { # <元のファイル名> <出力名>
-  magick "$raw/$1.png" -alpha off -resize 600x -strip -quality 82 "$out/images/shot-$2.webp"
+shot() { # <言語> <元のファイル名> <出力名>。日本語は shot-<名前>.webp、英語は shot-en-<名前>.webp
+  local suffix=""; [ "$1" = "en" ] && suffix="en-"
+  magick "$raw/$1/$2.png" -alpha off -resize 600x -strip -quality 82 "$out/images/shot-$suffix$3.webp"
 }
-shot 01-home home
-shot 02-shares shares
-shot 03-cap cap
-shot 04-expense expense
-shot 05-breakdown breakdown
-shot 06-settle settle
-shot 07-recurring recurring
+for lang in ja en; do
+  shot $lang 01-home home
+  shot $lang 02-shares shares
+  shot $lang 03-cap cap
+  shot $lang 04-expense expense
+  shot $lang 05-breakdown breakdown
+  shot $lang 06-settle settle
+  shot $lang 07-recurring recurring
+done
 
 # SNS用の画像。feature-graphic.png の背景の赤（左上の画素）で、1200x630に広げる。
 bg="$(magick "$root/assets/feature-graphic.png" -format '%[pixel:p{2,2}]' info:)"
