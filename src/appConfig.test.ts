@@ -22,3 +22,21 @@ test('package.json の main が、ふだんの入口（偽のサーバーの入�
 test('AndroidのR8を有効にするpluginが app.json に入っている', () => {
   assert.ok(appJson.expo.plugins.includes('./plugins/withAndroidR8.js'));
 });
+
+// ホーム画面のアプリ名（アイコンの下）は、端末の言語で変える。日本語は「わりかん生活」（`name`）、英語は「Warikan Life」
+// （英語のストアの名前 `Warikan Life: Shared Expenses` のブランド名。2026-12-22。docs/store-listing.md）。外すと、英語の端末で、
+// アイコンの下が日本語のままになり、ストアの名前と食い違う。言語は `expo-localization` の `supportedLocales` と揃える。
+test('ホーム画面のアプリ名が、言語ごとに決まっている（日本語は name と同じ、英語は Warikan Life）', () => {
+  const { locales, name, plugins } = appJson.expo;
+  assert.deepEqual(Object.keys(locales).sort(), ['en', 'ja']);
+  const read = (relativePath: string) => JSON.parse(readFileSync(new URL(`../${relativePath.replace(/^\.\//, '')}`, import.meta.url), 'utf8'));
+  const ja = read(locales.ja);
+  const en = read(locales.en);
+  assert.equal(ja.ios.CFBundleDisplayName, name);
+  assert.equal(ja.android.app_name, name);
+  assert.equal(en.ios.CFBundleDisplayName, 'Warikan Life');
+  assert.equal(en.android.app_name, 'Warikan Life');
+  const localization = plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === 'expo-localization');
+  assert.deepEqual(localization[1].supportedLocales.ios.slice().sort(), Object.keys(locales).sort());
+  assert.deepEqual(localization[1].supportedLocales.android.slice().sort(), Object.keys(locales).sort());
+});

@@ -77,7 +77,7 @@ export const misc: Translation<typeof ja> = {
   'avatar.error.oneCharacter': 'The icon text must be a single character.',
 
   'invite.shareMessage':
-    "Let's track our shared living costs together on Warikan Seikatsu. Join with this link (valid for 3 days):\n{url}",
+    "Let's track our shared living costs together on Warikan Life. Join with this link (valid for 3 days):\n{url}",
 
   'demo.enter.title': 'Demo mode',
   'demo.enter.message':

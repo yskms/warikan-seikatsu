@@ -34,6 +34,10 @@
         "android.permission.USE_FINGERPRINT"
       ]
     },
+    "locales": {
+      "ja": "./locales/ja.json",
+      "en": "./locales/en.json"
+    },
     "plugins": [
       [
         "./plugins/withGoogleSignIn.js",

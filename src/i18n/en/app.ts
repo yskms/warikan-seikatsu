@@ -4,7 +4,7 @@ import type { app as ja } from '../ja/app.ts';
 export const app: Translation<typeof ja> = {
   'login.invited': 'To use the app together,\nyou need to sign in to protect your data',
   // アプリ名の英語表記は未決（docs/i18n.md）。決まるまでは、ローマ字のまま
-  'login.title': 'Warikan Seikatsu',
+  'login.title': 'Warikan Life',
   'login.tagline': 'Share living costs your way and settle up every month',
   'login.unreadable': "We couldn't read the sign-in information saved on this device. Please sign in again.",
   'login.apple': 'Sign in with Apple',
