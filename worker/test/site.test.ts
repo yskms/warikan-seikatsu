@@ -493,6 +493,8 @@ describe('worker/public/（静的アセット）', () => {
         assert.equal(data.offers.price, '0');
         const ogImage = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1];
         assert.ok(ogImage);
+        assert.equal(ogImage, `https://warikan-seikatsu.app/images/${top.lang === 'en' ? 'og-en' : 'og'}.jpg`, `${top.file}: og:image`);
+        assert.equal(/<meta name="twitter:image" content="([^"]*)"/.exec(html)?.[1], ogImage, `${top.file}: twitter:image`);
         for (const url of [data.image, ogImage, ...data.screenshot]) assertSiteUrl(url, top.file);
       }
     });
@@ -548,15 +550,19 @@ describe('worker/public/（静的アセット）', () => {
         const html = read(top.file);
         const banner = /<header class="banner">([\s\S]*?)<\/header>/.exec(html)?.[1];
         assert.ok(banner, `${top.file}: バナー`);
-        assert.match(banner, /<img src="\/images\/hero\.webp" width="1024" height="500" alt="[^"]+" fetchpriority="high" \/>/, top.file);
+        // 英語のトップは、「わりかん生活」の下に「- Warikan Life -」を足した版（hero-en.webp。assets/feature-graphic-en.png）。
+        const hero = top.lang === 'en' ? 'hero-en' : 'hero';
+        assert.match(banner, new RegExp(`<img src="\\/images\\/${hero}\\.webp" width="1024" height="500" alt="[^"]+" fetchpriority="high" \\/>`), top.file);
         assert.ok(html.indexOf('class="banner"') < html.indexOf('<h1'), `${top.file}: バナーは、見出しより前`);
         // 言語の切り替えは、バナーの上に重ねる（画像より前に置いて、読み上げでも先に出る）。
         assert.ok(banner.indexOf('class="lang-switch"') < banner.indexOf('<img'), `${top.file}: 言語の切り替え`);
       }
       // 画像は、1024x500のWebP（Google Play のフィーチャーグラフィックと同じ絵。切り取らない）。
-      const bytes = readFileSync(path.join(publicDir, 'images', 'hero.webp'));
-      assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF');
-      assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP');
+      for (const name of ['hero.webp', 'hero-en.webp']) {
+        const bytes = readFileSync(path.join(publicDir, 'images', name));
+        assert.equal(bytes.subarray(0, 4).toString('latin1'), 'RIFF', name);
+        assert.equal(bytes.subarray(8, 12).toString('latin1'), 'WEBP', name);
+      }
       // 背景の赤（assets/feature-graphic.png の背景と同じ #c8000c）。画像をロスレスで作るのは、1段階のずれでも、全幅の背景との継ぎ目が見えるため。
       assert.match(read('site.css'), /--brand: #c8000c;/);
     });
@@ -617,9 +623,9 @@ describe('worker/public/（静的アセット）', () => {
         const html = read(file);
         return [
           ...html.matchAll(/<section class="([^"]+)"|\bsrc="(\/images\/[^"]+)"|class="icon (icon-[a-z-]+)"|class="(bar bar-\d+)"/g),
-        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]);
+        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]).map((item) => (item === '/images/hero-en.webp' ? '/images/hero.webp' : item));
       };
-      // 言語ごとに違うのは、バッジの画像だけ（/badge-*.* は /images/ の外）。
+      // 言語ごとに違うのは、バッジの画像（/badge-*.* は /images/ の外）と、バナーの画像（英語は hero-en.webp。同じ位置・同じ大きさ）だけ。
       assert.deepEqual(outline('en/index.html'), outline('index.html'));
     });
   });
