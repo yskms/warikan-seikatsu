@@ -189,7 +189,7 @@ couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spou
 
 ### URL
 
-サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（英語のローカライズのアプリ情報で、別に入れられる。入れる欄の場所は、App Store Connectで確認する）。
+サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（**入れる場所は、「アプリ情報」ではなく、左メニュー「信頼と安全」の「アプリのプライバシー」→「プライバシーポリシー」の「編集」**。言語を「英語（アメリカ）」にして入れる。確認済みで、入力済み〔2026-12-22。「アプリ情報」の英語（アメリカ）の欄には、名前とサブタイトルしか無い〕。変更は、次のバージョン〔1.0.6〕と一緒に反映される）。
 
 ## 3. スクリーンショット（版のページ。iPhone 6.3インチの枠）
 
