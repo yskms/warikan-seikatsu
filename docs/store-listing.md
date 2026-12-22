@@ -67,10 +67,11 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
   - **撮り直す手順**:
     1. `scripts/store-screenshots/fake-mode.sh on`（`package.json` の `main` を、偽の入口 `scripts/store-screenshots/entry.js` にする）。
     2. Androidは、`cd android && nice -n 10 ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a` で release の APK を作り、エミュレータ（`Filto_API_36`）に入れる。iOSは、`xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'id=<UDID>' ONLY_ACTIVE_ARCH=YES build` で release の `.app` を作り、`xcrun simctl install` で入れる。**release で撮る**（debug は LogBox が写る）。
-    3. ステータスバーを揃える。Android: `settings put global sysui_demo_allowed 1` のあと、`am broadcast -a com.android.systemui.demo -e command` に、`enter`・`clock -e hhmm 0941`・`battery -e level 100 -e plugged false`・`network -e wifi show -e level 4 -e fully true`・`network -e mobile hide`・`notifications -e visible false` を順に渡す（戻すときは `exit` と `settings delete global sysui_demo_allowed`）。iOS: `xcrun simctl status_bar <UDID> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''`（戻すときは `clear`）。
-    4. 画面を開いて撮る（`adb exec-out screencap -p`、`xcrun simctl io <UDID> screenshot`）。手順: ホーム（01）、設定 → カテゴリと負担割合（02）、外食の行（03）、「＋」で金額 `4280`・費目「食費」を選ぶ（04）、ホームで「内訳を見る」（05）、ホームの月の「＜」で10月（06）、設定 → 固定費（07）。
-    5. `scripts/store-screenshots/compose.sh`（必要なら、画像の名前を引数に渡す）。
-    6. **`scripts/store-screenshots/fake-mode.sh off` で戻す。** `src/appConfig.test.ts` が、`main` が `expo-router/entry` であることを `npm test` で確かめる（偽の入口のまま出荷しない）。
+    3. **端末（シミュレータ・エミュレータ）の言語を日本語にする。** 偽のサーバーのデータは日本語だが、画面の文字は、端末の言語で決まる（多言語対応のあと。`i18n.md`）。英語で画面を確かめたあとは、端末の言語・アプリごとの言語設定が英語のままだと、**データは日本語、文字は英語**の画像になる。撮る前に、ホームの見出し（「ホーム」「設定」）が日本語であることを見る。iOSのシミュレータの、アプリごとの設定は `xcrun simctl spawn <UDID> defaults delete com.yskms.warikanseikatsu` で消せる（アプリの設定が、`AppleLanguages` を持っていると、そちらが優先される）。
+    4. ステータスバーを揃える。Android: `settings put global sysui_demo_allowed 1` のあと、`am broadcast -a com.android.systemui.demo -e command` に、`enter`・`clock -e hhmm 0941`・`battery -e level 100 -e plugged false`・`network -e wifi show -e level 4 -e fully true`・`network -e mobile hide`・`notifications -e visible false` を順に渡す（戻すときは `exit` と `settings delete global sysui_demo_allowed`）。iOS: `xcrun simctl status_bar <UDID> override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''`（戻すときは `clear`）。
+    5. 画面を開いて撮る（`adb exec-out screencap -p`、`xcrun simctl io <UDID> screenshot`）。手順: ホーム（01）、設定 → カテゴリと負担割合（02）、外食の行（03）、「＋」で金額 `4280`・費目「食費」を選ぶ（04）、ホームで「内訳を見る」（05）、ホームの月の「＜」で10月（06）、設定 → 固定費（07）。
+    6. `scripts/store-screenshots/compose.sh`（必要なら、画像の名前を引数に渡す）。
+    7. **`scripts/store-screenshots/fake-mode.sh off` で戻す。** `src/appConfig.test.ts` が、`main` が `expo-router/entry` であることを `npm test` で確かめる（偽の入口のまま出荷しない）。
   - App Store は、1枚から10枚。JPEG・PNG、透過なし。iPhone 6.3インチの枠の対応サイズは、1179×2556・2556×1179・1206×2622・2622×1206（2026-11-27に、App Store Connect の画面で確認した）。Google Play は、スマートフォン用に2〜8枚（JPEG または 24ビットPNG。辺は320〜3840px。長辺は短辺の2倍まで。9:16 の 1080px 以上を4枚以上出すと、おすすめの掲載の対象になる）。
 
 ## 5. この内容が前提にしていること
