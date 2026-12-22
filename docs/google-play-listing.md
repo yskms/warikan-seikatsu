@@ -2,7 +2,7 @@
 
 Play Consoleへ貼る順に並べてある。各ブロックの中身だけを、そのまま貼る。括弧内は字数と上限（2026-12-15時点。直したら数え直す）。
 
-- 掲載の言語は**日本語のみ**（アプリの画面は、日本語と英語に対応した〔`i18n.md`〕が、英語の掲載文は、まだ作っていない。利用者が決める）。掲載文に書くのは、アプリにある機能だけ（書かないもの: [ios-app-store-listing.md](ios-app-store-listing.md) の冒頭と同じ）。
+- 掲載の言語は**日本語（デフォルト言語）と英語（English, en-US）**。英語の掲載文・アプリ名は、下の「2E. 英語の掲載情報」（2026-12-22に作成。**まだPlay Consoleに入れていない**）。日本語の掲載は、英語を足しても変えない。掲載文に書くのは、アプリにある機能だけ（書かないもの: [ios-app-store-listing.md](ios-app-store-listing.md) の冒頭と同じ）。
 - 簡単な説明に、価格・プロモーションを示す語（「無料」「割引」「ベスト」など）を入れない（Play Consoleの警告になりうる）。
 - 詳しい説明は、App Store の概要と同じ文で、**機種の行だけPlay用**（Apple側の制約〔2.3.10〕はPlayには及ばない。一番のアピールポイント）。
 - ストア共通の設定（カテゴリ・URL・提供する国）は [store-listing.md](store-listing.md) の1章、スクリーンショット・グラフィックは同4章。App Store は [ios-app-store-listing.md](ios-app-store-listing.md)。理由・経緯・申告の記録は、このファイルの下の「履歴・設定の記録」。
@@ -16,7 +16,13 @@ Play Consoleへ貼る順に並べてある。各ブロックの中身だけを�
 英語の画面に対応しました。端末の言語が英語のときは、英語で表示されます。
 日本語の端末では、これまでどおり日本語で表示されます。
 </ja-JP>
+<en-US>
+The app is now available in English. It appears in English when your device language is English.
+On Japanese devices, it still appears in Japanese.
+</en-US>
 ```
+
+英語のタグ（`<en-US>`）は、Play Console の欄に英語の掲載（下の「2E」）を足したあとに入れる（言語を足す前は、その言語のタグを受け付けないことがある。**未確認**）。字数は、2つのタグを合わせて、500以内（日本語81字・英語147字・タグ込みで約270字）。
 
 ## 2. ストアの掲載情報（デフォルト言語: 日本語）
 
@@ -69,6 +75,69 @@ Play Consoleへ貼る順に並べてある。各ブロックの中身だけを�
 銀行口座やクレジットカードとの連携、レシートの読み取りはありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。
 ```
 
+## 2E. 英語の掲載情報（English, en-US。2026-12-22に作成。未入力）
+
+**方針（利用者の決定。2026-12-22）**: デフォルト言語は日本語のまま、英語の翻訳（掲載情報）を足す。日本語の名前「わりかん生活」は変えない。入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理（翻訳を追加）→ English（英語）。**Playの掲載は、国ではなく言語で出し分ける**（利用者の端末の言語が、掲載の言語にない場合は、デフォルト言語の日本語が出る。英語圏以外の端末には、日本語の掲載が出る）。英語（米国）の掲載が、英国・豪州などの英語の端末にも出るかは、**未確認**。
+**入れる前に確かめること**: 名前は、別のアプリと近い綴りにならないこと（「Warikan」に近い名前のアプリが、PlayにもApp Storeにもある〔2026-12-22〕。そのためブランドだけの名前にせず、説明の語を足した）。
+
+### アプリ名（30/30）
+
+App Store の英語の名前と同じ（案の比較は [ios-app-store-listing.md](ios-app-store-listing.md) の「2E」）。
+
+```text
+Warikan: Split Shared Expenses
+```
+
+### 簡単な説明（74/80）
+
+価格・プロモーションを示す語を入れない。
+
+```text
+Split rent and bills by ratio and settle up each month. For 2 to 5 people.
+```
+
+### 詳しい説明（2111/4000）
+
+App Store の英語の概要と同じ文で、**機種の行だけPlay用**（日本語と同じ扱い。Android を先に書く）。
+
+```text
+Warikan is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+
+Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
+
+What you can do
+• Set a share ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you never have to enter it again
+• Set a cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
+• Change the split for a single expense: by ratio, equally, by exact amounts, or one person pays all
+• Rent and subscriptions are added automatically each month as recurring expenses
+• Enter amounts on a keypad with a built-in calculator
+• Totals are calculated by month. Close the month to fix the list of transfers (who pays whom)
+• For each transfer, choose to settle it or carry it over to next month. You can also settle this month's costs together next month
+• Works for three or more people (up to 5). An Android phone and an iPhone can share the same group
+• Choose a currency for each group (US dollars, euros, Japanese yen, and more)
+• Light mode and dark mode
+
+Getting started
+1. Sign in with Apple or Google
+2. Create a group and set your categories and ratios
+3. Send an invite link so the other person can join
+4. Each person records the shared money they spend
+5. Close the month and settle up
+
+Privacy and trust
+• The name and email address of your Apple or Google account are not used or stored by the app
+• No ads and no analytics
+• An invite link works only once and expires in 3 days. Opening it does not join you to the group
+• You can delete your account in the app at any time
+
+There is no connection to bank accounts or credit cards, and no receipt scanning. This is not a personal budgeting app: it is made only for managing the money you share.
+```
+
+### 英語のグラフィック
+
+- アプリアイコン・フィーチャーグラフィック: 日本語と同じ（フィーチャーグラフィックの「わりかん生活」は、画像の文字。英語用は、まだ作っていない。英語の掲載にも、日本語の画像が出る）。
+- スマートフォンのスクリーンショット: `assets/store-screenshots/play/en/`（1080×1920。7枚。`01-home` から `07-recurring` の順）。
+
 ## 3. グラフィック（同じ「ストアの掲載情報」）
 
 - アプリアイコン: `assets/play-store-icon-512.png`（512×512）
@@ -96,7 +165,7 @@ Play Consoleへ貼る順に並べてある。各ブロックの中身だけを�
 ### アプリのコンテンツの申告
 
 - **広告**: 広告を含まない。
-- **アプリのアクセス権（Play Consoleの画面名は「ログインの詳細」）**: ログインが必要な機能があるので、「はい」にして、審査用のGoogleアカウントA・B（[ios-app-store-listing.md](ios-app-store-listing.md) の「審査用アカウント」）を、**別々のセット**で入れる（名前: `Test account A (Google sign-in)`・`Test account B (second member)`。ユーザー名はアドレス全体）。IDとパスワードは、この欄だけに入れる（docsには書かない）。**「アクセスに必要なその他の情報」は500文字まで。英語で書く**（Play Consoleの指示）。Aの欄には、「第1画面の「Googleでログイン」を押し、このアカウントを選ぶ（端末に無ければ「別のアカウントを追加」）」「グループ「ふたりの生活費」がある」「精算は、ホームの精算のカードから、送金を「精算完了」にする」「招待は、設定の「メンバーと招待」」を書き、Bの欄には、同じグループの2人目で、招待の確認用であることを書く。Appleでのサインインは、Androidでは、WebのApple認証を経由するので、手順には書かない（認証情報も、Googleの分だけ）。末尾のチェック（これらのログイン情報を、Googleと信頼できるパートナーの端末でのテストに使うことを許可する）は、任意。入れると、第三者が、このアカウントでログインして、データを変える。**「このログイン情報で、すべての機能と内容を制限なく使える」というチェック（申告）は、A・Bのデータを作り、別の端末でログインできることを確かめてから入れる**（WBS 6.7）。
+- **アプリのアクセス権（Play Consoleの画面名は「ログインの詳細」）**: ログインが必要な機能があるので、「はい」にして、審査用のGoogleアカウントA・B（[ios-app-store-listing.md](ios-app-store-listing.md) の「審査用アカウント」）を、**別々のセット**で入れる（名前: `Test account A (Google sign-in)`・`Test account B (second member)`。ユーザー名はアドレス全体）。IDとパスワードは、この欄だけに入れる（docsには書かない）。**「アクセスに必要なその他の情報」は500文字まで。英語で書く**（Play Consoleの指示）。Aの欄には、「第1画面の「Googleでログイン」を押し、このアカウントを選ぶ（端末に無ければ「別のアカウントを追加」）」「グループ「ふたりの生活費」がある」「精算は、ホームの精算のカードから、送金を「精算完了」にする」「招待は、設定の「メンバーと招待」」を書き、Bの欄には、同じグループの2人目で、招待の確認用であることを書く。**1.0.6から、画面は英語にも対応するので、この欄の手順は、英語の端末でも通じる書き方にする**（ボタン名は、英語の端末で `Sign in with Google`・`Settings` → `Members and invitations`・`Mark as settled`。日本語の名前と並べて書く）。Appleでのサインインは、Androidでは、WebのApple認証を経由するので、手順には書かない（認証情報も、Googleの分だけ）。末尾のチェック（これらのログイン情報を、Googleと信頼できるパートナーの端末でのテストに使うことを許可する）は、任意。入れると、第三者が、このアカウントでログインして、データを変える。**「このログイン情報で、すべての機能と内容を制限なく使える」というチェック（申告）は、A・Bのデータを作り、別の端末でログインできることを確かめてから入れる**（WBS 6.7）。
 - **ターゲット ユーザー**: **決めること**: 13歳以上（子供向けではない。13歳未満を含めない）を第一案にする。金額を扱うが、実際の決済は無い。
 - **コンテンツのレーティング（IARC）**: **回答済み**（2026-11-28）。カテゴリは「その他のすべてのアプリの種類」、暴力・性的な表現・不適切な言葉・薬物・ギャンブル・広告・位置情報・課金は、すべて「なし」、「ユーザー コンテンツの共有」（音声通話・SMS・画像／オーディオの共有で、他の利用者と交流する機能）は「いいえ」（同じグループのメンバーにだけ見える文字の入力は、この質問の対象と読まなかった）。結果は、全地域で最も低い区分（ブラジル: すべての年齢層、ESRB: 全ユーザー対象、PEGI 3、USK: すべての年齢層、その他: 3歳以上。コンテンツ記述子なし）で、iOSの想定（4+）と整合する。Play Console の場所は、「モニタリングと改善」→「ポリシーとプログラム」→「アプリのコンテンツ」→「コンテンツのレーティング」。
 - **健康アプリの申告**: 健康に関する機能は無い（「健康に関する機能が一切ない」を選ぶ）。

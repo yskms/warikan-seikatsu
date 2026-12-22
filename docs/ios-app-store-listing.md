@@ -2,7 +2,7 @@
 
 App Store Connectへ貼る順に並べてある。各ブロックの中身だけを、そのまま貼る。見出しの括弧内は字数と上限（2026-12-15時点。直したら数え直す）。
 
-- 掲載の言語は**日本語のみ**（アプリの画面は、日本語と英語に対応した〔`i18n.md`〕が、英語の掲載文は、まだ作っていない。利用者が決める）。
+- 掲載の言語は**日本語（主の言語）と英語（English (U.S.)）**。英語の掲載文・名前・サブタイトルは、下の「2E. 英語のバージョン情報」（2026-12-22に作成。**まだApp Store Connectに入れていない。審査にも出していない**）。日本語の掲載は、英語を足しても変えない。
 - 掲載文に書くのは、**アプリにある機能だけ**。書かないもの: Premium・広告（どちらもリリース後に導入。[plan.md](plan.md) 10章）、履歴を見られる期間の制限、ログインなしのお試し（未実装）、Web版、銀行・カードの連携、レシートの読み取り、実際の送金・決済（このアプリは金額の計算だけ）。
 - 広告とアクセス解析を使っていないことは、掲載文にもプライバシーの申告にも書く。**広告を入れる版では、掲載文・申告・プライバシーポリシーを、入れる前に直す**。
 - Androidの名前を出す書き方（B）は、ガイドライン 2.3.10 を3か所とも通った。**利用者の指示なしに、名前なしの書き方へ戻さない**（予備の案は、持たない）（経緯は下の「2.3.10の再挑戦（1.0.1・1.0.2）」）。
@@ -106,9 +106,94 @@ https://warikan-seikatsu.app/contact
 https://warikan-seikatsu.app/
 ```
 
+## 2E. 英語のバージョン情報（English (U.S.)。2026-12-22に作成。未入力）
+
+**方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない（英語のローカライズだけ、別の名前を付ける）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
+**入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランドだけの名前にせず、説明の語を足した）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
+
+### 名前（30/30）
+
+案A（推奨）。検索される語（split・shared・expenses）を名前に入れた。案B: `Warikan Seikatsu: Shared Costs`（30字。アプリ内の英語の題・ドメインと同じ綴りだが、検索語が弱い）。案C: `Warikan Seikatsu`（名前だけ。検索語は、サブタイトルとキーワードに任せる）。
+
+```text
+Warikan: Split Shared Expenses
+```
+
+### サブタイトル（28/30）
+
+```text
+Settle rent & bills by ratio
+```
+
+### プロモーション用テキスト（167/170）
+
+「Works with iPhone and Android」の部分は、日本語のB（「iPhoneとAndroidの組み合わせでも、同じグループで使えます」）に当たる。
+
+```text
+Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record what you spend and see who owes whom at month's end. Works with iPhone and Android.
+```
+
+### 概要（2111/4000）
+
+「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
+
+```text
+Warikan is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+
+Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
+
+What you can do
+• Set a share ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you never have to enter it again
+• Set a cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
+• Change the split for a single expense: by ratio, equally, by exact amounts, or one person pays all
+• Rent and subscriptions are added automatically each month as recurring expenses
+• Enter amounts on a keypad with a built-in calculator
+• Totals are calculated by month. Close the month to fix the list of transfers (who pays whom)
+• For each transfer, choose to settle it or carry it over to next month. You can also settle this month's costs together next month
+• Works for three or more people (up to 5). An iPhone and an Android phone can share the same group
+• Choose a currency for each group (US dollars, euros, Japanese yen, and more)
+• Light mode and dark mode
+
+Getting started
+1. Sign in with Apple or Google
+2. Create a group and set your categories and ratios
+3. Send an invite link so the other person can join
+4. Each person records the shared money they spend
+5. Close the month and settle up
+
+Privacy and trust
+• The name and email address of your Apple or Google account are not used or stored by the app
+• No ads and no analytics
+• An invite link works only once and expires in 3 days. Opening it does not join you to the group
+• You can delete your account in the app at any time
+
+There is no connection to bank accounts or credit cards, and no receipt scanning. This is not a personal budgeting app: it is made only for managing the money you share.
+```
+
+### このバージョンの新機能（1.0.6。147/4000）
+
+日本語の新機能（上の「2.」の1.0.6）と同じ内容。
+
+```text
+The app is now available in English. It appears in English when your device language is English.
+On Japanese devices, it still appears in Japanese.
+```
+
+### キーワード（93/100）
+
+名前・サブタイトルにある語（warikan・split・shared・expenses・settle・rent・bills・ratio）は、重ねない。
+
+```text
+couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spouse,joint,cost
+```
+
+### URL
+
+サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（英語のローカライズのアプリ情報で、別に入れられる。入れる欄の場所は、App Store Connectで確認する）。
+
 ## 3. スクリーンショット（版のページ。iPhone 6.3インチの枠）
 
-`assets/store-screenshots/ios/ja/`（1206×2622。7枚。`01-home` から `07-recurring` の順）。**6.3インチの枠だけに上げる**（6.9インチの枠の画像は、全部削除してある）。差し替えるときの注意は、下の「2.3.10の再挑戦」の「次にやること」。撮り方・見出し・サイズは [store-listing.md](store-listing.md) の4章。
+`assets/store-screenshots/ios/ja/`（1206×2622。7枚。`01-home` から `07-recurring` の順）。**英語のローカライズ（English (U.S.)）は、`assets/store-screenshots/ios/en/`（同じ大きさ・同じ順）。****6.3インチの枠だけに上げる**（6.9インチの枠の画像は、全部削除してある）。差し替えるときの注意は、下の「2.3.10の再挑戦」の「次にやること」。撮り方・見出し・サイズは [store-listing.md](store-listing.md) の4章。
 
 ## 4. App Reviewに関する情報
 
@@ -147,6 +232,16 @@ Account deletion: Settings > "アカウントを削除" (Delete account). It ask
 
 The app has no ads, no in-app purchases, and no tracking. Privacy policy: https://warikan-seikatsu.app/privacy-policy
 ```
+
+### 1.0.6のメモの直し方（画面が英語にも対応したため）
+
+上の「メモ」の英文は、1.0.5までの内容で、**1.0.6を審査に出すときは、次の点を直す**（App Review は、英語の端末で審査することが多い）。デモのアカウントの中身（グループ名「ふたりの生活費」、費目、支出）は、日本語のまま残るので、その旨も書く。
+
+- 冒頭の「The screens are in Japanese only.」→ `The screens are in Japanese and English and follow the device language. The sample group in the demo accounts has a Japanese name and Japanese category names (they were entered in Japanese), so some text inside that group appears in Japanese even on an English device.`
+- サインインの手順: 英語の端末では、ボタンは `Sign in with Google`（日本語の端末は「Googleでログイン」）。
+- デモの手順の画面名（英語の端末での表示）: 月を締める `Close this month`、送金の操作 `Mark as settled`（精算完了）・`Carry over`（繰越）、設定の `Members and invitations`（メンバーと招待）、確認の `Join`（参加する）、`Delete account`（アカウントを削除）。
+- 英語の掲載を足したので、「2.3.10」の段落の「the first screenshot, the description and the promotional text」は、日本語・英語の両方の掲載を指す、と分かる書き方にする。
+- 初期の費目は、グループを作るときの言語で決まる（英語の端末では、Rent・Groceries・Household items・Utilities・Dining out・Phone & internet・Other）。「The group is created with default categories (rent, food, ...)」は、そのままで、意味は合う。
 
 ### 添付ファイル
 
