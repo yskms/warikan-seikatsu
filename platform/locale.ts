@@ -1,5 +1,5 @@
 // 画面の言語を、端末の言語から決める（docs/i18n.md）。決め方は `src/i18n/locales.ts` の `pickLocale`（端末の言語の優先順の
-// 先頭から、最初に対応している言語。1つも無ければ英語）。iOS・Androidのアプリごとの言語設定も、`expo-localization` が
+// 先頭から、最初に対応している言語。1つも無ければ、端末の地域が日本なら日本語、それ以外は英語）。iOS・Androidのアプリごとの言語設定も、`expo-localization` が
 // 「端末の言語」として返す（対応する言語は、`app.json` の `expo-localization` の `supportedLocales` と揃える）。
 import { getLocales, useLocales } from 'expo-localization';
 
