@@ -166,10 +166,16 @@
 - [ ] 7.17 中国語（簡体字）・ベトナム語への対応（利用者の指示。2026-12-23。ブランチ `feat/i18n-zh-vi`。英語の訳を元に作った。仕組み・用語集・判断した点は `i18n.md`）。英語の掲載文を直したあとに着手
   - [x] アプリの全画面の文言（`src/i18n/zh/`・`vi/`。日本語と同じキーを型で検べる）、言語の選び方（中国語は簡体字だけ。繁体字の端末は簡体字にしない）、日付・曜日・リストの書式、見本のデータ、法務ページのURL、ホーム画面の名前（`locales/zh-Hans.json`・`vi.json`）、`supportedLocales`
   - [x] Worker: `LANGUAGES`、初期の費目の名前（ベトナム語は20文字の上限に収めた）、招待URLの案内ページ（`invite-zh.html`・`invite-vi.html`）、法務ページ（`/zh/`・`/vi/` の3つずつ）、`sitemap.xml`、`pickLanguage`（繁体字の中国語を簡体字にしない）
-  - [x] テスト: アプリの型検査と `npm test` 1276件、Workerの型検査と `npm test` 902件が通った
+  - [x] テスト: アプリの型検査と `npm test` 1276件、Workerの型検査と `npm test` 904件が通った（VND・トップのテストを足した）
   - [x] ストアの掲載文の案（`ios-app-store-listing.md`・`google-play-listing.md` の2Z・2V）。**ストアへは未入力**
-  - [ ] **利用者の判断・確認**: ①中国語・ベトナム語の**法務の文面**（訳した草案。法律の専門家の確認は受けていない。英語と同じ扱いでよいか）、②ストアの掲載をするか・名前・配信国（App Storeは中国本土を含まない）、③ストアへの入力・審査への提出、④**Workerのデプロイ**（`public/` の法務ページ・`sitemap.xml` も一緒に公開される。順序は、Workerが先）、⑤中国語・ベトナム語のトップ（公式サイト）を作るか、⑥ベトナム語の通貨（ドン）を足すか、⑦日本にいて中国語・ベトナム語の端末を使う人の画面が、更新で、それぞれの言語になること（意図した変更。`i18n.md`）
-  - [ ] スクリーンショット（`compose.sh` の見出し、`fakeServer.js` の言語ごとのデータ）。中国語・ベトナム語のストアの掲載を決めてから
+  - [x] **利用者の判断（2026-12-23）**: ①法務の文面は、英語と同じ扱いでよい。②ストアの掲載は**する**（名前・配信国・ストアへの入力・審査への提出は、内容を報告して、確認を取ってから）。③Workerは、アプリより先にデプロイしてよい。④日本にいて中国語・ベトナム語の端末を使う人の画面が、更新で、それぞれの言語になること: よい。⑤ベトナムドン（VND）を足す。⑥中国語・ベトナム語のトップ（公式サイト）を作る。
+  - [x] 通貨にベトナムドン（VND。小数桁0。記号 `₫`）を、選べる通貨の最後に足した（アプリ `src/domain/group.ts`・Worker `worker/src/currencies.ts`・辞書4言語・`money.ts`。DBに通貨の許可リストは無く、migrationは不要）。新しいグループの既定の通貨は変えていない（端末の地域の通貨が選べる9種にあればそれ）。ベトナム語の見本のデータは円のまま
+  - [x] 公式サイトのトップ `/zh/`・`/vi/`（4言語の言語切り替え、`site.test.ts` を4言語の総当たりにした。幅320pxで、切り替えのボタンが1行に収まることを headless Chrome で確かめた）。画面の画像は、実際のスクリーンショット（`images/shot-zh-*`・`shot-vi-*`）
+  - [x] iOSのストア用スクリーンショット（`assets/store-screenshots/ios/zh|vi/`・`ios-large/`。`raw/zh|vi/` の撮影画像は、iOSシミュレータ〔iPhone 18 Pro〕のreleaseビルドで、端末の言語を中国語・ベトナム語にして撮った）。`fakeServer.js` に言語ごとのデータ、`compose.sh` に言語ごとの書体（Noto Sans SC を GB2312 の範囲に絞った版・Noto Sans）と見出しを足した。見出しは、英語を元にした案で、ネイティブの確認は受けていない
+  - [x] **Workerを本番へデプロイした**（2026-12-23。Version `742e8942-7e9d-481a-a0b9-0fd0738cd161`。ブランチ `feat/i18n-zh-vi` から。mainへはマージしていない。新しい migration は無く、本番D1は0009まで適用済みを `migrations list --remote` で確認）。確かめたこと: `/zh/`・`/vi/`・`/zh|vi/privacy-policy|terms|contact`・`sitemap.xml`（16件）・画像が200、招待URLの案内ページが `Accept-Language` で中国語（`zh-CN`・`zh-Hans`）・ベトナム語（`vi`）・英語になり、繁体字（`zh-TW,zh;q=0.9,en;q=0.8`）は英語、認証なしの `GET /groups` が401、`POST /auth/nonce` が200。**デプロイ直後の約1分は、同じURLが、取るたびに200と404で入れ替わった**（新しい静的アセットが、全拠点に行き渡るまで。1分ほどで安定した。公開の直後に確かめるときは、何度か取り直す）
+  - [ ] スクリーンショットのうち、**Google Play用**（`raw-android/zh|vi/`・`play/zh|vi/`。Androidのreleaseビルドとエミュレータでの撮影）
+  - [ ] **ストアへの入力**（名前・掲載文・スクリーンショット・配信国の変更・審査への提出。内容を報告して、利用者の確認を取ってから。App Storeの1枚目〔Androidの名前を出す書き方〕が、中国語・ベトナム語で 2.3.10 に通るかは、審査まで分からない）
+  - [ ] アプリの新しい版（VND・中国語・ベトナム語）のビルドと、実機・エミュレータでの確認（文字の長さ・フォント・折り返し。Androidの `b+zh+Hans` と、依存ライブラリの `values-zh-rCN` が、R8入りのrelease APKで残るか）。ベトナム語は、設定の一部のボタン（「Đánh dấu đã thanh toán」など）が2行に折り返す（iOSのシミュレータで確認。許容するか）
   - [ ] 実機・シミュレータでの確認（文字の長さ、簡体字のフォント、Androidのリソースの修飾子 `b+zh+Hans`。`i18n.md` 6章）
 - [ ] 7.16 ホームの支出の一覧に、絞り込み（費目・支払った人のチップ）と並べ替え（日付・金額）を足す（利用者の要望。2026-12-14。ブランチ `feat/expense-list-filter-sort`）。アプリの中だけの変更（Worker・APIは変えない）。詳細は `screens.md` 3章の「支出の一覧の絞り込みと並べ替え」
   - [x] 実装（`src/services/expenseListView.ts`・`ui/home/ExpenseListControls.tsx`・`ui/home/ExpenseSection.tsx`・`HomeScreen.tsx`）とテスト（`src/services/expenseListView.test.ts`）。型検査と `npm test` が通った
