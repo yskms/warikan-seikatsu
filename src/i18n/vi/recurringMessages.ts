@@ -1,0 +1,33 @@
+import type { Translation } from '../types.ts';
+import type { recurringMessages as ja } from '../ja/recurringMessages.ts';
+
+export const recurringMessages: Translation<typeof ja> = {
+  'recurring.createdButNotUpdated': 'Khoản chi định kỳ đã được thêm, nhưng các chỉnh sửa của bạn chưa được áp dụng.',
+  'recurring.verb.remove': 'xóa',
+  'recurring.verb.pause': 'tạm dừng',
+  'recurring.verb.resume': 'tiếp tục',
+  'recurring.verb.save': 'lưu',
+  'recurring.verb.pauseRetry': 'tạm dừng',
+  'recurring.error.conflictClose': 'Một thành viên khác vừa thay đổi. Hãy đóng màn hình này và kiểm tra trạng thái trong danh sách khoản chi định kỳ.',
+  'recurring.error.conflict': 'Một thành viên khác vừa thay đổi. Vui lòng {verb} lại.',
+  'recurring.error.memberUnnamed': 'Thành viên không dùng được',
+  'recurring.error.memberNamed': '{name}',
+  'recurring.error.memberAsPayerAndSplit': '{who} không thể là người trả hoặc có phần chia. Vui lòng đổi người trả và cách chia.',
+  'recurring.error.memberAsPayer': '{who} không thể là người trả. Vui lòng chọn người trả khác.',
+  'recurring.error.memberUnnamedInSplit': 'Cách chia có thành viên không dùng được. Vui lòng đổi cách chia.',
+  'recurring.error.memberNamedInSplit': '{name} không thể có phần chia. Vui lòng đổi cách chia.',
+  'recurring.error.categoryNotAvailable': 'Danh mục này đã ngừng sử dụng. Vui lòng chọn danh mục khác hoặc khôi phục danh mục này.',
+  'recurring.error.currencyMismatch': 'Tiền tệ của nhóm đã thay đổi. Hãy đóng màn hình này rồi mở lại.',
+  'recurring.error.tooMany': 'Bạn đã đạt số khoản chi định kỳ tối đa. Hãy xóa những khoản không còn cần rồi thử lại (xóa được khoản chi định kỳ chưa từng tạo khoản chi nào).',
+  'recurring.error.inUse': 'Không thể xóa khoản chi định kỳ đã tạo khoản chi. Hãy tạm dừng hoặc đặt tháng kết thúc.',
+  'recurring.error.notFoundRemove': 'Khoản chi định kỳ này đã bị xóa. Hãy đóng màn hình này và kiểm tra danh sách.',
+  'recurring.error.notFound': 'Khoản chi định kỳ này đã bị xóa hoặc không xem được. Hãy đóng màn hình này và kiểm tra danh sách.',
+  'recurring.error.forbidden': 'Bạn không thể thêm hoặc thay đổi khoản chi định kỳ trong nhóm này.',
+  'recurring.error.invalidRequest': 'Không thể {verb}. Vui lòng cập nhật ứng dụng lên phiên bản mới nhất rồi thử lại.',
+  'recurring.error.network': 'Không kết nối được. Nội dung bạn đã nhập vẫn còn. Vui lòng kiểm tra kết nối rồi thử lại.',
+  'recurring.error.serverBusy': 'Máy chủ đang bận. Nội dung bạn đã nhập vẫn còn. Vui lòng đợi một lát rồi thử lại.',
+  'recurring.error.invalidResponse': 'Không xác nhận được kết quả. Nguyên nhân cũng có thể do kết nối mạng, chẳng hạn trang đăng nhập Wi-Fi. Bạn có thể {verb} lại, kết quả sẽ không bị áp dụng hai lần.',
+  'recurring.error.generic': 'Không thể {verb}. Vui lòng đợi một lát rồi thử lại.',
+  'recurring.skipped.title': 'Khoản chi của tháng này sẽ không được tạo',
+  'recurring.skipped.body': 'Nếu cần, hãy tự thêm khoản chi.',
+};

@@ -9,7 +9,10 @@ export function pluralCategory(locale: Locale, n: number): PluralCategory {
   switch (locale) {
     case 'en':
       return n === 1 ? 'one' : 'other';
+    // 日本語・中国語・ベトナム語は、名詞の複数形を持たない（数は `{count}人` のように、数詞と一緒に書く）。
     case 'ja':
+    case 'zh':
+    case 'vi':
       return 'other';
   }
 }

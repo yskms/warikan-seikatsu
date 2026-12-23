@@ -18,6 +18,14 @@ export const PRIVACY_POLICY_URL_EN = 'https://warikan-seikatsu.app/en/privacy-po
 export const TERMS_OF_SERVICE_URL_EN = 'https://warikan-seikatsu.app/en/terms';
 export const CONTACT_URL_EN = 'https://warikan-seikatsu.app/en/contact';
 
+// 中国語（簡体字）・ベトナム語のページ（`worker/public/zh/`・`worker/public/vi/`）。英語と同じく、日本語のページの訳。
+export const PRIVACY_POLICY_URL_ZH = 'https://warikan-seikatsu.app/zh/privacy-policy';
+export const TERMS_OF_SERVICE_URL_ZH = 'https://warikan-seikatsu.app/zh/terms';
+export const CONTACT_URL_ZH = 'https://warikan-seikatsu.app/zh/contact';
+export const PRIVACY_POLICY_URL_VI = 'https://warikan-seikatsu.app/vi/privacy-policy';
+export const TERMS_OF_SERVICE_URL_VI = 'https://warikan-seikatsu.app/vi/terms';
+export const CONTACT_URL_VI = 'https://warikan-seikatsu.app/vi/contact';
+
 export interface LegalUrls {
   privacyPolicy: string;
   termsOfService: string;
@@ -28,6 +36,8 @@ export interface LegalUrls {
 export const LEGAL_URLS: Record<Locale, LegalUrls> = {
   ja: { privacyPolicy: PRIVACY_POLICY_URL, termsOfService: TERMS_OF_SERVICE_URL, contact: CONTACT_URL },
   en: { privacyPolicy: PRIVACY_POLICY_URL_EN, termsOfService: TERMS_OF_SERVICE_URL_EN, contact: CONTACT_URL_EN },
+  zh: { privacyPolicy: PRIVACY_POLICY_URL_ZH, termsOfService: TERMS_OF_SERVICE_URL_ZH, contact: CONTACT_URL_ZH },
+  vi: { privacyPolicy: PRIVACY_POLICY_URL_VI, termsOfService: TERMS_OF_SERVICE_URL_VI, contact: CONTACT_URL_VI },
 };
 
 /** 仮の値（まだ公開していないページ）か。 */

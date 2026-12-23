@@ -5,7 +5,7 @@
 // 文言を作る関数は `src/` にあり、Node のテストから直接動かすため）。言語を決める前（と、テスト）は、日本語。
 // **文言を、モジュールの読み込み時に決めない**（`const LABEL = t(...)` を、関数の外に書かない。読み込みは、言語を
 // 決める前かもしれず、決めたあとに言語が変わっても、古いままになる）。関数の中で `t()` を呼ぶ。
-import { en, ja, type JaMessages, type MessageKey } from './catalog.ts';
+import { en, ja, vi, zh, type JaMessages, type MessageKey } from './catalog.ts';
 import { formatMessage, type Params } from './format.ts';
 import { FORMATS, type Formats } from './formats.ts';
 import { DEFAULT_LOCALE, type Locale } from './locales.ts';
@@ -14,7 +14,7 @@ import type { ParamNames } from './types.ts';
 export type { Locale } from './locales.ts';
 export type { MessageKey } from './catalog.ts';
 
-const CATALOGS: Readonly<Record<Locale, Readonly<Record<MessageKey, string>>>> = { ja, en };
+const CATALOGS: Readonly<Record<Locale, Readonly<Record<MessageKey, string>>>> = { ja, en, zh, vi };
 
 let current: Locale = DEFAULT_LOCALE;
 
@@ -42,8 +42,8 @@ export function formats(): Formats {
   return FORMATS[current];
 }
 
-/** 文を並べるときの区切り（日本語は句点で終わるので、そのまま続ける。英語は、空白を挟む）。 */
-const SENTENCE_SEPARATOR: Readonly<Record<Locale, string>> = { ja: '', en: ' ' };
+/** 文を並べるときの区切り（日本語・中国語は句点で終わるので、そのまま続ける。英語・ベトナム語は、空白を挟む）。 */
+const SENTENCE_SEPARATOR: Readonly<Record<Locale, string>> = { ja: '', en: ' ', zh: '', vi: ' ' };
 
 /**
  * 文を並べて、1つの文言にする（`sentences(失敗の見出し, 理由)`）。**文を `+` や テンプレートで直接つながない**（英語は、

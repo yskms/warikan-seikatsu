@@ -1,4 +1,4 @@
-// 全言語の辞書をまとめる。**日本語（`ja/`）が正本**。キーは、機能ごとのファイルに分け、名前は `機能.名前` にする
+// 全言語の辞書（`ja`・`en`・`zh`・`vi`）をまとめる。**日本語（`ja/`）が正本**。キーは、機能ごとのファイルに分け、名前は `機能.名前` にする
 // （別のファイルとキーがぶつからないようにするため）。足したら、全言語に同じキーを足す（足りない・余分なキーは、型検査で
 // 落ちる）。言語を足す手順は docs/i18n.md。
 import { app as jaApp } from './ja/app.ts';
@@ -37,6 +37,42 @@ import { recurringMessages as enRecurringMessages } from './en/recurringMessages
 import { recurringUi as enRecurringUi } from './en/recurringUi.ts';
 import { settings as enSettings } from './en/settings.ts';
 import { views as enViews } from './en/views.ts';
+import { app as zhApp } from './zh/app.ts';
+import { auth as zhAuth } from './zh/auth.ts';
+import { categoryMessages as zhCategoryMessages } from './zh/categoryMessages.ts';
+import { categoryUi as zhCategoryUi } from './zh/categoryUi.ts';
+import { common as zhCommon } from './zh/common.ts';
+import { errors as zhErrors } from './zh/errors.ts';
+import { expenseUi as zhExpenseUi } from './zh/expenseUi.ts';
+import { forms as zhForms } from './zh/forms.ts';
+import { groupSettingsMessages as zhGroupSettingsMessages } from './zh/groupSettingsMessages.ts';
+import { home as zhHome } from './zh/home.ts';
+import { homeUi as zhHomeUi } from './zh/homeUi.ts';
+import { membersUi as zhMembersUi } from './zh/membersUi.ts';
+import { messages as zhMessages } from './zh/messages.ts';
+import { misc as zhMisc } from './zh/misc.ts';
+import { recurringMessages as zhRecurringMessages } from './zh/recurringMessages.ts';
+import { recurringUi as zhRecurringUi } from './zh/recurringUi.ts';
+import { settings as zhSettings } from './zh/settings.ts';
+import { views as zhViews } from './zh/views.ts';
+import { app as viApp } from './vi/app.ts';
+import { auth as viAuth } from './vi/auth.ts';
+import { categoryMessages as viCategoryMessages } from './vi/categoryMessages.ts';
+import { categoryUi as viCategoryUi } from './vi/categoryUi.ts';
+import { common as viCommon } from './vi/common.ts';
+import { errors as viErrors } from './vi/errors.ts';
+import { expenseUi as viExpenseUi } from './vi/expenseUi.ts';
+import { forms as viForms } from './vi/forms.ts';
+import { groupSettingsMessages as viGroupSettingsMessages } from './vi/groupSettingsMessages.ts';
+import { home as viHome } from './vi/home.ts';
+import { homeUi as viHomeUi } from './vi/homeUi.ts';
+import { membersUi as viMembersUi } from './vi/membersUi.ts';
+import { messages as viMessages } from './vi/messages.ts';
+import { misc as viMisc } from './vi/misc.ts';
+import { recurringMessages as viRecurringMessages } from './vi/recurringMessages.ts';
+import { recurringUi as viRecurringUi } from './vi/recurringUi.ts';
+import { settings as viSettings } from './vi/settings.ts';
+import { views as viViews } from './vi/views.ts';
 
 export const ja = {
   ...jaCommon,
@@ -81,4 +117,46 @@ export const en: Record<MessageKey, string> = {
   ...enCategoryUi,
   ...enRecurringUi,
   ...enMembersUi,
+};
+
+export const zh: Record<MessageKey, string> = {
+  ...zhCommon,
+  ...zhErrors,
+  ...zhAuth,
+  ...zhMessages,
+  ...zhCategoryMessages,
+  ...zhRecurringMessages,
+  ...zhGroupSettingsMessages,
+  ...zhHome,
+  ...zhViews,
+  ...zhForms,
+  ...zhMisc,
+  ...zhApp,
+  ...zhHomeUi,
+  ...zhSettings,
+  ...zhExpenseUi,
+  ...zhCategoryUi,
+  ...zhRecurringUi,
+  ...zhMembersUi,
+};
+
+export const vi: Record<MessageKey, string> = {
+  ...viCommon,
+  ...viErrors,
+  ...viAuth,
+  ...viMessages,
+  ...viCategoryMessages,
+  ...viRecurringMessages,
+  ...viGroupSettingsMessages,
+  ...viHome,
+  ...viViews,
+  ...viForms,
+  ...viMisc,
+  ...viApp,
+  ...viHomeUi,
+  ...viSettings,
+  ...viExpenseUi,
+  ...viCategoryUi,
+  ...viRecurringUi,
+  ...viMembersUi,
 };

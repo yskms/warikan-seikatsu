@@ -1,0 +1,33 @@
+import type { Translation } from '../types.ts';
+import type { recurringMessages as ja } from '../ja/recurringMessages.ts';
+
+export const recurringMessages: Translation<typeof ja> = {
+  'recurring.createdButNotUpdated': '固定支出已登记，但你修改的内容未能应用。',
+  'recurring.verb.remove': '删除',
+  'recurring.verb.pause': '暂停',
+  'recurring.verb.resume': '恢复',
+  'recurring.verb.save': '保存',
+  'recurring.verb.pauseRetry': '暂停',
+  'recurring.error.conflictClose': '其他成员已做了更新。请关闭此页面，到固定支出列表中确认状态。',
+  'recurring.error.conflict': '其他成员已做了更新。请再次{verb}。',
+  'recurring.error.memberUnnamed': '无法使用的成员',
+  'recurring.error.memberNamed': '{name}',
+  'recurring.error.memberAsPayerAndSplit': '{who}不能作为付款人，也不能参与分摊。请更改付款人和分摊方式。',
+  'recurring.error.memberAsPayer': '{who}不能作为付款人。请重新选择付款人。',
+  'recurring.error.memberUnnamedInSplit': '分摊对象中包含无法使用的成员。请更改分摊方式。',
+  'recurring.error.memberNamedInSplit': '{name}不能参与分摊。请更改分摊方式。',
+  'recurring.error.categoryNotAvailable': '这个类别已停用。请选择其他类别，或将该类别恢复使用。',
+  'recurring.error.currencyMismatch': '群组的货币已经改变。请关闭此页面后重新打开。',
+  'recurring.error.tooMany': '固定支出的数量已达上限。请删除不再需要的固定支出后重试（从未生成过支出的固定支出可以删除）。',
+  'recurring.error.inUse': '已生成过支出的固定支出无法删除。请选择“暂停”或设定结束月份。',
+  'recurring.error.notFoundRemove': '这笔固定支出已被删除。请关闭此页面，到列表中确认。',
+  'recurring.error.notFound': '这笔固定支出已被删除，或无法查看。请关闭此页面，到列表中确认。',
+  'recurring.error.forbidden': '你无法在这个群组中添加或更改固定支出。',
+  'recurring.error.invalidRequest': '无法{verb}。请将 App 更新到最新版本后重试。',
+  'recurring.error.network': '无法连接网络。你输入的内容还在。请在信号良好的地方重试。',
+  'recurring.error.serverBusy': '服务器当前繁忙。你输入的内容还在。请稍后再试。',
+  'recurring.error.invalidResponse': '无法确认结果。也可能是网络环境导致的，例如 Wi-Fi 的认证页面。再次{verb}也不会重复生效。',
+  'recurring.error.generic': '无法{verb}。请稍后再试。',
+  'recurring.skipped.title': '本月的支出不会生成',
+  'recurring.skipped.body': '如有需要，请手动添加这笔支出。',
+};

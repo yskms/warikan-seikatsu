@@ -3,7 +3,9 @@
 // 言語を足す手順は docs/i18n.md。足すときは、ここ・`plural.ts`・`catalog.ts`・`app.json` の
 // `expo-localization` の `supportedLocales` を揃える。
 
-export const SUPPORTED_LOCALES = ['ja', 'en'] as const;
+// `zh` は**簡体字**（`zh-Hans`）。繁体字（`zh-Hant`。台湾・香港・マカオ）は対応していない（`pickLocale` が、繁体字の端末を `zh` に
+// しない。将来、繁体字を足すときは `zh-Hant` として別に足す）。
+export const SUPPORTED_LOCALES = ['ja', 'en', 'zh', 'vi'] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 /**
@@ -24,10 +26,27 @@ export interface DeviceLocale {
   languageTag: string;
   /** 地域（`JP` など）。`expo-localization` の `regionCode`。無くてもよい（テスト・取れない端末） */
   regionCode?: string | null;
+  /** 文字体系（`Hans`・`Hant`）。`expo-localization` の `languageScriptCode`。中国語の簡体字・繁体字の見分けに使う。無くてもよい */
+  languageScriptCode?: string | null;
 }
 
 function isSupported(code: string): code is Locale {
   return (SUPPORTED_LOCALES as readonly string[]).includes(code);
+}
+
+/** 繁体字を使う地域（文字体系が分からないときの判定。`zh-TW`・`zh-HK`・`zh-MO`。Androidは、文字体系を返さないことがある）。 */
+const TRADITIONAL_REGIONS: readonly string[] = ['TW', 'HK', 'MO'];
+
+/**
+ * 中国語の端末が、簡体字か。文字体系（`Hans`・`Hant`）が分かれば、それで決める。無ければ、言語タグの中の文字体系（`zh-Hant-TW`）、
+ * それも無ければ地域（台湾・香港・マカオは繁体字、それ以外は簡体字）。繁体字の端末の画面を、簡体字にしない（読めても、
+ * 利用者が選んだ表記ではない）ので、そのときは、対応していない言語として、次の言語か、予備の言語へ進む。
+ */
+function isSimplifiedChinese(entry: DeviceLocale): boolean {
+  const script = entry.languageScriptCode ?? entry.languageTag.split(/[-_]/).find((part) => /^(hans|hant)$/i.test(part));
+  if (script !== undefined && script !== null) return script.toLowerCase() === 'hans';
+  const region = entry.regionCode?.toUpperCase() ?? entry.languageTag.split(/[-_]/)[1]?.toUpperCase();
+  return region === undefined || !TRADITIONAL_REGIONS.includes(region);
 }
 
 /**
@@ -37,6 +56,10 @@ function isSupported(code: string): code is Locale {
 export function pickLocale(preferred: readonly DeviceLocale[]): Locale {
   for (const entry of preferred) {
     const code = (entry.languageCode ?? entry.languageTag.split(/[-_]/)[0] ?? '').toLowerCase();
+    if (code === 'zh') {
+      if (isSimplifiedChinese(entry)) return 'zh';
+      continue;
+    }
     if (isSupported(code)) return code;
   }
   return preferred.some((entry) => entry.regionCode?.toUpperCase() === JAPAN_REGION) ? 'ja' : FALLBACK_LOCALE;

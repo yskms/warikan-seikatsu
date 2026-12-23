@@ -16,6 +16,7 @@ import {
   MEMBER_COLORS,
 } from './group.ts';
 import { setLocale } from '../i18n/index.ts';
+import { SUPPORTED_LOCALES } from '../i18n/locales.ts';
 
 const workerFile = (name: string) => readFileSync(new URL(`../../worker/src/${name}`, import.meta.url), 'utf8');
 
@@ -81,7 +82,7 @@ describe('通貨の名前と初期値（言語ごと）', () => {
 
   it('選べる通貨の全件が、全言語で、空でない名前を持つ（辞書の足し忘れが、実行時に落ちない）', () => {
     try {
-      for (const locale of ['ja', 'en'] as const) {
+      for (const locale of SUPPORTED_LOCALES) {
         setLocale(locale);
         for (const currency of CURRENCIES) {
           const name = currencyName(currency.code);

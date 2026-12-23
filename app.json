@@ -36,7 +36,9 @@
     },
     "locales": {
       "ja": "./locales/ja.json",
-      "en": "./locales/en.json"
+      "en": "./locales/en.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "vi": "./locales/vi.json"
     },
     "plugins": [
       [
@@ -50,7 +52,7 @@
       "expo-router",
       "expo-apple-authentication",
       ["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
-      ["expo-localization", { "supportedLocales": { "ios": ["ja", "en"], "android": ["ja", "en"] } }]
+      ["expo-localization", { "supportedLocales": { "ios": ["ja", "en", "zh-Hans", "vi"], "android": ["ja", "en", "zh-Hans", "vi"] } }]
     ],
     "owner": "yskms",
     "extra": {
