@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bạn được mời vào わりかん生活 (Warikan Life)</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Bạn được mời vào <span lang="ja">わりかん生活</span></h1>
+
+      <p id="invalid" class="note" hidden>
+        URL này không đúng định dạng. Hãy nhờ người đã mời bạn gửi lại URL.
+      </p>
+
+      <div id="content">
+        <p class="lead">Bạn đã được mời vào một nhóm.</p>
+
+        <p>
+          <span lang="ja">わりかん生活</span> (Warikan Life) là ứng dụng dành cho những người sống cùng nhau. Ứng dụng chia chi phí sinh hoạt chung theo tỷ lệ bạn đặt và thanh toán mỗi tháng.
+          Bạn có thể tham gia nhóm từ URL này.
+        </p>
+
+        <h2>Nếu bạn chưa có ứng dụng</h2>
+        <p>
+          Hãy cài ứng dụng từ một trong các biểu tượng bên dưới.
+          Sau khi cài, hãy mở lại URL này và đăng nhập. Một màn hình sẽ hỏi bạn xác nhận tham gia.
+        </p>
+        <!-- 行き先は、ストアの掲載ページ。App Store は、国を含まない形（利用者のストアの国へ移る）。トークンを含むこのURLは、リファラーに載せない。
+             バッジは、各社の公式の画像（英語版）を、加工せずに置いている（badge-app-store-en.svg・badge-google-play-en.png）。 -->
+        <p id="install" class="store-badges">
+          <a href="https://apps.apple.com/app/id6839769283" rel="noopener noreferrer"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Tải xuống trên App Store" width="162" height="54" /></a>
+          <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener noreferrer"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Tải ứng dụng trên Google Play" width="181" height="70" /></a>
+        </p>
+        <p class="muted small">App Store là nhãn hiệu dịch vụ của Apple Inc. Google Play và logo Google Play là nhãn hiệu của Google LLC.</p>
+
+        <h2>Nếu bạn đã có ứng dụng</h2>
+        <p>Nhấn nút bên dưới để mở ứng dụng. Một màn hình sẽ hỏi bạn xác nhận tham gia. Nút này không có tác dụng trên thiết bị chưa cài ứng dụng.</p>
+        <a id="open-app" class="button secondary" href="warikan-seikatsu://invite" hidden>Mở trong ứng dụng</a>
+        <!-- 読み上げ（VoiceOverなど）に伝わるよう、role="status" の欄は、最初から置いておき、中の文だけを出し入れする。 -->
+        <div role="status">
+          <p id="open-failed" class="note" hidden>
+            Nếu ứng dụng không mở, có thể bạn chưa cài ứng dụng hoặc đang dùng phiên bản cũ. <a href="#install">Đến các biểu tượng cài đặt và cập nhật</a>
+          </p>
+        </div>
+
+        <div class="note">
+          <p class="muted">
+            Chỉ người được mời mới dùng được URL này. Vui lòng không chuyển tiếp cho người khác.
+            URL chỉ dùng được một lần và hết hạn sau 3 ngày kể từ khi được tạo.
+          </p>
+        </div>
+      </div>
+
+      <script src="/invite.js"></script>
+    </main>
+  </body>
+</html>

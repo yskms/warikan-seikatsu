@@ -51,7 +51,7 @@ function isSelectableCurrency(value: unknown): value is string {
 }
 
 /**
- * 作成の本文: `{ id?, name, displayName, currencyCode?, timezone, language? }`。通貨の初期値は日本円（2章）。`language`（`ja`・`en`）は、
+ * 作成の本文: `{ id?, name, displayName, currencyCode?, timezone, language? }`。通貨の初期値は日本円（2章）。`language`（`ja`・`en`・`zh`・`vi`）は、
  * 初期の費目の名前の言語で、送らなければ日本語。
  * 名前は1〜30文字、表示名は1〜20文字（どちらも前後の空白を落とす。コードポイントで数える）。
  */

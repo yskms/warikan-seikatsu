@@ -52,6 +52,8 @@ export const DEFAULT_CATEGORIES = [
 export const DEFAULT_CATEGORY_NAMES: Readonly<Record<Language, readonly string[]>> = {
   ja: DEFAULT_CATEGORIES.map((category) => category.name),
   en: ['Rent', 'Groceries', 'Household items', 'Utilities', 'Dining out', 'Phone & internet', 'Other'],
+  zh: ['房租', '伙食', '日用品', '水电燃气', '外出就餐', '话费网费', '其他'],
+  vi: ['Tiền thuê nhà', 'Ăn uống', 'Đồ dùng gia đình', 'Điện nước, gas', 'Ăn ngoài', 'Điện thoại & mạng', 'Khác'],
 };
 
 /** 新しいグループの初期の費目（その言語の名前）。 */

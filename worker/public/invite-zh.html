@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>邀请你加入 わりかん生活（Warikan Life）</title>
+    <link rel="stylesheet" href="/site.css" />
+  </head>
+  <body>
+    <main>
+      <h1>邀请你加入 <span lang="ja">わりかん生活</span></h1>
+
+      <p id="invalid" class="note" hidden>
+        这个 URL 的格式不正确。请让邀请你的人重新发送 URL。
+      </p>
+
+      <div id="content">
+        <p class="lead">你收到了加入群组的邀请。</p>
+
+        <p>
+          <span lang="ja">わりかん生活</span>（Warikan Life）是为一起生活的人准备的 App，按设定的比例分摊共同的生活费，并按月结算。
+          你可以通过这个 URL 加入群组。
+        </p>
+
+        <h2>还没有安装 App</h2>
+        <p>
+          请从下方的徽标安装 App。
+          安装后，请再次打开这个 URL 并登录。随后会出现确认加入的页面。
+        </p>
+        <!-- 行き先は、ストアの掲載ページ。App Store は、国を含まない形（利用者のストアの国へ移る）。トークンを含むこのURLは、リファラーに載せない。
+             バッジは、各社の公式の画像（英語版）を、加工せずに置いている（badge-app-store-en.svg・badge-google-play-en.png）。 -->
+        <p id="install" class="store-badges">
+          <a href="https://apps.apple.com/app/id6839769283" rel="noopener noreferrer"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="在 App Store 下载" width="162" height="54" /></a>
+          <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener noreferrer"><img class="badge-google-play" src="/badge-google-play-en.png" alt="在 Google Play 获取" width="181" height="70" /></a>
+        </p>
+        <p class="muted small">App Store 是 Apple Inc. 的服务标志。Google Play 和 Google Play 徽标是 Google LLC 的商标。</p>
+
+        <h2>已经安装了 App</h2>
+        <p>点按下方的按钮打开 App。随后会出现确认加入的页面。在没有安装 App 的设备上，点按后不会有任何反应。</p>
+        <a id="open-app" class="button secondary" href="warikan-seikatsu://invite" hidden>在 App 中打开</a>
+        <!-- 読み上げ（VoiceOverなど）に伝わるよう、role="status" の欄は、最初から置いておき、中の文だけを出し入れする。 -->
+        <div role="status">
+          <p id="open-failed" class="note" hidden>
+            如果 App 没有打开，可能是尚未安装，或者是旧版本。<a href="#install">前往安装和更新的徽标</a>
+          </p>
+        </div>
+
+        <div class="note">
+          <p class="muted">
+            只有被邀请的人可以使用这个 URL。请不要转发给其他人。
+            它只能使用一次，并在发出后 3 天失效。
+          </p>
+        </div>
+      </div>
+
+      <script src="/invite.js"></script>
+    </main>
+  </body>
+</html>

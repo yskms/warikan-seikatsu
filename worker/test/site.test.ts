@@ -29,15 +29,22 @@ const app = JSON.parse(readFileSync(path.join(workerDir, '..', 'app.json'), 'utf
 const TOKEN = 'A'.repeat(43);
 const INVITE_HTML = '<!doctype html><title>invite</title>';
 const INVITE_HTML_EN = '<!doctype html><title>invite-en</title>';
+const INVITE_HTML_ZH = '<!doctype html><title>invite-zh</title>';
+const INVITE_HTML_VI = '<!doctype html><title>invite-vi</title>';
+const INVITE_BODIES: Record<string, string> = {
+  '/invite-en': INVITE_HTML_EN,
+  '/invite-zh': INVITE_HTML_ZH,
+  '/invite-vi': INVITE_HTML_VI,
+};
 
-/** `ASSETS` の偽物。`/invite`（日本語）・`/invite-en`（英語）だけ、案内ページを返す。 */
+/** `ASSETS` の偽物。`/invite`（日本語）・`/invite-en`（英語）・`/invite-zh`（中国語）・`/invite-vi`（ベトナム語）だけ、案内ページを返す。 */
 function fakeAssets(options: { ok?: boolean } = {}) {
   const requested: string[] = [];
   const assets = {
     async fetch(request: Request): Promise<Response> {
       requested.push(new URL(request.url).pathname);
       if (options.ok === false) return new Response('missing', { status: 404 });
-      const body = new URL(request.url).pathname === '/invite-en' ? INVITE_HTML_EN : INVITE_HTML;
+      const body = INVITE_BODIES[new URL(request.url).pathname] ?? INVITE_HTML;
       return new Response(body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   } as unknown as Fetcher;
@@ -78,12 +85,17 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
   it('対応する言語が無い・ヘッダーが無いときは、日本からのアクセス（request.cf.country が JP）なら日本語、それ以外は英語', async () => {
     const cases: Array<[string | undefined, string | undefined, string]> = [
       [undefined, 'JP', '/invite'],
-      ['zh-CN,zh;q=0.9', 'JP', '/invite'],
-      ['zh-CN,zh;q=0.9', 'CN', '/invite-en'],
+      ['fr-FR,fr;q=0.9', 'JP', '/invite'],
+      ['fr-FR,fr;q=0.9', 'FR', '/invite-en'],
+      // 繁体字は、簡体字のページにしない（対応していない言語として、国で決める）。
+      ['zh-TW,zh;q=0.9', 'JP', '/invite'],
+      ['zh-TW,zh;q=0.9', 'TW', '/invite-en'],
       [undefined, undefined, '/invite-en'],
       // 対応する言語があれば、国より、そちら。
       ['en-US,en;q=0.9', 'JP', '/invite-en'],
       ['ja', 'US', '/invite'],
+      ['zh-CN,zh;q=0.9', 'JP', '/invite-zh'],
+      ['vi-VN,vi;q=0.9', 'JP', '/invite-vi'],
     ];
     for (const [header, country, asset] of cases) {
       const { assets, requested } = fakeAssets();
@@ -94,13 +106,20 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     }
   });
 
-  it('ブラウザの言語（Accept-Language）で、日本語か英語の案内ページを返す。英語・対応していない言語・ヘッダー無しは英語', async () => {
+  it('ブラウザの言語（Accept-Language）で、日本語・英語・中国語（簡体字）・ベトナム語の案内ページを返す。対応していない言語・ヘッダー無しは英語', async () => {
     const cases: Array<[string | undefined, string, string]> = [
       ['ja', INVITE_HTML, '/invite'],
       ['ja-JP,ja;q=0.9,en;q=0.8', INVITE_HTML, '/invite'],
       ['en-US,en;q=0.9,ja;q=0.8', INVITE_HTML_EN, '/invite-en'],
       ['fr-FR,fr;q=0.9', INVITE_HTML_EN, '/invite-en'],
       [undefined, INVITE_HTML_EN, '/invite-en'],
+      ['zh-CN,zh;q=0.9,en;q=0.8', INVITE_HTML_ZH, '/invite-zh'],
+      ['zh-Hans-SG', INVITE_HTML_ZH, '/invite-zh'],
+      ['zh', INVITE_HTML_ZH, '/invite-zh'],
+      ['zh-Hant-TW,en;q=0.5', INVITE_HTML_EN, '/invite-en'],
+      ['zh-TW,zh;q=0.9,vi;q=0.5', INVITE_HTML_VI, '/invite-vi'],
+      ['zh-HK', INVITE_HTML_EN, '/invite-en'],
+      ['vi-VN,vi;q=0.9,en;q=0.8', INVITE_HTML_VI, '/invite-vi'],
     ];
     for (const [header, html, asset] of cases) {
       const { assets, requested } = fakeAssets();
@@ -125,8 +144,29 @@ describe('招待URLの案内ページ（/invite/<トークン>）', () => {
     assert.equal(pickLanguage('*'), 'en');
     // 対応する言語が無いときだけ、国（日本）が効く。
     assert.equal(pickLanguage(null, 'JP'), 'ja');
-    assert.equal(pickLanguage('zh-CN', 'jp'), 'ja');
-    assert.equal(pickLanguage('zh-CN', 'CN'), 'en');
+    assert.equal(pickLanguage('fr', 'jp'), 'ja');
+    assert.equal(pickLanguage('fr', 'FR'), 'en');
+    // 中国語は簡体字だけ。繁体字（zh-Hant・zh-TW・zh-HK・zh-MO）は、対応していない言語と同じ（次の候補、無ければ国）。
+    assert.equal(pickLanguage('zh-CN'), 'zh');
+    assert.equal(pickLanguage('zh'), 'zh');
+    assert.equal(pickLanguage('zh-Hans'), 'zh');
+    assert.equal(pickLanguage('zh-Hans-TW'), 'zh');
+    assert.equal(pickLanguage('zh-SG'), 'zh');
+    assert.equal(pickLanguage('zh-Hant'), 'en');
+    assert.equal(pickLanguage('zh-TW'), 'en');
+    assert.equal(pickLanguage('zh-HK'), 'en');
+    assert.equal(pickLanguage('zh-MO'), 'en');
+    assert.equal(pickLanguage('zh-Hant-TW', 'JP'), 'ja');
+    assert.equal(pickLanguage('zh-TW, vi;q=0.5'), 'vi');
+    // 台湾のブラウザの既定（`zh-TW,zh;q=0.9,...`）。繁体字の利用者に、字体を指定しない `zh` で、簡体字を見せない。
+    assert.equal(pickLanguage('zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7'), 'en');
+    assert.equal(pickLanguage('zh-TW,zh;q=0.9', 'JP'), 'ja');
+    assert.equal(pickLanguage('zh-Hant,zh;q=0.9'), 'en');
+    assert.equal(pickLanguage('zh-CN,zh;q=0.9,zh-TW;q=0.5'), 'zh');
+    assert.equal(pickLanguage('zh-TW;q=0.5,zh-CN;q=0.9'), 'zh');
+    assert.equal(pickLanguage('zh-CN', 'jp'), 'zh');
+    assert.equal(pickLanguage('vi'), 'vi');
+    assert.equal(pickLanguage('vi-VN,vi;q=0.9'), 'vi');
     assert.equal(pickLanguage('en-US', 'JP'), 'en');
     assert.equal(pickLanguage('ja', 'US'), 'ja');
     // 同じ品質値なら、先に書いてあるほう。
@@ -223,8 +263,16 @@ describe('worker/public/（静的アセット）', () => {
     'en/privacy-policy.html',
     'en/terms.html',
     'en/contact.html',
+    'zh/privacy-policy.html',
+    'zh/terms.html',
+    'zh/contact.html',
+    'vi/privacy-policy.html',
+    'vi/terms.html',
+    'vi/contact.html',
     'invite.html',
     'invite-en.html',
+    'invite-zh.html',
+    'invite-vi.html',
   ];
   // 公開のURLのパス → ページのファイル（`/en/` は、Workersの静的アセットが `en/index.html` を返す）。
   const routes = new Map<string, string>([
@@ -236,6 +284,12 @@ describe('worker/public/（静的アセット）', () => {
     ['/en/privacy-policy', 'en/privacy-policy.html'],
     ['/en/terms', 'en/terms.html'],
     ['/en/contact', 'en/contact.html'],
+    ['/zh/privacy-policy', 'zh/privacy-policy.html'],
+    ['/zh/terms', 'zh/terms.html'],
+    ['/zh/contact', 'zh/contact.html'],
+    ['/vi/privacy-policy', 'vi/privacy-policy.html'],
+    ['/vi/terms', 'vi/terms.html'],
+    ['/vi/contact', 'vi/contact.html'],
   ]);
   const read = (file: string) => readFileSync(path.join(publicDir, file), 'utf8');
   /** 本番のドメインの絶対URLが、公開のページ・ファイルを指すこと（アンカーは、ページにあること）。 */
@@ -315,6 +369,12 @@ describe('worker/public/（静的アセット）', () => {
       ['PRIVACY_POLICY_URL_EN', 'en/privacy-policy.html'],
       ['TERMS_OF_SERVICE_URL_EN', 'en/terms.html'],
       ['CONTACT_URL_EN', 'en/contact.html'],
+      ['PRIVACY_POLICY_URL_ZH', 'zh/privacy-policy.html'],
+      ['TERMS_OF_SERVICE_URL_ZH', 'zh/terms.html'],
+      ['CONTACT_URL_ZH', 'zh/contact.html'],
+      ['PRIVACY_POLICY_URL_VI', 'vi/privacy-policy.html'],
+      ['TERMS_OF_SERVICE_URL_VI', 'vi/terms.html'],
+      ['CONTACT_URL_VI', 'vi/contact.html'],
     ] as const) {
       const url = new RegExp(`export const ${name} = '([^']*)';`).exec(source)?.[1];
       assert.ok(url, name);
@@ -324,23 +384,39 @@ describe('worker/public/（静的アセット）', () => {
     }
   });
 
-  it('法務ページ: 日本語と英語が、互いに hreflang で結ばれ、canonical が自分のURL。英語は、日本語版が原文であることを書き、言語の切り替えのリンクがある', () => {
+  // 法務ページは、言語ごとに同じ3つ（ja は直下、ほかは言語のフォルダ）。足りない言語を、英語で代用しない（docs/i18n.md）。
+  const LEGAL_LANGUAGES = [
+    { code: 'ja', hreflang: 'ja', dir: '', label: '日本語' },
+    { code: 'en', hreflang: 'en', dir: 'en/', label: 'English' },
+    { code: 'zh', hreflang: 'zh-Hans', dir: 'zh/', label: '简体中文' },
+    { code: 'vi', hreflang: 'vi', dir: 'vi/', label: 'Tiếng Việt' },
+  ] as const;
+
+  it('法務ページ: 日本語・英語・中国語（簡体字）・ベトナム語が、互いに hreflang で結ばれ、canonical が自分のURL。日本語版が原文であることを書き、言語の切り替えのリンクがある', () => {
     for (const name of ['privacy-policy', 'terms', 'contact']) {
-      const ja = read(`${name}.html`);
-      const en = read(`en/${name}.html`);
-      assert.ok(ja.includes('<html lang="ja">') && en.includes('<html lang="en">'), name);
-      assert.ok(ja.includes(`<link rel="canonical" href="https://warikan-seikatsu.app/${name}" />`), `${name}: ja canonical`);
-      assert.ok(en.includes(`<link rel="canonical" href="https://warikan-seikatsu.app/en/${name}" />`), `${name}: en canonical`);
-      for (const html of [ja, en]) {
-        assert.ok(html.includes(`<link rel="alternate" hreflang="ja" href="https://warikan-seikatsu.app/${name}" />`), name);
-        assert.ok(html.includes(`<link rel="alternate" hreflang="en" href="https://warikan-seikatsu.app/en/${name}" />`), name);
+      for (const self of LEGAL_LANGUAGES) {
+        const html = read(`${self.dir}${name}.html`);
+        assert.ok(html.includes(`<html lang="${self.hreflang}">`), `${self.dir}${name}: lang`);
+        assert.ok(html.includes(`<link rel="canonical" href="https://warikan-seikatsu.app/${self.dir}${name}" />`), `${self.dir}${name}: canonical`);
+        for (const other of LEGAL_LANGUAGES) {
+          assert.ok(
+            html.includes(`<link rel="alternate" hreflang="${other.hreflang}" href="https://warikan-seikatsu.app/${other.dir}${name}" />`),
+            `${self.dir}${name}: hreflang ${other.hreflang}`,
+          );
+          if (other === self) continue;
+          // 自分以外の言語へのリンクが、すべてある（言語の切り替え）。
+          assert.ok(
+            html.includes(`<a href="/${other.dir}${name}" hreflang="${other.hreflang}" lang="${other.hreflang}">${other.label}</a>`),
+            `${self.dir}${name}: ${other.label} へのリンク`,
+          );
+        }
       }
-      assert.ok(ja.includes(`<a href="/en/${name}" hreflang="en" lang="en">English</a>`), `${name}: 日本語版から英語版へ`);
-      assert.ok(en.includes(`<a href="/${name}" hreflang="ja" lang="ja">日本語</a>`), `${name}: 英語版から日本語版へ`);
     }
-    // 英語版は、日本語版の訳。食い違ったときは、日本語版が優先される（利用者の判断で変えうる。docs/i18n.md）。
+    // 訳は、日本語版の訳。食い違ったときは、日本語版が優先される（利用者の判断で変えうる。docs/i18n.md）。
     for (const name of ['privacy-policy', 'terms']) {
       assert.match(read(`en/${name}.html`), /Japanese (?:version|text)/i, name);
+      assert.match(read(`zh/${name}.html`), /以日语版为准/, name);
+      assert.match(read(`vi/${name}.html`), /bản tiếng Nhật được ưu tiên/, name);
     }
   });
 
@@ -348,7 +424,8 @@ describe('worker/public/（静的アセット）', () => {
     for (const name of ['privacy-policy', 'terms', 'contact']) {
       const body = /<body>([\s\S]*)<\/body>/.exec(read(`en/${name}.html`))?.[1];
       assert.ok(body, name);
-      const rest = body.replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
+      // 言語の切り替えのリンク（日本語・簡体字）は、それぞれの言語の宣言がある要素の中。
+      const rest = body.replace(/<(\w+)\b[^>]*\slang="(?:ja|zh-Hans)"[^>]*>[^<]*<\/\1>/g, '');
       assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/, name);
     }
     for (const page of ['en/contact.html', 'en/privacy-policy.html']) {
@@ -357,6 +434,45 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(read('en/privacy-policy.html'), /id="contact-info"/);
     assert.match(read('en/privacy-policy.html'), /id="account-deletion"/);
     assert.match(read('en/privacy-policy.html'), /outside Japan/);
+  });
+
+  it('中国語（簡体字）・ベトナム語の法務ページ: 文字の混入が無く、お問い合わせの窓口・アカウント削除のアンカー・「日本の外のサーバー」に当たる記述が、日本語版と同じようにある。名前は「Warikan Life」', () => {
+    for (const [dir, other] of [
+      ['zh', /[぀-ヿ]|[ĂăÂâÊêÔôƠơƯưĐđ]/],
+      ['vi', /[぀-ヿ㐀-鿿]/],
+    ] as const) {
+      for (const name of ['privacy-policy', 'terms', 'contact']) {
+        const file = `${dir}/${name}.html`;
+        const body = /<body>([\s\S]*)<\/body>/.exec(read(file))?.[1];
+        assert.ok(body, file);
+        // 別の言語の宣言がある要素（言語の切り替えのリンク）は除く。
+        const rest = body.replace(/<(\w+)\b[^>]*\slang="(?:ja|en|zh-Hans|vi)"[^>]*>[^<]*<\/\1>/g, '');
+        assert.doesNotMatch(rest, other, `${file}: 別の言語の文字が混じっている`);
+        assert.doesNotMatch(rest, /あなた|ご利用ください/, file);
+        assert.match(read(file), /Warikan Life/, file);
+        assert.doesNotMatch(read(file), /Warikan Seikatsu/, `${file}: ローマ字の名前は、識別子だけに使う`);
+      }
+      for (const page of [`${dir}/contact.html`, `${dir}/privacy-policy.html`]) {
+        assert.match(read(page), /mailto:support@warikan-seikatsu\.app/, page);
+      }
+      assert.match(read(`${dir}/privacy-policy.html`), /id="contact-info"/);
+      assert.match(read(`${dir}/privacy-policy.html`), /id="account-deletion"/);
+    }
+    assert.match(read('zh/privacy-policy.html'), /日本境外/);
+    assert.match(read('zh/privacy-policy.html'), /已删除的用户/);
+    assert.match(read('vi/privacy-policy.html'), /bên ngoài Nhật Bản/);
+    assert.match(read('vi/privacy-policy.html'), /Người dùng đã xóa/);
+    // 日本語版と同じ手順・約束事（ログイン状態の値の期限、招待の使い捨てと期限、削除前に支出を直すこと）。
+    for (const [file, pattern] of [
+      ['zh/privacy-policy.html', /约 90 天/],
+      ['vi/privacy-policy.html', /khoảng 90 ngày/],
+      ['zh/privacy-policy.html', /3 天/],
+      ['vi/privacy-policy.html', /3 ngày/],
+      ['zh/privacy-policy.html', /请在删除账号之前，编辑或删除那笔支出/],
+      ['vi/privacy-policy.html', /hãy sửa hoặc xóa khoản chi đó trước khi xóa tài khoản/],
+    ] as const) {
+      assert.match(read(file), pattern, file);
+    }
   });
 
   it('お問い合わせの窓口（メール）が、お問い合わせ・プライバシーポリシーに載っている', () => {
@@ -632,6 +748,8 @@ describe('worker/public/（静的アセット）', () => {
     });
   });
 
+  const INVITE_PAGES = ['invite.html', 'invite-en.html', 'invite-zh.html', 'invite-vi.html'] as const;
+
   it('sitemap.xml・robots.txt: sitemap は公開のページだけを指し、robots.txt が sitemap を案内する。招待URLのクロールは止めない（noindex を読ませる）', () => {
     const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]!);
     assert.deepEqual(urls, [
@@ -643,6 +761,12 @@ describe('worker/public/（静的アセット）', () => {
       'https://warikan-seikatsu.app/en/privacy-policy',
       'https://warikan-seikatsu.app/en/terms',
       'https://warikan-seikatsu.app/en/contact',
+      'https://warikan-seikatsu.app/zh/privacy-policy',
+      'https://warikan-seikatsu.app/zh/terms',
+      'https://warikan-seikatsu.app/zh/contact',
+      'https://warikan-seikatsu.app/vi/privacy-policy',
+      'https://warikan-seikatsu.app/vi/terms',
+      'https://warikan-seikatsu.app/vi/contact',
     ]);
     for (const url of urls) assertSiteUrl(url, 'sitemap.xml');
     const robots = read('robots.txt');
@@ -650,7 +774,7 @@ describe('worker/public/（静的アセット）', () => {
     // 招待のURLは、トークンを含む。検索に出さないのは、noindex（ページの meta と、応答の X-Robots-Tag）で行う。
     // robots.txt でクロールを禁止すると、検索エンジンが noindex を読めず、外部にリンクされたとき、URLだけが載ることがある。
     assert.doesNotMatch(robots, /invite/i);
-    for (const page of ['invite.html', 'invite-en.html']) {
+    for (const page of INVITE_PAGES) {
       assert.match(read(page), /<meta name="robots" content="noindex" \/>/, page);
     }
   });
@@ -689,10 +813,12 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(body, /<span lang="ja">わりかん生活<\/span>/);
   });
 
-  it('招待の案内ページ（日本語・英語）: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {
+  it('招待の案内ページ（日本語・英語・中国語・ベトナム語）: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {
     for (const [page, signIn] of [
       ['invite.html', /サインインすると、参加の確認の画面が出ます/],
       ['invite-en.html', /sign in\. A screen will ask you to confirm joining/],
+      ['invite-zh.html', /并登录。随后会出现确认加入的页面/],
+      ['invite-vi.html', /đăng nhập\. Một màn hình sẽ hỏi bạn xác nhận tham gia/],
     ] as const) {
       const html = readFileSync(path.join(publicDir, page), 'utf8');
       assert.ok(html.indexOf('id="invalid"') < html.indexOf('id="content"'), `${page}: 不正な形の案内は、本文より前`);
@@ -808,8 +934,8 @@ describe('worker/public/（静的アセット）', () => {
       assert.doesNotMatch(code, /blur/);
     });
 
-    it('invite.html・invite-en.html に、案内の欄と、インストールのバッジへの行き先がある。案内は、読み上げの欄（role="status"。最初から置く）の中で出し入れする', () => {
-      for (const page of ['invite.html', 'invite-en.html']) {
+    it('招待の案内ページ（4言語）に、案内の欄と、インストールのバッジへの行き先がある。案内は、読み上げの欄（role="status"。最初から置く）の中で出し入れする', () => {
+      for (const page of INVITE_PAGES) {
         const html = readFileSync(path.join(publicDir, page), 'utf8');
         assert.match(html, /<div role="status">\s*<p id="open-failed"[^>]*\bhidden\b/, page);
         assert.match(html, /href="#install"/, page);
@@ -818,8 +944,8 @@ describe('worker/public/（静的アセット）', () => {
     });
   });
 
-  it('招待の案内ページ（日本語・英語）: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
-    for (const page of ['invite.html', 'invite-en.html']) {
+  it('招待の案内ページ（4言語）: ストアへのリンクが、アプリのストアの掲載を指し、トークンをリファラーに載せない', () => {
+    for (const page of INVITE_PAGES) {
       assertInviteStoreLinks(readFileSync(path.join(publicDir, page), 'utf8'));
     }
   });
@@ -878,6 +1004,35 @@ describe('worker/public/（静的アセット）', () => {
     assert.ok(body);
     const rest = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
     assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/);
+  });
+
+  it('招待の案内ページ（中国語・ベトナム語）: バッジは、公式の画像（英語版）を、加工せずに使う。代わりの文字と商標の表記が、その言語である。トークンを外へ送るスクリプトが無い', () => {
+    for (const [page, lang, alts, trademark, name] of [
+      ['invite-zh.html', 'zh-Hans', ['在 App Store 下载', '在 Google Play 获取'], /Google Play 和 Google Play 徽标是 Google LLC 的商标/, /App Store 是 Apple Inc\. 的服务标志/],
+      ['invite-vi.html', 'vi', ['Tải xuống trên App Store', 'Tải ứng dụng trên Google Play'], /Google Play và logo Google Play là nhãn hiệu của Google LLC/, /App Store là nhãn hiệu dịch vụ của Apple Inc\./],
+    ] as const) {
+      const html = readFileSync(path.join(publicDir, page), 'utf8');
+      assert.ok(html.includes(`<html lang="${lang}">`), page);
+      for (const src of ['/badge-app-store-en.svg', '/badge-google-play-en.png']) {
+        assert.ok(html.includes(`src="${src}"`), `${page}: ${src}`);
+      }
+      assert.ok(!html.includes('src="/badge-app-store.svg"') && !html.includes('src="/badge-google-play.png"'), `${page}: 日本語版のバッジが混ざっている`);
+      for (const alt of alts) assert.ok(html.includes(`alt="${alt}"`), `${page}: ${alt}`);
+      assert.match(html, trademark, page);
+      assert.match(html, name, page);
+      assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc="\/invite\.js")/, page);
+      // アプリの名前は「わりかん生活」（日本語の名前は、lang="ja" の中）と「Warikan Life」。ローマ字の名前は出さない。
+      assert.match(html, /<span lang="ja">わりかん生活<\/span>/, page);
+      assert.doesNotMatch(html, /Warikan Seikatsu/, page);
+    }
+    // ベトナム語のページに、日本語・中国語の文字は、lang="ja" の要素の中にだけある。
+    const vi = /<body>([\s\S]*)<\/body>/.exec(readFileSync(path.join(publicDir, 'invite-vi.html'), 'utf8'))?.[1];
+    assert.ok(vi);
+    assert.doesNotMatch(vi.replace(/<!--[\s\S]*?-->/g, '').replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, ''), /[぀-ヿ㐀-鿿]/);
+    // 中国語のページに、かなは、lang="ja" の要素の中にだけある。
+    const zh = /<body>([\s\S]*)<\/body>/.exec(readFileSync(path.join(publicDir, 'invite-zh.html'), 'utf8'))?.[1];
+    assert.ok(zh);
+    assert.doesNotMatch(zh.replace(/<!--[\s\S]*?-->/g, '').replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, ''), /[぀-ヿ]/);
   });
 
   it('_headers: 外部への通信と、スクリプトの外部読み込みを、CSPで禁止する', () => {

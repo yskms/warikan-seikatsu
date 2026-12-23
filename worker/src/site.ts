@@ -6,7 +6,7 @@
 // 招待のトークンは、この入口では検査・保存・転送をしない（形が合うかだけ見て、案内ページを返す）。トークンを含むURLに対する
 // 応答は、キャッシュさせず、リファラーにも載せない。
 import { isInviteToken } from './invites.ts';
-import { pickLanguage } from './languages.ts';
+import { pickLanguage, type Language } from './languages.ts';
 
 // iOS。`appIDs` は `<Team ID>.<bundle ID>`（`test/config.test.ts` が、`wrangler.jsonc` と `app.json` との一致を固定している）。
 // 道は、招待URLの `/invite/*` だけ。
@@ -50,6 +50,8 @@ export const ASSET_LINKS = [
 ] as const;
 
 const INVITE_PAGE_PATH = /^\/invite\/([^/]+)$/;
+/** 言語ごとの案内ページ（`public/` のファイル名から拡張子を除いたパス）。 */
+const INVITE_ASSETS: Readonly<Record<Language, string>> = { ja: '/invite', en: '/invite-en', zh: '/invite-zh', vi: '/invite-vi' };
 
 function jsonFile(body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -78,10 +80,11 @@ export async function handleSite(request: Request, env: Pick<Env, 'ASSETS'>): Pr
   if (!isRead) return new Response(null, { status: 405, headers: { allow: 'GET, HEAD' } });
   // トークンの形でないものは、案内ページを出さない（ページの中の処理が、形の合わない値を扱わないように）。
   if (!isInviteToken(safeDecode(invite[1]!))) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
-  // ブラウザの言語（`Accept-Language`）で、日本語（`invite.html`）か英語（`invite-en.html`）かを選ぶ。どちらも、同じ `invite.js` を使う
+  // ブラウザの言語（`Accept-Language`）で、日本語（`invite.html`）・英語（`invite-en.html`）・中国語の簡体字（`invite-zh.html`）・
+  // ベトナム語（`invite-vi.html`）のどれかを選ぶ。どれも、同じ `invite.js` を使う
   const country: unknown = request.cf?.country;
   const language = pickLanguage(request.headers.get('accept-language'), typeof country === 'string' ? country : null);
-  const asset = language === 'ja' ? '/invite' : '/invite-en';
+  const asset = INVITE_ASSETS[language];
   const page = await env.ASSETS.fetch(new Request(new URL(asset, request.url), { method: 'GET' }));
   if (!page.ok) return new Response('Not found\n', { status: 404, headers: noStore('text/plain; charset=utf-8') });
   const headers = new Headers(page.headers);
