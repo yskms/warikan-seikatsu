@@ -144,7 +144,7 @@ The app does not connect to bank accounts or credit cards, and does not scan rec
 ## 2Z. 中国語（簡体字）の掲載情報（zh-CN。2026-12-23に案を作成。**Play Consoleへは未入力**）
 
 **案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
-App Storeの案（2Z）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`。名前が同じ「Warikan Life」）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/zh/`）は作成済みだが、**Play用（`play/zh/`）は未作成**（Androidのreleaseビルドとエミュレータでの撮影が要る。`store-listing.md` 4章）。
+App Storeの案（2Z）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`。名前が同じ「Warikan Life」）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/zh/`）・Play用（`play/zh/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
 
 ### アプリ名（20/30）
 
@@ -204,7 +204,7 @@ App 不连接银行账户或信用卡，也不扫描收据。它不是个人记�
 ## 2V. ベトナム語の掲載情報（vi。2026-12-23に案を作成。**Play Consoleへは未入力**）
 
 **案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
-App Storeの案（2V）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/vi/`）は作成済みだが、**Play用（`play/vi/`）は未作成**（`store-listing.md` 4章）。
+App Storeの案（2V）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/vi/`）・Play用（`play/vi/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
 
 ### アプリ名（28/30）
 
