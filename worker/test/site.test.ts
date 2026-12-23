@@ -833,6 +833,14 @@ describe('worker/public/（静的アセット）', () => {
     assert.doesNotMatch(visible('vi/index.html'), /miễn phí|quảng cáo|trả phí|cao cấp|premium|mua trong ứng dụng/i);
   });
 
+  // 中国語のトップ・招待URLの案内ページは、中国本土の人も開く。App Storeは中国本土を配信国から外していて、Google Playも中国本土で
+  // 提供されていないので、バッジを押しても入れない。先に一文で伝える（事実だけ。理由は書かない。2026-12-23。docs/i18n.md）。
+  it('中国語のトップ（ファーストビューと最後）・招待URLの案内ページに、「中国大陆不提供下载」の一文がある', () => {
+    const sentence = '本应用目前不在中国大陆提供下载。';
+    assert.equal(read('zh/index.html').split(sentence).length - 1, 2);
+    assert.equal(read('invite-zh.html').split(sentence).length - 1, 1);
+  });
+
   // 「安心して使うために」は、アカウント情報を保存しないことと、アカウントの削除の2つだけ（2026-12-05。利用者の判断）。
   // 解析のことをトップに書くと、解析を入れるときに、トップも先に直す必要が出る（docs/backend-design.md 9章）。
   it('トップ（4言語）の「安心して使うために」は、2枚のカードだけ。アクセス解析・招待URLの期限は、書いていない（プライバシーポリシーには、ある）', () => {
