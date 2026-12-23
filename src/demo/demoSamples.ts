@@ -103,13 +103,14 @@ export const SAMPLES: Record<Locale, DemoSample> = {
       subscription: '日用品订购',
     },
   },
-  // ベトナム語は、日本円（同じ数字を、日本語の見本と同じ円で出す。ベトナムドンも選べるが、見本の数字（家賃 98,000）は円の大きさで、
-  // ドンにすると桁が合わず、不自然な金額になる。日本で暮らすベトナム語の利用者も多い）。
+  // ベトナム語は、米ドル（小数2桁。英語の見本と同じ数字で、98000 は $980.00）。ストア用のスクリーンショット（`scripts/store-screenshots/fakeServer.js` の
+  // `VI_DATASET`）・公式サイトの画像と同じ通貨にそろえる。ベトナムドンも選べるが、見本の数字（家賃 98,000）はドンにすると桁が合わず、不自然な金額になる
+  // （ベトナム語の端末で新しく作るグループの既定はドン。見本は、見せるためのもの）。
   vi: {
     groupName: 'Chi tiêu chung của chúng mình',
-    currencyCode: 'JPY',
-    currencyMinorUnit: 0,
-    timezone: 'Asia/Tokyo',
+    currencyCode: 'USD',
+    currencyMinorUnit: 2,
+    timezone: 'Asia/Ho_Chi_Minh',
     meName: 'Minh',
     partnerName: 'Lan',
     categoryNames: ['Tiền thuê nhà', 'Ăn uống', 'Đồ dùng gia đình', 'Điện nước, gas', 'Ăn ngoài', 'Điện thoại & mạng', 'Khác'],

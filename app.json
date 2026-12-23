@@ -52,7 +52,7 @@
       "expo-router",
       "expo-apple-authentication",
       ["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
-      ["expo-localization", { "supportedLocales": { "ios": ["ja", "en", "zh-Hans", "vi"], "android": ["ja", "en", "zh-Hans", "vi"] } }]
+      ["expo-localization", { "supportedLocales": { "ios": ["ja", "en", "zh-Hans", "vi"], "android": ["ja", "en", "zh-CN", "vi"] } }]
     ],
     "owner": "yskms",
     "extra": {

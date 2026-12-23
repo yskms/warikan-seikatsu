@@ -24,8 +24,14 @@ export const DEFAULT_LOCALE: Locale = 'ja';
 export interface DeviceLocale {
   languageCode: string | null;
   languageTag: string;
-  /** 地域（`JP` など）。`expo-localization` の `regionCode`。無くてもよい（テスト・取れない端末） */
+  /**
+   * **端末の地域設定**（`JP` など）。`expo-localization` の `regionCode`。iOSは「言語と地域」の「地域」で、言語の一覧のどの行にも同じ値が入る。
+   * AndroidのMIUIは、独自の地域選択（`ro.miui.region`）の値。**言語そのものの地域ではない**（`zh-TW` の言語でも、地域が `CN` になりうる）。
+   * 端末の地域が日本かの判定（`pickLocale` の最後）に使う。無くてもよい（テスト・取れない端末）
+   */
   regionCode?: string | null;
+  /** **言語そのものの地域**（`zh-TW` の `TW`）。`expo-localization` の `languageRegionCode`。中国語の簡体字・繁体字の見分けで、`regionCode` より先に見る。無くてもよい */
+  languageRegionCode?: string | null;
   /** 文字体系（`Hans`・`Hant`）。`expo-localization` の `languageScriptCode`。中国語の簡体字・繁体字の見分けに使う。無くてもよい */
   languageScriptCode?: string | null;
 }
@@ -37,15 +43,23 @@ function isSupported(code: string): code is Locale {
 /** 繁体字を使う地域（文字体系が分からないときの判定。`zh-TW`・`zh-HK`・`zh-MO`。Androidは、文字体系を返さないことがある）。 */
 const TRADITIONAL_REGIONS: readonly string[] = ['TW', 'HK', 'MO'];
 
+function nonEmpty(value: string | null | undefined): string | undefined {
+  return value === null || value === undefined || value === '' ? undefined : value;
+}
+
 /**
  * 中国語の端末が、簡体字か。文字体系（`Hans`・`Hant`）が分かれば、それで決める。無ければ、言語タグの中の文字体系（`zh-Hant-TW`）、
- * それも無ければ地域（台湾・香港・マカオは繁体字、それ以外は簡体字）。繁体字の端末の画面を、簡体字にしない（読めても、
- * 利用者が選んだ表記ではない）ので、そのときは、対応していない言語として、次の言語か、予備の言語へ進む。
+ * それも無ければ**言語そのものの地域**（`languageRegionCode`、無ければ言語タグの地域。台湾・香港・マカオは繁体字、それ以外は簡体字）、
+ * それも無ければ（`zh` だけのタグ）端末の地域設定（`regionCode`）。**`regionCode` を先に見ない**: 端末の地域設定で、言語の地域ではない
+ * （MIUI などで、`zh-TW` の言語に地域 `CN`、`zh-CN` の言語に地域 `TW` が付いても、言語の地域で決める）。繁体字の端末の画面を、
+ * 簡体字にしない（読めても、利用者が選んだ表記ではない）ので、そのときは、対応していない言語として、次の言語か、予備の言語へ進む。
  */
 function isSimplifiedChinese(entry: DeviceLocale): boolean {
-  const script = entry.languageScriptCode ?? entry.languageTag.split(/[-_]/).find((part) => /^(hans|hant)$/i.test(part));
-  if (script !== undefined && script !== null) return script.toLowerCase() === 'hans';
-  const region = entry.regionCode?.toUpperCase() ?? entry.languageTag.split(/[-_]/)[1]?.toUpperCase();
+  const parts = entry.languageTag.split(/[-_]/);
+  const script = nonEmpty(entry.languageScriptCode) ?? parts.find((part) => /^(hans|hant)$/i.test(part));
+  if (script !== undefined) return script.toLowerCase() === 'hans';
+  const tagRegion = parts[1] !== undefined && /^[a-z]{2}$/i.test(parts[1]) ? parts[1] : undefined;
+  const region = (nonEmpty(entry.languageRegionCode) ?? tagRegion ?? nonEmpty(entry.regionCode))?.toUpperCase();
   return region === undefined || !TRADITIONAL_REGIONS.includes(region);
 }
 

@@ -153,6 +153,18 @@ describe('言語の選択', () => {
     assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hant-TW', regionCode: 'TW', languageScriptCode: 'Hant' }]), 'en');
     assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-TW', regionCode: 'TW', languageScriptCode: null }]), 'en');
     assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-HK', regionCode: 'HK' }]), 'en');
+    // `regionCode` は、端末の地域設定（MIUI などは独自の地域）で、言語の地域ではない。言語の地域（`languageRegionCode`・タグ）を先に見る。
+    // 言語が `zh-TW`（文字体系なし）で、地域設定が中国 → 繁体字（簡体字にしない）
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-TW', languageRegionCode: 'TW', regionCode: 'CN', languageScriptCode: null }]), 'en');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-TW', regionCode: 'CN' }]), 'en', 'languageRegionCode が無くても、タグの地域');
+    // 言語が `zh-CN`、地域設定が台湾・香港 → 簡体字（英語にしない）
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-CN', languageRegionCode: 'CN', regionCode: 'TW', languageScriptCode: null }]), 'zh');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-CN', regionCode: 'HK' }]), 'zh', 'languageRegionCode が無くても、タグの地域');
+    // 言語の地域もタグの地域も無い（`zh` だけ）ときだけ、端末の地域設定を最後の手段にする
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh', regionCode: 'TW' }]), 'en');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh', regionCode: 'CN' }]), 'zh');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh', regionCode: null }]), 'zh');
+    assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh', languageRegionCode: '', regionCode: 'HK' }]), 'en', '空の languageRegionCode は無いものとして扱う');
     assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hant-JP', regionCode: 'JP', languageScriptCode: 'Hant' }]), 'ja');
     assert.equal(pickLocale([{ languageCode: 'zh', languageTag: 'zh-Hant-TW', languageScriptCode: 'Hant' }, { languageCode: 'ja', languageTag: 'ja-JP' }]), 'ja');
     // 文字体系が、地域より優先される（台湾の地域でも、簡体字を選んでいれば簡体字）

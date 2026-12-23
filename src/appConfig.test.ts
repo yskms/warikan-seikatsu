@@ -43,5 +43,13 @@ test('ホーム画面のアプリ名が、言語ごとに決まっている（�
   }
   const localization = plugins.find((plugin: unknown) => Array.isArray(plugin) && plugin[0] === 'expo-localization');
   assert.deepEqual(localization[1].supportedLocales.ios.slice().sort(), Object.keys(locales).sort());
-  assert.deepEqual(localization[1].supportedLocales.android.slice().sort(), Object.keys(locales).sort());
+  // Androidだけ、`zh-Hans` ではなく `zh-CN`。プラグインは `resourceConfigurations` に `b+zh+Hans` を足すが、aapt2 は、それだと依存ライブラリの
+  // `values-zh-rCN`（ライブラリの中国語の文言の標準の置き場）を落とす。`b+zh+CN` なら `values-zh-rCN` も `values-b+zh+Hans` も残り、
+  // 繁体字（`zh-rTW`・`zh-rHK`）は落ちる（aapt2 37.0.0 で確認。docs/i18n.md 1章）。
+  assert.deepEqual(
+    localization[1].supportedLocales.android.slice().sort(),
+    Object.keys(locales)
+      .map((key) => (key === 'zh-Hans' ? 'zh-CN' : key))
+      .sort(),
+  );
 });
