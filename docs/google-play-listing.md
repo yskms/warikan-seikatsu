@@ -80,6 +80,8 @@ On Japanese devices, it still appears in Japanese.
 **方針（利用者の決定。2026-12-22）**: デフォルト言語は日本語のまま、英語の翻訳（掲載情報）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理（翻訳を追加）→ English（英語）。**Playの掲載は、国ではなく言語で出し分ける**（利用者の端末の言語が、掲載の言語にない場合は、デフォルト言語の日本語が出る。英語圏以外の端末には、日本語の掲載が出る）。英語（米国）の掲載が、英国・豪州などの英語の端末にも出るかは、**未確認**。
 **入れる前に確かめること**: 名前は、別のアプリと近い綴りにならないこと（「Warikan」に近い名前のアプリが、PlayにもApp Storeにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。
 
+**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、`other groups`→`other households`。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**簡単な説明**は、`rent and bills` が家賃と請求書だけに見えるのを直し、`by category` を足した（`rent, bills` は検索される語なので残した。**80/80で、余裕が無い**）。**Androidの名前を出す行**（`An Android phone and an iPhone can share the same group`）の語順・文は、変えていない（Playは Android を先に書く）。
+
 ### アプリ名（29/30）
 
 App Store の英語の名前と同じ（利用者の決定。2026-12-22）。
@@ -88,49 +90,49 @@ App Store の英語の名前と同じ（利用者の決定。2026-12-22）。
 Warikan Life: Shared Expenses
 ```
 
-### 簡単な説明（74/80）
+### 簡単な説明（80/80）
 
 価格・プロモーションを示す語を入れない。
 
 ```text
-Split rent and bills by ratio and settle up each month. For 2 to 5 people.
+Split rent, bills and more by category and settle up monthly. For 2 to 5 people.
 ```
 
-### 詳しい説明（2116/4000）
+### 詳しい説明（2198/4000）
 
 App Store の英語の概要と同じ文で、**機種の行だけPlay用**（日本語と同じ扱い。Android を先に書く）。
 
 ```text
-Warikan Life is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other households of 2 to 5 people.
 
-Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
+Keep your wallets and bank accounts separate. Each person simply records the shared expenses they pay for. At the end of the month, you can see who owes whom and how much. The app only calculates amounts. It does not transfer money or process payments.
 
 What you can do
-• Set a share ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you never have to enter it again
-• Set a cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
-• Change the split for a single expense: by ratio, equally, by exact amounts, or one person pays all
-• Rent and subscriptions are added automatically each month as recurring expenses
+• Set a split ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you won't need to enter it for each expense
+• Set a monthly cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
+• Change the split for a single expense: by ratio, equally, by set amounts, or one person pays all
+• Recurring expenses such as rent and subscriptions are added automatically each month
 • Enter amounts on a keypad with a built-in calculator
-• Totals are calculated by month. Close the month to fix the list of transfers (who pays whom)
-• For each transfer, choose to settle it or carry it over to next month. You can also settle this month's costs together next month
-• Works for three or more people (up to 5). An Android phone and an iPhone can share the same group
+• Totals are calculated by month. Close the month to finalize who owes whom and how much
+• For each amount owed, mark it as settled or carry it over to next month, where it is combined with next month's settlement
+• Works for groups of up to 5 people, not just couples. An Android phone and an iPhone can share the same group
 • Choose a currency for each group (US dollars, euros, Japanese yen, and more)
 • Light mode and dark mode
 
 Getting started
 1. Sign in with Apple or Google
-2. Create a group and set your categories and ratios
-3. Send an invite link so the other person can join
-4. Each person records the shared money they spend
+2. Create a group and set your categories and split ratios
+3. Send an invite link so the others can join
+4. Each person records the shared expenses they pay for
 5. Close the month and settle up
 
 Privacy and trust
-• The name and email address of your Apple or Google account are not used or stored by the app
+• Your Apple or Google account name and email address are not used or stored by the app
 • No ads and no analytics
-• An invite link works only once and expires in 3 days. Opening it does not join you to the group
-• You can delete your account in the app at any time
+• Each invite link can be used only once and expires after 3 days. Opening a link does not automatically add you to a group
+• You can delete your account at any time from within the app
 
-There is no connection to bank accounts or credit cards, and no receipt scanning. This is not a personal budgeting app: it is made only for managing the money you share.
+The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
 ```
 
 ### 英語のグラフィック

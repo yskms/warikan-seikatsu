@@ -111,6 +111,8 @@ https://warikan-seikatsu.app/
 **方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。アイコンは、日本語・英語で共通（「わ」のまま）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
 **入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
 
+**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、`other groups`→`other households`。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**入れる場所の制約**: プロモーション用テキストは、版を問わず編集できる。概要は、編集できる版（次の版。1.0.7）が要る（サブタイトル・キーワードは、変えていない）。**Androidの名前を出す書き方（B）の文は、一字も変えていない**（プロモーション用テキストの `Works with iPhone and Android.`・概要の `An iPhone and an Android phone can share the same group`。2.3.10を通った書き方のまま。箇条書きの前半だけ直した）。
+
 ### 名前（29/30）
 
 利用者の決定（2026-12-22）。ブランド名は `Warikan Life`。検索される語（shared・expenses）を名前に入れ、split はサブタイトルに入れた。検討した他の案（使わない）: `Warikan: Split Shared Expenses`・`Warikan Seikatsu: Shared Costs`・`Warikan Seikatsu`。
@@ -125,49 +127,49 @@ Warikan Life: Shared Expenses
 Split rent & bills by ratio
 ```
 
-### プロモーション用テキスト（167/170）
+### プロモーション用テキスト（168/170）
 
 「Works with iPhone and Android」の部分は、日本語のB（「iPhoneとAndroidの組み合わせでも、同じグループで使えます」）に当たる。
 
 ```text
-Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record what you spend and see who owes whom at month's end. Works with iPhone and Android.
+Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record shared expenses and see who owes whom at month's end. Works with iPhone and Android.
 ```
 
-### 概要（2116/4000）
+### 概要（2198/4000）
 
 「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
 
 ```text
-Warikan Life is an app for recording the living costs you share with the people you live with, and settling up each month by the ratios you choose. It works for couples, married partners, roommates, and other groups of 2 to 5 people.
+Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other households of 2 to 5 people.
 
-Keep your wallets and bank accounts separate. Each person just records the shared money they spend. At the end of the month, you can see who should pay whom. The app only calculates amounts. It does not move money or process payments.
+Keep your wallets and bank accounts separate. Each person simply records the shared expenses they pay for. At the end of the month, you can see who owes whom and how much. The app only calculates amounts. It does not transfer money or process payments.
 
 What you can do
-• Set a share ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you never have to enter it again
-• Set a cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
-• Change the split for a single expense: by ratio, equally, by exact amounts, or one person pays all
-• Rent and subscriptions are added automatically each month as recurring expenses
+• Set a split ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you won't need to enter it for each expense
+• Set a monthly cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
+• Change the split for a single expense: by ratio, equally, by set amounts, or one person pays all
+• Recurring expenses such as rent and subscriptions are added automatically each month
 • Enter amounts on a keypad with a built-in calculator
-• Totals are calculated by month. Close the month to fix the list of transfers (who pays whom)
-• For each transfer, choose to settle it or carry it over to next month. You can also settle this month's costs together next month
-• Works for three or more people (up to 5). An iPhone and an Android phone can share the same group
+• Totals are calculated by month. Close the month to finalize who owes whom and how much
+• For each amount owed, mark it as settled or carry it over to next month, where it is combined with next month's settlement
+• Works for groups of up to 5 people, not just couples. An iPhone and an Android phone can share the same group
 • Choose a currency for each group (US dollars, euros, Japanese yen, and more)
 • Light mode and dark mode
 
 Getting started
 1. Sign in with Apple or Google
-2. Create a group and set your categories and ratios
-3. Send an invite link so the other person can join
-4. Each person records the shared money they spend
+2. Create a group and set your categories and split ratios
+3. Send an invite link so the others can join
+4. Each person records the shared expenses they pay for
 5. Close the month and settle up
 
 Privacy and trust
-• The name and email address of your Apple or Google account are not used or stored by the app
+• Your Apple or Google account name and email address are not used or stored by the app
 • No ads and no analytics
-• An invite link works only once and expires in 3 days. Opening it does not join you to the group
-• You can delete your account in the app at any time
+• Each invite link can be used only once and expires after 3 days. Opening a link does not automatically add you to a group
+• You can delete your account at any time from within the app
 
-There is no connection to bank accounts or credit cards, and no receipt scanning. This is not a personal budgeting app: it is made only for managing the money you share.
+The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
 ```
 
 ### このバージョンの新機能（1.0.6。147/4000）
