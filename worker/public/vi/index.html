@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warikan Life (わりかん生活) - Chia chi phí sinh hoạt chung, thanh toán mỗi tháng</title>
+    <meta name="description" content="Warikan Life là ứng dụng dành cho các cặp đôi, vợ chồng và bạn cùng phòng: ghi lại chi phí sinh hoạt chung và thanh toán mỗi tháng theo tỷ lệ chia đã đặt. Nhóm tối đa 5 người, dùng trên iPhone và Android." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://warikan-seikatsu.app/vi/" />
+    <link rel="alternate" hreflang="ja" href="https://warikan-seikatsu.app/" />
+    <link rel="alternate" hreflang="en" href="https://warikan-seikatsu.app/en/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://warikan-seikatsu.app/zh/" />
+    <link rel="alternate" hreflang="vi" href="https://warikan-seikatsu.app/vi/" />
+    <link rel="alternate" hreflang="x-default" href="https://warikan-seikatsu.app/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/app-icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Warikan Life" />
+    <meta property="og:url" content="https://warikan-seikatsu.app/vi/" />
+    <meta property="og:title" content="Warikan Life - Chia chi phí sinh hoạt chung, thanh toán mỗi tháng" />
+    <meta property="og:description" content="Dành cho cặp đôi, vợ chồng và bạn cùng phòng: ghi lại chi phí chung và thanh toán mỗi tháng theo tỷ lệ đã chọn. Tiền nhà 70:30, đồ ăn 50:50." />
+    <meta property="og:image" content="https://warikan-seikatsu.app/images/og-en.jpg" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Warikan Life - Chia chi phí sinh hoạt chung, thanh toán mỗi tháng" />
+    <meta name="twitter:description" content="Dành cho cặp đôi, vợ chồng và bạn cùng phòng: ghi lại chi phí chung và thanh toán mỗi tháng theo tỷ lệ đã chọn. Tiền nhà 70:30, đồ ăn 50:50." />
+    <meta name="twitter:image" content="https://warikan-seikatsu.app/images/og-en.jpg" />
+    <link rel="stylesheet" href="/site.css" />
+    <!-- JSON-LD là dữ liệu, không được thực thi, nên CSP (script-src 'self') không chặn. Giữ description giống meta description.
+         Không viết về giá hay quảng cáo trên trang này (xem docs/backend-design.md, chương 9). Giá 0 trong offers nghĩa là tải về không mất phí. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "Warikan Life",
+        "alternateName": "わりかん生活",
+        "description": "Warikan Life là ứng dụng dành cho các cặp đôi, vợ chồng và bạn cùng phòng: ghi lại chi phí sinh hoạt chung và thanh toán mỗi tháng theo tỷ lệ chia đã đặt. Nhóm tối đa 5 người, dùng trên iPhone và Android.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "iOS, Android",
+        "url": "https://warikan-seikatsu.app/vi/",
+        "image": "https://warikan-seikatsu.app/app-icon.png",
+        "screenshot": [
+          "https://warikan-seikatsu.app/images/shot-vi-home.webp",
+          "https://warikan-seikatsu.app/images/shot-vi-shares.webp",
+          "https://warikan-seikatsu.app/images/shot-vi-settle.webp"
+        ],
+        "inLanguage": "vi",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+        "author": { "@type": "Person", "name": "yskms" }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="top">
+      <!-- Đầu trang là Feature Graphic (cùng hình với trang cửa hàng Google Play). Tên là Warikan Life nên dùng chung hero-en.webp với trang tiếng Anh. Màu đỏ nền bằng đúng giá trị --brand trong site.css, nên có thể kéo giãn ra toàn chiều rộng. -->
+      <header class="banner">
+        <p class="lang-switch"><a href="/" hreflang="ja" lang="ja">日本語</a><a href="/en/" hreflang="en" lang="en">English</a><a href="/zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></p>
+        <img src="/images/hero-en.webp" width="1024" height="500" alt="Warikan Life" fetchpriority="high" />
+      </header>
+
+      <section class="hero">
+        <div class="wrap">
+          <div>
+            <h1>Chi phí sinh hoạt chung, <wbr /><span class="accent">đơn giản hơn.</span></h1>
+            <p class="lead">Warikan Life cho phép đặt tỷ lệ chia cho từng danh mục, rồi chỉ cần ghi lại các khoản chi. Cuối tháng, bạn sẽ thấy ai trả cho ai.</p>
+            <p class="platform-note"><span class="icon icon-devices" aria-hidden="true"></span><span>iPhone và Android dùng chung một nhóm</span></p>
+            <ul class="ratio-chips" aria-label="Ví dụ về tỷ lệ chia">
+              <li><span>Tiền nhà</span><span class="bar bar-73" aria-hidden="true"></span><strong>7:3</strong></li>
+              <li><span>Ăn uống</span><span class="bar bar-55" aria-hidden="true"></span><strong>5:5</strong></li>
+              <li><span>Điện nước</span><span class="bar bar-64" aria-hidden="true"></span><strong>6:4</strong></li>
+            </ul>
+            <!-- Huy hiệu chính thức của các cửa hàng (bản tiếng Anh, không chỉnh sửa. docs/backend-design.md, chương 9). Liên kết tới trang ứng dụng trên cửa hàng; liên kết App Store không có mã quốc gia. -->
+            <p class="store-badges">
+              <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Tải xuống trên App Store" width="162" height="54" /></a>
+              <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Tải ứng dụng trên Google Play" width="181" height="70" /></a>
+            </p>
+            <p class="muted">iPhone (iOS 16.4 trở lên) và Android</p>
+          </div>
+          <div class="phone">
+            <img src="/images/shot-vi-home.webp" width="600" height="1304" alt="Màn hình chính: tổng chi tiêu chung của tháng, phần chi của từng thành viên và khoản thanh toán dự kiến" />
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Nghe có quen không?</h2>
+          </div>
+          <ul class="cards">
+            <li class="card">
+              <span class="icon icon-pie" aria-hidden="true"></span>
+              <div>
+                <h3>Mỗi danh mục chia một kiểu</h3>
+                <p>Tiền nhà 70:30, đồ ăn 50:50. Không phải khoản nào cũng chia đôi.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calculator" aria-hidden="true"></span>
+              <div>
+                <h3>Tính ai đã trả bao nhiêu thật mất công</h3>
+                <p>Ngồi cộng lại ai đã ứng khoản nào sau khi chi xong rất tốn sức.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-calendar-check" aria-hidden="true"></span>
+              <div>
+                <h3>Cuối tháng khó thanh toán cho rõ</h3>
+                <p>Vậy rốt cuộc ai trả cho ai, và bao nhiêu?</p>
+              </div>
+            </li>
+          </ul>
+          <p class="bridge">Chỉ cần đặt tỷ lệ chia, rồi ghi lại các khoản chi. Ứng dụng sẽ tính số tiền thanh toán cuối tháng.</p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">Màn hình chính</p>
+              <h2>Chi tiêu chung của tháng, nhìn là thấy</h2>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-list" aria-hidden="true"></span>
+                  <div>
+                    <h3>Tổng chi tiêu chung</h3>
+                    <p>Mọi khoản đã chi chung trong tháng, gộp thành một con số.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-users" aria-hidden="true"></span>
+                  <div>
+                    <h3>Phần chi của từng thành viên</h3>
+                    <p>Phần của mỗi người theo tỷ lệ đã đặt. Mở chi tiết để xem mỗi người đã trả bao nhiêu và khoản chênh lệch.</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="icon icon-swap" aria-hidden="true"></span>
+                  <div>
+                    <h3>Khoản thanh toán dự kiến</h3>
+                    <p>Trước khi chốt tháng, đã có thể thấy ai có khả năng phải trả cho ai.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-vi-breakdown.webp" width="600" height="1304" alt="Chi tiết trên màn hình chính: số tiền mỗi thành viên đã trả, phần chi, chênh lệch và tỷ lệ chia của từng danh mục" loading="lazy" /></div>
+                  <figcaption>Mở chi tiết để xem phần chi của từng danh mục</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-vi-settle.webp" width="600" height="1304" alt="Thanh toán của tháng đã chốt: ai trả cho ai, cùng các nút “Đánh dấu đã thanh toán” và “Chuyển sang tháng sau”" loading="lazy" /></div>
+                  <figcaption>Chốt tháng để xác định ai trả cho ai</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="showcase showcase-reverse showcase-wide">
+            <div class="showcase-text">
+              <p class="kicker">Tỷ lệ chia</p>
+              <h2>Tiền nhà 70:30, đồ ăn 50:50</h2>
+              <p>Đặt tỷ lệ chia cho từng danh mục một lần, không cần nhập lại với mỗi khoản chi.</p>
+              <ul class="ratio-list" aria-label="Ví dụ về tỷ lệ chia">
+                <li><span>Tiền nhà</span><strong>7:3</strong><span class="bar bar-73" aria-hidden="true"></span></li>
+                <li><span>Ăn uống</span><strong>5:5</strong><span class="bar bar-55" aria-hidden="true"></span></li>
+                <li><span>Điện nước</span><strong>6:4</strong><span class="bar bar-64" aria-hidden="true"></span></li>
+              </ul>
+              <ul class="points">
+                <li>
+                  <span class="icon icon-sliders" aria-hidden="true"></span>
+                  <div>
+                    <h3>Có cả hạn mức hằng tháng</h3>
+                    <p>Ví dụ: một người chịu tiền ăn ngoài tối đa 100 đô la mỗi tháng, phần vượt quá chia theo tỷ lệ.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="showcase-media">
+              <div class="phone-row">
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-vi-shares.webp" width="600" height="1304" alt="Màn hình danh mục và tỷ lệ chia: danh sách danh mục kèm tỷ lệ, như tiền nhà 7:3 và đồ ăn 5:5" loading="lazy" /></div>
+                  <figcaption>Đặt tỷ lệ chia cho từng danh mục</figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="phone"><img src="/images/shot-vi-cap.webp" width="600" height="1304" alt="Màn hình sửa danh mục: hạn mức hằng tháng và tỷ lệ chia cho phần vượt quá" loading="lazy" /></div>
+                  <figcaption>Đặt hạn mức, phần vượt quá chia theo tỷ lệ</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <div class="showcase">
+            <div class="showcase-text">
+              <p class="kicker">Cách hoạt động</p>
+              <h2>Bắt đầu chỉ với ba bước</h2>
+              <ol class="steps">
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <span class="icon icon-user-plus" aria-hidden="true"></span>
+                  <div>
+                    <h3>Tạo nhóm và mời thành viên</h3>
+                    <p>Đăng nhập bằng Apple hoặc Google, đặt danh mục và tỷ lệ chia, rồi gửi đường dẫn mời.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <span class="icon icon-pencil" aria-hidden="true"></span>
+                  <div>
+                    <h3>Ghi lại các khoản chi</h3>
+                    <p>Mỗi người ghi lại những khoản chi chung mà mình đã trả.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <span class="step-num" aria-hidden="true">3</span>
+                  <span class="icon icon-check-circle" aria-hidden="true"></span>
+                  <div>
+                    <h3>Thanh toán cuối tháng</h3>
+                    <p>Chốt tháng để xác định ai trả cho ai và bao nhiêu.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-vi-expense.webp" width="600" height="1304" alt="Màn hình thêm khoản chi với bàn phím số có máy tính" loading="lazy" /></div>
+              <figcaption>Nhập số tiền bằng bàn phím số có máy tính</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="kicker">Thêm tính năng</p>
+            <h2>Bớt việc vặt mỗi tháng</h2>
+          </div>
+          <div class="showcase showcase-reverse">
+            <div class="showcase-text">
+              <span class="icon icon-repeat" aria-hidden="true"></span>
+              <h3 class="lead-title">Khoản chi định kỳ được thêm tự động</h3>
+              <p>Đặt tiền nhà, internet và các khoản hằng tháng khác thành khoản chi định kỳ. Đến ngày đã đặt, chúng được thêm như khoản chi thông thường, kể cả khi không mở ứng dụng.</p>
+            </div>
+            <figure class="showcase-media">
+              <div class="phone"><img src="/images/shot-vi-recurring.webp" width="600" height="1304" alt="Danh sách khoản chi định kỳ: tiền nhà, internet và các khoản hằng tháng khác" loading="lazy" /></div>
+            </figure>
+          </div>
+          <ul class="cards cards-features">
+            <li class="card">
+              <span class="icon icon-sliders" aria-hidden="true"></span>
+              <div>
+                <h3>Đổi cách chia cho từng khoản chi</h3>
+                <p>Theo tỷ lệ, chia đều, nhập số tiền, hoặc một người trả toàn bộ.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-arrow-next" aria-hidden="true"></span>
+              <div>
+                <h3>Chuyển sang tháng sau</h3>
+                <p>Các khoản chưa thanh toán, trong một số điều kiện, có thể chuyển sang tháng sau.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-users" aria-hidden="true"></span>
+              <div>
+                <h3>Nhóm tối đa 5 người</h3>
+                <p>Không chỉ hai người, bạn cùng phòng cũng dùng được.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-devices" aria-hidden="true"></span>
+              <div>
+                <h3>iPhone và Android dùng chung</h3>
+                <p>Một nhóm có thể gồm cả iPhone và Android.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-coins" aria-hidden="true"></span>
+              <div>
+                <h3>Tiền tệ cho từng nhóm</h3>
+                <p>Yên Nhật, đô la Mỹ và nhiều loại khác.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-contrast" aria-hidden="true"></span>
+              <div>
+                <h3>Chế độ sáng và tối</h3>
+                <p>Giao diện theo cài đặt của thiết bị.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Quyền riêng tư và an toàn</h2>
+          </div>
+          <ul class="cards cards-2">
+            <li class="card">
+              <span class="icon icon-shield-check" aria-hidden="true"></span>
+              <div>
+                <h3>Không lưu thông tin tài khoản</h3>
+                <p>Ứng dụng không sử dụng và không lưu tên hay địa chỉ email của tài khoản Apple hoặc Google.</p>
+              </div>
+            </li>
+            <li class="card">
+              <span class="icon icon-trash" aria-hidden="true"></span>
+              <div>
+                <h3>Xóa tài khoản bất cứ lúc nào</h3>
+                <p>Có thể xóa tài khoản ngay trong ứng dụng bất cứ lúc nào.</p>
+              </div>
+            </li>
+          </ul>
+          <p class="muted safety-note">Ứng dụng không chuyển tiền và không xử lý thanh toán, chỉ tính số tiền cần thanh toán. Không liên kết tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân: chỉ quản lý các khoản tiền chia sẻ với người khác.</p>
+        </div>
+      </section>
+
+      <section class="band band-cta">
+        <div class="wrap">
+          <h2>Bắt đầu</h2>
+          <p class="lead">Trên iPhone hoặc Android, trong cùng một nhóm.</p>
+          <p class="store-badges">
+            <a href="https://apps.apple.com/app/id6839769283" rel="noopener"><img class="badge-app-store" src="/badge-app-store-en.svg" alt="Tải xuống trên App Store" width="162" height="54" loading="lazy" /></a>
+            <a href="https://play.google.com/store/apps/details?id=com.yskms.warikanseikatsu" rel="noopener"><img class="badge-google-play" src="/badge-google-play-en.png" alt="Tải ứng dụng trên Google Play" width="181" height="70" loading="lazy" /></a>
+          </p>
+          <p class="muted small">App Store là nhãn hiệu dịch vụ của Apple Inc. Google Play và logo Google Play là nhãn hiệu của Google LLC.</p>
+
+          <ul class="links">
+            <li><a href="/vi/privacy-policy">Chính sách quyền riêng tư</a></li>
+            <li><a href="/vi/terms">Điều khoản dịch vụ</a></li>
+            <li><a href="/vi/contact">Liên hệ</a></li>
+          </ul>
+          <p class="muted">Thắc mắc: <a href="mailto:support@warikan-seikatsu.app">support@warikan-seikatsu.app</a></p>
+
+          <footer class="muted">Tác giả: yskms (<a href="https://yskms.github.io/">ứng dụng khác</a>)</footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -264,6 +264,11 @@ main.top {
   position: absolute;
   top: 0.75rem;
   right: 1rem;
+  left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
   margin: 0;
   font-size: 0.85rem;
   line-height: 1;
@@ -282,6 +287,19 @@ main.top {
 .top .lang-switch a:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
+}
+
+/* 言語の切り替えは3つ並ぶ（日本語・English・簡体中文・Tiếng Việt のうち、自分以外）。幅の狭い画面では、余白を詰めて1行に収める。 */
+@media (max-width: 30rem) {
+  .lang-switch {
+    right: 0.6rem;
+    left: 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .top .lang-switch a {
+    padding: 0.45rem 0.65rem;
+  }
 }
 
 /* ファーストビュー */

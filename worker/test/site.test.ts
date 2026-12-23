@@ -257,6 +257,8 @@ describe('worker/public/（静的アセット）', () => {
   const pages = [
     'index.html',
     'en/index.html',
+    'zh/index.html',
+    'vi/index.html',
     'privacy-policy.html',
     'terms.html',
     'contact.html',
@@ -278,6 +280,8 @@ describe('worker/public/（静的アセット）', () => {
   const routes = new Map<string, string>([
     ['/', 'index.html'],
     ['/en/', 'en/index.html'],
+    ['/zh/', 'zh/index.html'],
+    ['/vi/', 'vi/index.html'],
     ['/privacy-policy', 'privacy-policy.html'],
     ['/terms', 'terms.html'],
     ['/contact', 'contact.html'],
@@ -537,54 +541,75 @@ describe('worker/public/（静的アセット）', () => {
     assert.match(en, new RegExp(`up to ${MAX_MEMBERS_PER_GROUP} people`, 'i'));
     assert.doesNotMatch(en, /always (?:carry|settle)|choose (?:to )?(?:settle|carry)/i);
     assert.match(en, /under certain conditions, be carried over/);
+    // 中国語・ベトナム語のトップも、同じ上限。繰越は、できない場合がある（「いつでも」と書かない）。
+    const zh = readFileSync(path.join(publicDir, 'zh', 'index.html'), 'utf8');
+    assert.match(zh, new RegExp(`最多 ${MAX_MEMBERS_PER_GROUP} 人`));
+    assert.match(zh, /在一定条件下可以结转到下个月/);
+    const vi = readFileSync(path.join(publicDir, 'vi', 'index.html'), 'utf8');
+    assert.match(vi, new RegExp(`tối đa ${MAX_MEMBERS_PER_GROUP} người`));
+    assert.match(vi, /trong một số điều kiện, có thể chuyển sang tháng sau/);
   });
 
-  describe('トップ（/ と /en/）', () => {
+  describe('トップ（/・/en/・/zh/・/vi/）', () => {
+    // 言語ごとの違い: バナー（英語・中国語・ベトナム語は、名前が同じ「Warikan Life」なので hero-en.webp を共有）、画面（言語ごとの shot-*）、
+    // SNS用の画像（og-en.jpg を共有）、ストアのバッジ（日本語だけ日本語版。ほかは英語版の公式画像）。
     const tops = [
-      { file: 'index.html', lang: 'ja', canonical: 'https://warikan-seikatsu.app/', other: '/en/' },
-      { file: 'en/index.html', lang: 'en', canonical: 'https://warikan-seikatsu.app/en/', other: '/' },
+      { file: 'index.html', lang: 'ja', htmlLang: 'ja', canonical: 'https://warikan-seikatsu.app/', hero: 'hero', shotPrefix: 'shot-', og: 'og', badge: '', inLanguage: 'ja' },
+      { file: 'en/index.html', lang: 'en', htmlLang: 'en', canonical: 'https://warikan-seikatsu.app/en/', hero: 'hero-en', shotPrefix: 'shot-en-', og: 'og-en', badge: '-en', inLanguage: 'en' },
+      { file: 'zh/index.html', lang: 'zh', htmlLang: 'zh-Hans', canonical: 'https://warikan-seikatsu.app/zh/', hero: 'hero-en', shotPrefix: 'shot-zh-', og: 'og-en', badge: '-en', inLanguage: 'zh-Hans' },
+      { file: 'vi/index.html', lang: 'vi', htmlLang: 'vi', canonical: 'https://warikan-seikatsu.app/vi/', hero: 'hero-en', shotPrefix: 'shot-vi-', og: 'og-en', badge: '-en', inLanguage: 'vi' },
     ] as const;
+    // 言語の切り替え（自分以外の3つ）のリンク先。
+    const SWITCH_TARGETS: Record<string, { href: string; hreflang: string }> = {
+      ja: { href: '/', hreflang: 'ja' },
+      en: { href: '/en/', hreflang: 'en' },
+      zh: { href: '/zh/', hreflang: 'zh-Hans' },
+      vi: { href: '/vi/', hreflang: 'vi' },
+    };
     const STORE_APPLE = 'https://apps.apple.com/app/id6839769283';
     const STORE_PLAY = `https://play.google.com/store/apps/details?id=${app.expo.android.package}`;
 
-    it('日本語と英語が、互いにリンクし合い、canonical・hreflang・言語の宣言が合っている', () => {
+    it('4つの言語が、互いにリンクし合い、canonical・hreflang・言語の宣言が合っている', () => {
       for (const top of tops) {
         const html = read(top.file);
-        assert.ok(html.includes(`<html lang="${top.lang}">`), top.file);
+        assert.ok(html.includes(`<html lang="${top.htmlLang}">`), top.file);
         assert.ok(html.includes(`<link rel="canonical" href="${top.canonical}" />`), `${top.file}: canonical`);
         for (const [hreflang, href] of [
           ['ja', 'https://warikan-seikatsu.app/'],
           ['en', 'https://warikan-seikatsu.app/en/'],
+          ['zh-Hans', 'https://warikan-seikatsu.app/zh/'],
+          ['vi', 'https://warikan-seikatsu.app/vi/'],
           ['x-default', 'https://warikan-seikatsu.app/'],
         ]) {
           assert.ok(html.includes(`<link rel="alternate" hreflang="${hreflang}" href="${href}" />`), `${top.file}: hreflang ${hreflang}`);
         }
-        assert.ok(html.includes(`<p class="lang-switch"><a href="${top.other}"`), `${top.file}: 言語の切り替え`);
+        // 言語の切り替え: 自分以外の3つへ、この順（日本語・English・簡体中文・Tiếng Việt）で、自分は載せない。
+        const switcher = /<p class="lang-switch">([\s\S]*?)<\/p>/.exec(html)?.[1];
+        assert.ok(switcher, `${top.file}: 言語の切り替え`);
+        const links = [...switcher.matchAll(/<a href="([^"]+)" hreflang="([^"]+)" lang="([^"]+)">/g)].map((match) => ({ href: match[1], hreflang: match[2], lang: match[3] }));
+        const others = Object.entries(SWITCH_TARGETS).filter(([lang]) => lang !== top.lang).map(([, target]) => ({ href: target.href, hreflang: target.hreflang, lang: target.hreflang }));
+        assert.deepEqual(links, others, `${top.file}: 言語の切り替えのリンク`);
       }
     });
 
-    it('ストアへのリンクが、アプリの掲載を指す（上と下の2か所）。バッジは、公式の画像を、ページの言語に合わせて使う', () => {
+    it('ストアへのリンクが、アプリの掲載を指す（上と下の2か所）。バッジは、公式の画像を使う（日本語だけ日本語版。ほかは英語版）', () => {
+      const BADGE_ALT: Record<string, [RegExp, RegExp, RegExp, RegExp]> = {
+        ja: [/<img\b[^>]*alt="App Store からダウンロード"/, /<img\b[^>]*alt="Google Play で手に入れよう"/, /Google Play および Google Play ロゴは Google LLC の商標です/, /App Store は Apple Inc\. のサービスマークです/],
+        en: [/<img\b[^>]*alt="Download on the App Store"/, /<img\b[^>]*alt="Get it on Google Play"/, /Google Play and the Google Play logo are trademarks of Google LLC/, /App Store is a service mark of Apple Inc\./],
+        zh: [/<img\b[^>]*alt="在 App Store 下载"/, /<img\b[^>]*alt="在 Google Play 获取"/, /Google Play 和 Google Play 徽标是 Google LLC 的商标/, /App Store 是 Apple Inc\. 的服务标志/],
+        vi: [/<img\b[^>]*alt="Tải xuống trên App Store"/, /<img\b[^>]*alt="Tải ứng dụng trên Google Play"/, /Google Play và logo Google Play là nhãn hiệu của Google LLC/, /App Store là nhãn hiệu dịch vụ của Apple Inc\./],
+      };
       for (const top of tops) {
         const html = read(top.file);
         const links = [...html.matchAll(/<a\b[^>]*\bhref="(https:\/\/(?:apps\.apple\.com|play\.google\.com)[^"]*)"/g)].map((match) => match[1]);
         assert.deepEqual(links, [STORE_APPLE, STORE_PLAY, STORE_APPLE, STORE_PLAY], top.file);
         // App Store は、国を含まない形（`/us/` などを入れると、他の国のストアでは開けない）。
         assert.doesNotMatch(html, /apps\.apple\.com\/[a-z]{2}\//, top.file);
-        const [own, other] = top.lang === 'en' ? ['-en', ''] : ['', '-en'];
-        assert.ok(html.includes(`src="/badge-app-store${own}.svg"`) && html.includes(`src="/badge-google-play${own}.png"`), `${top.file}: 自分の言語のバッジ`);
+        const other = top.badge === '' ? '-en' : '';
+        assert.ok(html.includes(`src="/badge-app-store${top.badge}.svg"`) && html.includes(`src="/badge-google-play${top.badge}.png"`), `${top.file}: 自分の言語のバッジ`);
         assert.ok(!html.includes(`src="/badge-app-store${other}.svg"`) && !html.includes(`src="/badge-google-play${other}.png"`), `${top.file}: 別の言語のバッジが混ざっている`);
         // 画像は、リンクの中にあり、代わりの文字（alt）がある。商標の表記もある。
-        if (top.lang === 'en') {
-          assert.match(html, /<img\b[^>]*alt="Download on the App Store"/);
-          assert.match(html, /<img\b[^>]*alt="Get it on Google Play"/);
-          assert.match(html, /Google Play and the Google Play logo are trademarks of Google LLC/);
-          assert.match(html, /App Store is a service mark of Apple Inc\./);
-        } else {
-          assert.match(html, /<img\b[^>]*alt="App Store からダウンロード"/);
-          assert.match(html, /<img\b[^>]*alt="Google Play で手に入れよう"/);
-          assert.match(html, /Google Play および Google Play ロゴは Google LLC の商標です/);
-          assert.match(html, /App Store は Apple Inc\. のサービスマークです/);
-        }
+        for (const pattern of BADGE_ALT[top.lang]!) assert.match(html, pattern, top.file);
       }
     });
 
@@ -602,34 +627,40 @@ describe('worker/public/（静的アセット）', () => {
         const html = read(top.file);
         const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
         assert.ok(json, `${top.file}: JSON-LD`);
-        const data = JSON.parse(json) as { '@type': string; description: string; url: string; image: string; screenshot: string[]; offers: { price: string } };
+        const data = JSON.parse(json) as { '@type': string; description: string; url: string; image: string; screenshot: string[]; offers: { price: string }; inLanguage: string };
         assert.equal(data['@type'], 'MobileApplication');
         assert.equal(data.description, /<meta name="description" content="([^"]*)"/.exec(html)?.[1], `${top.file}: description`);
         assert.equal(data.url, top.canonical);
         assert.equal(data.offers.price, '0');
+        // `inLanguage` は、そのページ自身の言語。
+        assert.equal(data.inLanguage, top.inLanguage, `${top.file}: inLanguage`);
         const ogImage = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1];
         assert.ok(ogImage);
-        assert.equal(ogImage, `https://warikan-seikatsu.app/images/${top.lang === 'en' ? 'og-en' : 'og'}.jpg`, `${top.file}: og:image`);
+        assert.equal(ogImage, `https://warikan-seikatsu.app/images/${top.og}.jpg`, `${top.file}: og:image`);
         assert.equal(/<meta name="twitter:image" content="([^"]*)"/.exec(html)?.[1], ogImage, `${top.file}: twitter:image`);
         for (const url of [data.image, ogImage, ...data.screenshot]) assertSiteUrl(url, top.file);
+        // スクリーンショットは、そのページの言語の画面。
+        for (const url of data.screenshot) assert.ok(new URL(url).pathname.startsWith(`/images/${top.shotPrefix}`), `${top.file}: ${url}`);
       }
     });
 
-    it('英語のトップは、法務ページが英語版へリンクし、「日本語のみ」の注意書きも、対応言語の一覧も無い', () => {
+    it('英語・中国語・ベトナム語のトップは、法務ページが自分の言語の版へリンクし、日本語版へ直接リンクしない。「日本語のみ」の注意書きも、対応言語の一覧も無い', () => {
       const html = read('en/index.html');
       assert.doesNotMatch(html, /currently in Japanese only|in Japanese\)/i);
       // 説明文・JSON-LD に、対応する言語の一覧を書かない（言語を足すたびに直す場所が増え、直し忘れると事実と違う一覧が残る）。
-      // `inLanguage` は、そのページ自身の言語（日本語のトップが "ja" なのと同じ）。
       assert.doesNotMatch(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '', /English|Japanese|languages?/i);
       assert.match(html, /"inLanguage": "en",/);
       assert.match(read('index.html'), /"inLanguage": "ja",/);
-      for (const name of ['privacy-policy', 'terms', 'contact']) {
-        assert.ok(html.includes(`href="/en/${name}"`), name);
-        assert.ok(!html.includes(`href="/${name}"`), `${name}: 日本語版へ直接リンクしない`);
+      for (const [file, prefix] of [['en/index.html', '/en'], ['zh/index.html', '/zh'], ['vi/index.html', '/vi']] as const) {
+        const page = read(file);
+        for (const name of ['privacy-policy', 'terms', 'contact']) {
+          assert.ok(page.includes(`href="${prefix}/${name}"`), `${file}: ${name}`);
+          assert.ok(!page.includes(`href="/${name}"`), `${file}: ${name}: 日本語版へ直接リンクしない`);
+        }
       }
     });
 
-    // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/ja/。英語のトップは raw/en/）だけ。作り物の画面を、アプリの画面として載せない。
+    // トップの画面は、実際のアプリの画面（assets/store-screenshots/raw/<言語>/）だけ。作り物の画面を、アプリの画面として載せない。
     // スマートフォンの枠は、CSS（.phone）で描く。画像に枠を焼き込まない。
     const SHOTS = ['breakdown', 'cap', 'expense', 'home', 'recurring', 'settle', 'shares'];
 
@@ -637,11 +668,10 @@ describe('worker/public/（静的アセット）', () => {
       for (const top of tops) {
         const html = read(top.file);
         const images = [...html.matchAll(/<img\b[^>]*\bsrc="(\/images\/shot-[^"]+)"[^>]*>/g)];
-        // 英語のトップは、英語の画面（shot-en-*.webp。assets/store-screenshots/raw/en/）。
-        const prefix = top.lang === 'en' ? 'shot-en-' : 'shot-';
+        // 言語ごとの画面（shot-<言語>-*.webp。日本語は shot-*.webp）。
         assert.deepEqual(
           images.map((image) => image[1]).sort(),
-          SHOTS.map((name) => `/images/${prefix}${name}.webp`),
+          SHOTS.map((name) => `/images/${top.shotPrefix}${name}.webp`),
           `${top.file}: 載せている画面`,
         );
         for (const image of images) {
@@ -654,13 +684,13 @@ describe('worker/public/（静的アセット）', () => {
         // 画面の画像は、枠（.phone）の中。1枚目（ファーストビュー）以外は、遅延読み込み。
         for (const image of images) {
           const lazy = /\sloading="lazy"/.test(image[0]);
-          assert.equal(lazy, image[1] !== `/images/${prefix}home.webp`, `${top.file}: ${image[1]} の loading`);
+          assert.equal(lazy, image[1] !== `/images/${top.shotPrefix}home.webp`, `${top.file}: ${image[1]} の loading`);
           assert.match(html, new RegExp(`<div class="phone">\\s*<img\\b[^>]*src="${image[1]!.replaceAll('/', '\\/')}"`), `${top.file}: ${image[1]} が .phone の中にある`);
         }
       }
       // images/ の shot-*.webp は、トップが使うものだけ（使わない画面を置きっぱなしにしない）。
       const files = readdirSync(path.join(publicDir, 'images')).filter((name) => name.startsWith('shot-'));
-      assert.deepEqual(files.sort(), [...SHOTS.map((name) => `shot-${name}.webp`), ...SHOTS.map((name) => `shot-en-${name}.webp`)].sort());
+      assert.deepEqual(files.sort(), tops.flatMap((top) => SHOTS.map((name) => `${top.shotPrefix}${name}.webp`)).sort());
     });
 
     it('一番上は、フィーチャーグラフィックのバナー（見出しより前）。背景の赤は、CSSの --brand と同じで、全幅に広げられる', () => {
@@ -668,9 +698,8 @@ describe('worker/public/（静的アセット）', () => {
         const html = read(top.file);
         const banner = /<header class="banner">([\s\S]*?)<\/header>/.exec(html)?.[1];
         assert.ok(banner, `${top.file}: バナー`);
-        // 英語のトップは、「わりかん生活」の下に「- Warikan Life -」を足した版（hero-en.webp。assets/feature-graphic-en.png）。
-        const hero = top.lang === 'en' ? 'hero-en' : 'hero';
-        assert.match(banner, new RegExp(`<img src="\\/images\\/${hero}\\.webp" width="1024" height="500" alt="[^"]+" fetchpriority="high" \\/>`), top.file);
+        // 日本語は hero.webp（「わりかん生活」）。ほか3言語は、「わりかん生活」の下に「- Warikan Life -」を足した版（hero-en.webp。assets/feature-graphic-en.png）。
+        assert.match(banner, new RegExp(`<img src="\\/images\\/${top.hero}\\.webp" width="1024" height="500" alt="[^"]+" fetchpriority="high" \\/>`), top.file);
         assert.ok(html.indexOf('class="banner"') < html.indexOf('<h1'), `${top.file}: バナーは、見出しより前`);
         // 言語の切り替えは、バナーの上に重ねる（画像より前に置いて、読み上げでも先に出る）。
         assert.ok(banner.indexOf('class="lang-switch"') < banner.indexOf('<img'), `${top.file}: 言語の切り替え`);
@@ -687,10 +716,15 @@ describe('worker/public/（静的アセット）', () => {
 
     // 一番の訴求点: iPhoneとAndroidで、同じグループを共同利用できる。検索でも拾われるよう、ページの上（バッジより前）に、本文として書く。
     it('iPhoneとAndroidで共同利用できることを、ページの上（ストアのバッジより前）に書いている', () => {
-      const phrase = { 'index.html': /iPhoneとAndroidで(?:<wbr \/>)?共同利用できます/, 'en/index.html': /One group for iPhone and Android/ };
+      const phrase: Record<string, RegExp> = {
+        'index.html': /iPhoneとAndroidで(?:<wbr \/>)?共同利用できます/,
+        'en/index.html': /One group for iPhone and Android/,
+        'zh/index.html': /iPhone 和 Android 共用同一个群组/,
+        'vi/index.html': /iPhone và Android dùng chung một nhóm/,
+      };
       for (const top of tops) {
         const html = read(top.file);
-        const at = html.search(phrase[top.file]);
+        const at = html.search(phrase[top.file]!);
         assert.ok(at >= 0, `${top.file}: 共同利用の帯`);
         assert.ok(at < html.indexOf('class="store-badges"'), `${top.file}: バッジより前`);
         assert.ok(at < html.indexOf('<section class="band'), `${top.file}: 最初の区画より前（ファーストビューの中）`);
@@ -709,6 +743,12 @@ describe('worker/public/（静的アセット）', () => {
       const headings = /\.top h1,\s*\.top h2,[^{]*\{[^}]*overflow-wrap: anywhere;/.exec(css);
       assert.ok(headings, '見出しの overflow-wrap は anywhere（break-word だと、最小の幅の計算に効かない）');
       assert.doesNotMatch(css.slice(css.indexOf('main.top {')), /overflow-wrap: break-word/);
+    });
+
+    it('言語の切り替え（3つ並ぶ）は、折り返せて、幅の狭い画面で余白を詰める', () => {
+      const css = read('site.css');
+      assert.match(css, /\.lang-switch \{[^}]*display: flex;[^}]*flex-wrap: wrap;[^}]*justify-content: flex-end;/);
+      assert.match(css, /@media \(max-width: 30rem\) \{\s*\.lang-switch \{/);
     });
 
     it('日本語のトップの見出しは、指定のキャッチコピー', () => {
@@ -736,15 +776,17 @@ describe('worker/public/（静的アセット）', () => {
       assert.deepEqual([...files].sort(), [...used].map((name) => name.replace(/^icon-/, '')).sort());
     });
 
-    it('日本語と英語で、構成（区画・画面・アイコン・ストアのリンクの並び）が同じ', () => {
+    it('4つの言語で、構成（区画・画面・アイコン・ストアのリンクの並び）が同じ', () => {
       const outline = (file: string) => {
         const html = read(file);
         return [
           ...html.matchAll(/<section class="([^"]+)"|\bsrc="(\/images\/[^"]+)"|class="icon (icon-[a-z-]+)"|class="(bar bar-\d+)"/g),
-        ].map((match) => match[1] ?? match[2] ?? match[3] ?? match[4]).map((item) => item?.replace('/images/hero-en.webp', '/images/hero.webp').replace('/images/shot-en-', '/images/shot-'));
+        ]
+          .map((match) => match[1] ?? match[2] ?? match[3] ?? match[4])
+          .map((item) => item?.replace('/images/hero-en.webp', '/images/hero.webp').replace(/\/images\/shot-(?:en|zh|vi)-/, '/images/shot-'));
       };
-      // 言語ごとに違うのは、バッジの画像（/badge-*.* は /images/ の外）と、バナー・画面の画像（英語は hero-en.webp・shot-en-*.webp。同じ位置・同じ大きさ）だけ。
-      assert.deepEqual(outline('en/index.html'), outline('index.html'));
+      // 言語ごとに違うのは、バッジの画像（/badge-*.* は /images/ の外）と、バナー・画面の画像（hero-en.webp・shot-<言語>-*.webp。同じ位置・同じ大きさ）だけ。
+      for (const top of tops) assert.deepEqual(outline(top.file), outline('index.html'), top.file);
     });
   });
 
@@ -755,6 +797,8 @@ describe('worker/public/（静的アセット）', () => {
     assert.deepEqual(urls, [
       'https://warikan-seikatsu.app/',
       'https://warikan-seikatsu.app/en/',
+      'https://warikan-seikatsu.app/zh/',
+      'https://warikan-seikatsu.app/vi/',
       'https://warikan-seikatsu.app/privacy-policy',
       'https://warikan-seikatsu.app/terms',
       'https://warikan-seikatsu.app/contact',
@@ -780,18 +824,20 @@ describe('worker/public/（静的アセット）', () => {
   });
 
   // 料金・広告のことは、トップに書かない（広告・Premiumを入れる予定がある。docs/backend-design.md 9章）。書くと、入れる前に直す場所が増える。
-  it('トップ（/ と /en/）に、料金・広告のことを書いていない（固定費の例の「サブスク」は、料金の話ではない。JSON-LD の offers は、ダウンロードの価格）', () => {
+  it('トップ（4言語）に、料金・広告のことを書いていない（固定費の例の「サブスク」は、料金の話ではない。JSON-LD の offers は、ダウンロードの価格）', () => {
     // HTMLのコメント（このルールの説明）は、表示されないので除く。
     const visible = (file: string) => read(file).replace(/<!--[\s\S]*?-->/g, '');
     assert.doesNotMatch(visible('index.html'), /無料|広告|課金|有料|Premium/i);
     assert.doesNotMatch(visible('en/index.html'), /\b(?:free|ads?|advertis\w*|premium|in-app)\b/i);
+    assert.doesNotMatch(visible('zh/index.html'), /免费|广告|付费|高级版|内购/);
+    assert.doesNotMatch(visible('vi/index.html'), /miễn phí|quảng cáo|trả phí|cao cấp|premium|mua trong ứng dụng/i);
   });
 
   // 「安心して使うために」は、アカウント情報を保存しないことと、アカウントの削除の2つだけ（2026-12-05。利用者の判断）。
   // 解析のことをトップに書くと、解析を入れるときに、トップも先に直す必要が出る（docs/backend-design.md 9章）。
-  it('トップ（/ と /en/）の「安心して使うために」は、2枚のカードだけ。アクセス解析・招待URLの期限は、書いていない（プライバシーポリシーには、ある）', () => {
+  it('トップ（4言語）の「安心して使うために」は、2枚のカードだけ。アクセス解析・招待URLの期限は、書いていない（プライバシーポリシーには、ある）', () => {
     const visible = (file: string) => read(file).replace(/<!--[\s\S]*?-->/g, '');
-    for (const file of ['index.html', 'en/index.html']) {
+    for (const file of ['index.html', 'en/index.html', 'zh/index.html', 'vi/index.html']) {
       const html = visible(file);
       const safety = /<ul class="cards cards-2">([\s\S]*?)<\/ul>/.exec(html)?.[1];
       assert.ok(safety, `${file}: 安心の区画`);
@@ -801,16 +847,31 @@ describe('worker/public/（静的アセット）', () => {
     assert.doesNotMatch(visible('en/index.html'), /analytics/i);
     assert.doesNotMatch(visible('index.html'), /1回きり|3日で無効/);
     assert.doesNotMatch(visible('en/index.html'), /one use|3 days/i);
+    assert.doesNotMatch(visible('zh/index.html'), /数据分析|访问分析|使用分析|只能使用一次|3 天/);
+    assert.doesNotMatch(visible('vi/index.html'), /phân tích|chỉ dùng được một lần|3 ngày/i);
     assert.match(read('privacy-policy.html'), /アクセス解析サービスは使っていません/);
   });
 
   it('英語のトップ: 日本語の文字は、lang="ja" の要素の中にだけある（スクリーンリーダーが、英語の読み方で読まないように）', () => {
     const body = /<body>([\s\S]*)<\/body>/.exec(read('en/index.html'))?.[1];
     assert.ok(body);
-    // lang="ja" の要素（<span lang="ja">…</span>・<a … lang="ja">…</a>）の中身を除く。
-    const rest = body.replace(/<(\w+)\b[^>]*\slang="ja"[^>]*>[^<]*<\/\1>/g, '');
+    // lang="ja"・lang="zh-Hans" の要素（<span lang="ja">…</span>・言語の切り替えの <a … lang="ja">日本語</a>・<a … lang="zh-Hans">简体中文</a>）の中身を除く。
+    const rest = body.replace(/<(\w+)\b[^>]*\slang="(?:ja|zh-Hans)"[^>]*>[^<]*<\/\1>/g, '');
     assert.doesNotMatch(rest, /[぀-ヿ㐀-鿿]/);
     assert.match(body, /<span lang="ja">わりかん生活<\/span>/);
+  });
+
+  it('中国語・ベトナム語のトップ: 日本語の文字（かな・漢字）は、lang="ja" の要素の中にだけある（中国語の漢字は、中国語の本文として許す）', () => {
+    for (const [file, pattern] of [
+      ['zh/index.html', /[぀-ヿ]/],
+      ['vi/index.html', /[぀-ヿ㐀-鿿]/],
+    ] as const) {
+      const body = /<body>([\s\S]*)<\/body>/.exec(read(file))?.[1];
+      assert.ok(body, file);
+      // 言語の切り替えのリンク（<a … lang="ja">日本語</a>・<a … lang="zh-Hans">简体中文</a>）は、その言語の宣言つき。
+      const rest = body.replace(/<(\w+)\b[^>]*\slang="(?:ja|zh-Hans)"[^>]*>[^<]*<\/\1>/g, '');
+      assert.doesNotMatch(rest, pattern, file);
+    }
   });
 
   it('招待の案内ページ（日本語・英語・中国語・ベトナム語）: URLの形が不正なときの案内が本文より前にあり、本文を隠せる。サインインの手順がある', () => {
