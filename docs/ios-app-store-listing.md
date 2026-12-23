@@ -111,7 +111,7 @@ https://warikan-seikatsu.app/
 **方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。アイコンは、日本語・英語で共通（「わ」のまま）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
 **入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
 
-**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、`other groups`→`other households`。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**入れる場所の制約**: プロモーション用テキストは、版を問わず編集できる。概要は、編集できる版（次の版。1.0.7）が要る（サブタイトル・キーワードは、変えていない）。**Androidの名前を出す書き方（B）の文は、一字も変えていない**（プロモーション用テキストの `Works with iPhone and Android.`・概要の `An iPhone and an Android phone can share the same group`。2.3.10を通った書き方のまま。箇条書きの前半だけ直した）。
+**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、繰越の文を2文に分けた（`Any amount carried over is added to next month's settlement.`）。`other groups` は、いったん `other households` にしたが、**初版の `other groups` に戻した**（`household` は世帯・家庭の語感が強く、ルームシェアを含む対象に狭い。アプリの用語集の `group` とも合う）。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）、`records the shared expenses they cover`（`cover` は費用を負担する側の語で、アプリでは、支払った人〔`Paid by`〕と負担する人〔割合・上限額〕が別。`pay for` のほうが、支払った人を指す。同じ説明文の上限額の例の `I cover dining out up to $100` は、負担する側の意味で使っている）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**入れる場所の制約**: プロモーション用テキストは、版を問わず編集できる。概要は、編集できる版（次の版。1.0.7）が要る（サブタイトル・キーワードは、変えていない）。**Androidの名前を出す書き方（B）の文は、一字も変えていない**（プロモーション用テキストの `Works with iPhone and Android.`・概要の `An iPhone and an Android phone can share the same group`。2.3.10を通った書き方のまま。箇条書きの前半だけ直した）。
 
 ### 名前（29/30）
 
@@ -135,12 +135,12 @@ Split rent & bills by ratio
 Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record shared expenses and see who owes whom at month's end. Works with iPhone and Android.
 ```
 
-### 概要（2198/4000）
+### 概要（2204/4000）
 
 「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
 
 ```text
-Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other households of 2 to 5 people.
+Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other groups of 2 to 5 people.
 
 Keep your wallets and bank accounts separate. Each person simply records the shared expenses they pay for. At the end of the month, you can see who owes whom and how much. The app only calculates amounts. It does not transfer money or process payments.
 
@@ -151,7 +151,7 @@ What you can do
 • Recurring expenses such as rent and subscriptions are added automatically each month
 • Enter amounts on a keypad with a built-in calculator
 • Totals are calculated by month. Close the month to finalize who owes whom and how much
-• For each amount owed, mark it as settled or carry it over to next month, where it is combined with next month's settlement
+• For each amount owed, mark it as settled or carry it over to next month. Any amount carried over is added to next month's settlement
 • Works for groups of up to 5 people, not just couples. An iPhone and an Android phone can share the same group
 • Choose a currency for each group (US dollars, euros, Japanese yen, and more)
 • Light mode and dark mode
