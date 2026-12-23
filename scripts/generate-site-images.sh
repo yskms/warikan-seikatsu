@@ -4,6 +4,7 @@
 #   - images/hero.webp   : トップの一番上のバナー（assets/feature-graphic.png。Google Play のフィーチャーグラフィックと同じ絵。切り取らない）
 #   - images/hero-en.webp・og-en.jpg : 英語のトップ（/en/）用。assets/feature-graphic-en.png（「わりかん生活」の下に「- Warikan Life -」。scripts/generate-feature-graphic-en.sh で作る）から、hero.webp・og.jpg と同じ作り方で。
 #   - images/shot-en-*.webp : 英語のトップ（/en/）用の画面（assets/store-screenshots/raw/en/。米ドル・Alex と Jamie。日本語と同じ7枚）
+#   - images/shot-zh-*.webp・shot-vi-*.webp : 中国語（簡体字。/zh/）・ベトナム語（/vi/）のトップ用の画面（raw/zh/・raw/vi/。同じ7枚）。バナー・SNS用の画像は、英語と同じ（hero-en.webp・og-en.jpg。名前が同じ「Warikan Life」）
 #   - images/shot-*.webp : アプリの画面（ヘッドライン・枠なしの assets/store-screenshots/raw/ja/ を縮小。英語は shot-en-*.webp）。トップの、スマートフォンの枠の中に載せる。
 #     枠は CSS で描く（site.css の .phone）。画像は、実際のアプリの画面だけ（作り物の画面を作らない）。
 #   - images/og.jpg      : SNS・検索で出る画像（1200x630。assets/feature-graphic.png の赤い背景を広げたもの）
@@ -23,11 +24,11 @@ magick "$root/assets/feature-graphic.png" -alpha off -strip -define webp:lossles
 magick "$root/assets/feature-graphic-en.png" -alpha off -strip -define webp:lossless=true "$out/images/hero-en.webp"
 
 # スクリーンショット。幅600px（表示は、最大でも約17rem。2倍の密度までは足りない大きさだが、枠の中で見る大きさでは十分）。
-shot() { # <言語> <元のファイル名> <出力名>。日本語は shot-<名前>.webp、英語は shot-en-<名前>.webp
-  local suffix=""; [ "$1" = "en" ] && suffix="en-"
+shot() { # <言語> <元のファイル名> <出力名>。日本語は shot-<名前>.webp、ほかは shot-<言語>-<名前>.webp
+  local suffix=""; [ "$1" != "ja" ] && suffix="$1-"
   magick "$raw/$1/$2.png" -alpha off -resize 600x -strip -quality 82 "$out/images/shot-$suffix$3.webp"
 }
-for lang in ja en; do
+for lang in ja en zh vi; do
   shot $lang 01-home home
   shot $lang 02-shares shares
   shot $lang 03-cap cap

@@ -11,7 +11,7 @@
 //
 // **データは、アプリの画面の言語（`getLocale()`）で切り替える**（`DATASETS`。呼ぶたびに引く。言語ごとに、状態〔締めた月・
 // 送金の状態〕を別に持つ）。日本語は、円・「あなた」「ゆうな」。
-// 英語は、米ドル・Alex と Jamie。**どちらも、月は、端末の日付の月を基準にする**（今の月・先月・先々月。支出のシートの日付の
+// 英語は、米ドル・Alex と Jamie。中国語（簡体字）は、人民元・李明と王芳。ベトナム語は、米ドル・Minh と Lan（金額の数字は、英語と同じ）。**どれも、月は、端末の日付の月を基準にする**（今の月・先月・先々月。支出のシートの日付の
 // 初期値が、端末の今日なので、固定の月にすると、画面の月と食い違う。日本語も、2026-12-22の撮り直しから、こうした）。そのため、
 // 支出の日は、今月は21日まで（月の前半に撮ると、今日より先の日付の行が出るが、画面の整合は崩れない）。端末の言語を変えて撮り分ける（docs/store-listing.md 4章）。
 //
@@ -144,7 +144,98 @@ const EN_DATASET = {
   ],
 };
 
-const DEFINITIONS = { ja: JA_DATASET, en: EN_DATASET };
+// 中国語（簡体字）。人民元（小数2桁）。金額の数字は、英語（ドル）と同じ（185000 は ¥1,850.00）。
+// 費目の名前は、`worker/src/groups.ts` の `DEFAULT_CATEGORY_NAMES.zh` と同じ。固定費の品名は、iOSの一覧で末尾が省略されないよう短くした。
+const ZH_DATASET = {
+  locale: 'zh',
+  groupName: '我们的生活开销',
+  currencyCode: 'CNY',
+  currencyMinorUnit: 2,
+  timezone: 'Asia/Shanghai',
+  names: ['李明', '王芳'],
+  categoryNames: ['房租', '伙食', '日用品', '水电燃气', '外出就餐', '话费网费', '其他'],
+  capMinor: 10000, // ¥100.00
+  months: null, // 端末の日付から決める（`buildDataset`）
+  prevRows: [
+    [1, '房租', 'c1', 185000, ME],
+    [4, '超市', 'c2', 9870, PARTNER],
+    [7, '药店', 'c3', 4120, ME],
+    [10, '水电燃气', 'c4', 12800, PARTNER],
+    [13, '午餐', 'c5', 5400, ME],
+    [16, '超市', 'c2', 12320, ME],
+    [20, '宽带', 'c6', 6500, PARTNER],
+    [26, '晚餐', 'c5', 8900, PARTNER],
+    [28, '超市', 'c2', 6160, PARTNER],
+  ],
+  curRows: [
+    [1, '房租', 'c1', 185000, ME],
+    [3, '超市', 'c2', 8640, PARTNER],
+    [5, '药店', 'c3', 3875, ME],
+    [7, '水电燃气', 'c4', 14250, PARTNER],
+    [9, '午餐', 'c5', 4200, ME],
+    [11, '宽带', 'c6', 6500, PARTNER],
+    [13, '超市', 'c2', 11230, ME],
+    [15, '晚餐', 'c5', 9600, PARTNER],
+    [17, '家居建材店', 'c3', 4870, PARTNER],
+    [20, '超市', 'c2', 7590, ME],
+  ],
+  recurring: [
+    ['r1', '房租', 185000, 'c1', ME, 'category', 1],
+    ['r2', '宽带', 6500, 'c6', PARTNER, 'category', 12],
+    ['r3', '水费', 3200, 'c4', PARTNER, 'category', 15],
+    // 英語と同じ理由で、費目の割合（均等にすると、画面に注記が付いて、行が長くなる）。
+    ['r4', '视频会员', 1549, 'c7', ME, 'category', 20],
+    ['r5', '音乐会员', 1099, 'c7', ME, 'category', 20],
+    ['r6', '日用品订购', 2980, 'c3', ME, 'category', 25],
+  ],
+};
+
+// ベトナム語。米ドル（小数2桁。英語と同じ数字。ストアの掲載文の金額の例も、ドル）。
+// 費目の名前は、`worker/src/groups.ts` の `DEFAULT_CATEGORY_NAMES.vi` と同じ。
+const VI_DATASET = {
+  locale: 'vi',
+  groupName: 'Chi tiêu chung của chúng mình',
+  currencyCode: 'USD',
+  currencyMinorUnit: 2,
+  timezone: 'Asia/Ho_Chi_Minh',
+  names: ['Minh', 'Lan'],
+  categoryNames: ['Tiền thuê nhà', 'Ăn uống', 'Đồ dùng gia đình', 'Điện nước, gas', 'Ăn ngoài', 'Điện thoại & mạng', 'Khác'],
+  capMinor: 10000, // $100.00
+  months: null, // 端末の日付から決める（`buildDataset`）
+  prevRows: [
+    [1, 'Tiền thuê nhà', 'c1', 185000, ME],
+    [4, 'Siêu thị', 'c2', 9870, PARTNER],
+    [7, 'Hiệu thuốc', 'c3', 4120, ME],
+    [10, 'Điện và gas', 'c4', 12800, PARTNER],
+    [13, 'Bữa trưa', 'c5', 5400, ME],
+    [16, 'Siêu thị', 'c2', 12320, ME],
+    [20, 'Internet', 'c6', 6500, PARTNER],
+    [26, 'Bữa tối', 'c5', 8900, PARTNER],
+    [28, 'Siêu thị', 'c2', 6160, PARTNER],
+  ],
+  curRows: [
+    [1, 'Tiền thuê nhà', 'c1', 185000, ME],
+    [3, 'Siêu thị', 'c2', 8640, PARTNER],
+    [5, 'Hiệu thuốc', 'c3', 3875, ME],
+    [7, 'Điện và gas', 'c4', 14250, PARTNER],
+    [9, 'Bữa trưa', 'c5', 4200, ME],
+    [11, 'Internet', 'c6', 6500, PARTNER],
+    [13, 'Siêu thị', 'c2', 11230, ME],
+    [15, 'Bữa tối', 'c5', 9600, PARTNER],
+    [17, 'Cửa hàng vật liệu', 'c3', 4870, PARTNER],
+    [20, 'Siêu thị', 'c2', 7590, ME],
+  ],
+  recurring: [
+    ['r1', 'Tiền thuê nhà', 185000, 'c1', ME, 'category', 1],
+    ['r2', 'Internet', 6500, 'c6', PARTNER, 'category', 12],
+    ['r3', 'Tiền nước', 3200, 'c4', PARTNER, 'category', 15],
+    ['r4', 'Video trực tuyến', 1549, 'c7', ME, 'category', 20],
+    ['r5', 'Nhạc trực tuyến', 1099, 'c7', ME, 'category', 20],
+    ['r6', 'Đồ dùng định kỳ', 2980, 'c3', ME, 'category', 25],
+  ],
+};
+
+const DEFINITIONS = { ja: JA_DATASET, en: EN_DATASET, zh: ZH_DATASET, vi: VI_DATASET };
 const cache = {};
 
 /** いまの言語のデータ。言語ごとに1回だけ作り、状態（締めた月・送金の状態）も、そのデータが持つ。 */
