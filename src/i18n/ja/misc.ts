@@ -8,6 +8,7 @@ export const misc = {
   'currency.CAD': 'カナダドル',
   'currency.CNY': '人民元',
   'currency.KRW': '韓国ウォン',
+  'currency.VND': 'ベトナムドン',
   'group.defaultName': 'ふたりの生活費',
   'member.deletedUser': '削除されたユーザー',
 

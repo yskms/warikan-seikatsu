@@ -9,6 +9,8 @@ import { currencySymbol, formatMoney, formatSignedMoney } from './money.ts';
 describe('formatMoney', () => {
   it('小数のない通貨は、3桁区切り', () => {
     assert.equal(formatMoney(0, 'JPY', 0), '¥0');
+    // ベトナムドンは小数なし（桁数0）。家賃のような大きな金額も3桁ごとに区切る
+    assert.equal(formatMoney(5_500_000, 'VND', 0), '₫5,500,000');
     assert.equal(formatMoney(999, 'JPY', 0), '¥999');
     assert.equal(formatMoney(128450, 'JPY', 0), '¥128,450');
     assert.equal(formatMoney(1_000_000_000_000, 'JPY', 0), '¥1,000,000,000,000');
@@ -63,6 +65,7 @@ describe('currencySymbol', () => {
   it('選べる通貨は記号、知らない通貨はコード+空白、継承されたプロパティ名は記号にしない', () => {
     assert.equal(currencySymbol('JPY'), '¥');
     assert.equal(currencySymbol('USD'), '$');
+    assert.equal(currencySymbol('VND'), '₫');
     assert.equal(currencySymbol('XYZ'), 'XYZ ');
     assert.equal(currencySymbol('toString'), 'toString ');
   });

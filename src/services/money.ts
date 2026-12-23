@@ -11,6 +11,7 @@ const SYMBOLS: Record<string, string> = {
   CAD: 'C$',
   CNY: 'CN¥',
   KRW: '₩',
+  VND: '₫',
 };
 
 /** 正の整数を3桁ごとに区切る。 */

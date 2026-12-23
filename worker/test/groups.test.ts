@@ -109,7 +109,7 @@ describe('グループのAPI', () => {
       assert.equal(counting.counts.queries, 9);
     });
 
-    it('通貨の小数桁数はサーバーが決める（USD 2、KRW 0）', async () => {
+    it('通貨の小数桁数はサーバーが決める（USD 2、KRW 0、VND 0）', async () => {
       const user = await factory.addUser('currency');
       const usd = await api.createGroup(user, { ...VALID, currencyCode: 'USD' });
       assert.equal(usd.status, 201);
@@ -117,6 +117,10 @@ describe('グループのAPI', () => {
       assert.equal(usd.body.group.currencyMinorUnit, 2);
       const krw = await api.createGroup(user, { ...VALID, currencyCode: 'KRW' });
       assert.equal(krw.body.group.currencyMinorUnit, 0);
+      const vnd = await api.createGroup(user, { ...VALID, currencyCode: 'VND' });
+      assert.equal(vnd.status, 201);
+      assert.equal(vnd.body.group.currencyCode, 'VND');
+      assert.equal(vnd.body.group.currencyMinorUnit, 0);
       // 通貨の小数桁数は、クライアントの申告を受け付けない（知らない項目）。
       const sent = await api.createGroup(user, { ...VALID, currencyCode: 'USD', currencyMinorUnit: 0 });
       assert.deepEqual(sent, { status: 400, body: { error: 'invalid_request', field: 'currencyMinorUnit' } });

@@ -29,7 +29,7 @@ export interface Currency {
 }
 
 /** 通貨の表（通貨のコード → 小数桁数）。並びが、選ぶ画面の並び（先頭は日本円）。 */
-const MINOR_UNITS = { JPY: 0, USD: 2, EUR: 2, GBP: 2, AUD: 2, CAD: 2, CNY: 2, KRW: 0 } as const;
+const MINOR_UNITS = { JPY: 0, USD: 2, EUR: 2, GBP: 2, AUD: 2, CAD: 2, CNY: 2, KRW: 0, VND: 0 } as const;
 
 /**
  * 選べる通貨のコード。**表（`MINOR_UNITS`）から導く**。通貨を足して、辞書（`currency.<コード>`。`src/i18n/` の各言語の `misc.ts`）に

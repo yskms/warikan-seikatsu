@@ -10,6 +10,7 @@ export const misc: Translation<typeof ja> = {
   'currency.CAD': '加元（CAD）',
   'currency.CNY': '人民币（CNY）',
   'currency.KRW': '韩元（KRW）',
+  'currency.VND': '越南盾（VND）',
   'group.defaultName': '我们的生活开销',
   'member.deletedUser': '已删除的用户',
   'categoryIcon.home': '房子',

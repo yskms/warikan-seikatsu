@@ -10,6 +10,7 @@ export const misc: Translation<typeof ja> = {
   'currency.CAD': 'Đô la Canada (CAD)',
   'currency.CNY': 'Nhân dân tệ (CNY)',
   'currency.KRW': 'Won Hàn Quốc (KRW)',
+  'currency.VND': 'Đồng Việt Nam (VND)',
   'group.defaultName': 'Chi tiêu chung của chúng mình',
   'member.deletedUser': 'Người dùng đã xóa',
   'categoryIcon.home': 'Nhà',

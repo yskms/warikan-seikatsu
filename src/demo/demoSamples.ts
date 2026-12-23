@@ -103,7 +103,8 @@ export const SAMPLES: Record<Locale, DemoSample> = {
       subscription: '日用品订购',
     },
   },
-  // ベトナム語は、日本円（同じ数字を、日本語の見本と同じ円で出す。ベトナムドンは、選べる通貨に無い）。
+  // ベトナム語は、日本円（同じ数字を、日本語の見本と同じ円で出す。ベトナムドンも選べるが、見本の数字（家賃 98,000）は円の大きさで、
+  // ドンにすると桁が合わず、不自然な金額になる。日本で暮らすベトナム語の利用者も多い）。
   vi: {
     groupName: 'Chi tiêu chung của chúng mình',
     currencyCode: 'JPY',
@@ -111,7 +112,7 @@ export const SAMPLES: Record<Locale, DemoSample> = {
     timezone: 'Asia/Tokyo',
     meName: 'Minh',
     partnerName: 'Lan',
-    categoryNames: ['Tiền thuê nhà', 'Ăn uống', 'Đồ dùng gia đình', 'Điện nước, gas', 'Ăn ngoài', 'Điện thoại & internet', 'Khác'],
+    categoryNames: ['Tiền thuê nhà', 'Ăn uống', 'Đồ dùng gia đình', 'Điện nước, gas', 'Ăn ngoài', 'Điện thoại & mạng', 'Khác'],
     items: {
       rent: 'Tiền thuê nhà',
       supermarket: 'Siêu thị',
