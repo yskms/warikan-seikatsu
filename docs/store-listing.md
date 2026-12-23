@@ -19,7 +19,7 @@ App Store（iOS）と Google Play（Android）の掲載文・申告の内容。�
 | 項目 | 内容 |
 |---|---|
 | アプリ名 | 日本語: わりかん生活。**英語: `Warikan Life: Shared Expenses`（29字。2026-12-22に、利用者が決めた）**。アイコンは「わ」のまま、全言語で共通。アプリ内の英語の表記は「Warikan Life」（ホーム画面の名前・ログイン画面の題・招待の共有文・英語の公式サイトの法務ページ）で、ストアの名前の「Warikan Life」の部分と揃える。ホーム画面の名前は、端末の言語で替わる（`app.json` の `locales` → `locales/ja.json`・`locales/en.json`。iOSは `InfoPlist.strings` の `CFBundleDisplayName`、Androidは `values-b+en/strings.xml` の `app_name`。`src/appConfig.test.ts` が、`supportedLocales` と揃っていることを見ている）。英語名の理由: 「Warikan」に近い名前の既存アプリ（割り勘系）が、両ストアにあるため、ブランドだけの名前にせず、「Shared Expenses」で用途を足した |
-| 言語 | **日本語（App Storeの主の言語・Playのデフォルト言語）と英語（English (U.S.)・en-US）**（利用者の決定。2026-12-22。海外のユーザーにも使ってもらうための多言語対応。`i18n.md`）。日本語の名前「わりかん生活」と日本語の掲載は変えない。英語の名前・掲載文・キーワードは、[ios-app-store-listing.md](ios-app-store-listing.md)・[google-play-listing.md](google-play-listing.md) の「2E」（作成済み。**ストアへの入力は、まだ**）。足すときは、掲載文を言語ごとに別に書く |
+| 言語 | **日本語（App Storeの主の言語・Playのデフォルト言語）と英語（English (U.S.)・en-US）**（利用者の決定。2026-12-22。海外のユーザーにも使ってもらうための多言語対応。`i18n.md`）。日本語の名前「わりかん生活」と日本語の掲載は変えない。英語の名前・掲載文・キーワードは、[ios-app-store-listing.md](ios-app-store-listing.md)・[google-play-listing.md](google-play-listing.md) の「2E」（作成済み。**ストアへの入力は、まだ**）。**中国語（簡体字）・ベトナム語の掲載文の案**は、同じファイルの「2Z」「2V」（2026-12-23。**未入力**。掲載するか・名前・配信国は、利用者の判断待ち。App Storeは中国本土を配信国に入れていない。スクリーンショットは未作成。`i18n.md` 6章）。足すときは、掲載文を言語ごとに別に書く |
 | カテゴリ | App Store: **ファイナンス（主）・ライフスタイル（副）に決めた**（2026-11-27）。日本のApp Storeで、夫婦・カップル・同棲向けの共有家計簿・割り勘アプリ（検索に出た約20本）を調べると、評価数の多いものはすべてファイナンスで、ライフスタイルは評価数が数十件以下の数本だけだった（旅行向けの割り勘は旅行）。副カテゴリでライフスタイルも拾う。Google Play: ファイナンスの案。Playの競合のカテゴリは、まだ調べていない（Androidの提出のときに決める） |
 | サポートURL | `https://warikan-seikatsu.app/contact` |
 | マーケティングURL | `https://warikan-seikatsu.app/` |

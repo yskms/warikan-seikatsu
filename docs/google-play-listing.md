@@ -141,6 +141,126 @@ The app does not connect to bank accounts or credit cards, and does not scan rec
 - フィーチャーグラフィック: **英語用 `assets/feature-graphic-en.png`**（1024×500、透過なし。日本語の `assets/feature-graphic.png` の「わりかん生活」の下に、「- Warikan Life -」を足した。作り方は `scripts/generate-feature-graphic-en.sh`）。日本語の画像は変えていない。
 - スマートフォンのスクリーンショット: `assets/store-screenshots/play/en/`（1080×1920。7枚。`01-home` から `07-recurring` の順）。
 
+## 2Z. 中国語（簡体字）の掲載情報（zh-CN。2026-12-23に案を作成。**Play Consoleへは未入力**）
+
+**案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
+App Storeの案（2Z）と同じ名前・文。グラフィック（アプリアイコンは共通。フィーチャーグラフィック・スクリーンショットは**未作成**）。
+
+### アプリ名（20/30）
+
+```text
+Warikan Life: 共同开销分账
+```
+
+### 簡単な説明（30/80）
+
+```text
+按类别分摊房租、账单等开销，每月结算。适合 2 至 5 人。
+```
+
+### 詳しい説明（759/4000）
+
+```text
+Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比例，计算每个月谁该付给谁多少。适合情侣、夫妻、室友等 2 至 5 人的群组。
+
+钱包和银行账户不必合并。每个人只需记录自己为共同生活付出的开销，月底就能看到谁该付给谁多少。App 只负责计算金额，不负责汇款，也不处理支付。
+
+功能
+• 为每个类别设定分摊比例。房租 7:3、伙食 5:5，设定一次，之后记账时就不必每次再输入
+• 为某个人的分摊额设定每月上限。例如“外出就餐我每月最多承担 100 元，超出的部分按比例分摊”
+• 单笔支出也可以改变分摊方式：按比例分摊、平均分摊、指定金额，或由一人全额承担
+• 房租、订阅等固定支出，每月自动登记
+• 用内置计算器的数字键盘输入金额
+• 按月汇总。月底结账后，就确定了谁该付给谁多少
+• 每一笔应付款项，可以标记为已结清，也可以结转到下个月。结转的金额会加到下个月的结算中
+• 不只是情侣，最多 5 人的群组都能使用。Android 手机和 iPhone 也能加入同一个群组
+• 每个群组可以选择货币（美元、欧元、日元等）
+• 浅色模式和深色模式
+
+开始使用
+1. 用 Apple 或 Google 账号登录
+2. 创建群组，设定类别和分摊比例
+3. 发送邀请链接，让其他人加入
+4. 每个人记录自己为共同生活付出的开销
+5. 月底结账并结算
+
+隐私与信任
+• App 不使用也不保存你的 Apple 或 Google 账号的姓名和邮箱地址
+• 没有广告，也没有数据分析
+• 每个邀请链接只能使用一次，3 天后失效。打开链接并不会自动加入群组
+• 随时可以在 App 内删除账号
+
+App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
+```
+
+### リリースノート（言語タグつき）
+
+```text
+<zh-CN>
+现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
+</zh-CN>
+```
+
+## 2V. ベトナム語の掲載情報（vi。2026-12-23に案を作成。**Play Consoleへは未入力**）
+
+**案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
+App Storeの案（2V）と同じ名前・文。グラフィック（アプリアイコンは共通。フィーチャーグラフィック・スクリーンショットは**未作成**）。
+
+### アプリ名（28/30）
+
+```text
+Warikan Life: Chi tiêu chung
+```
+
+### 簡単な説明（79/80）
+
+```text
+Chia tiền nhà, hóa đơn theo danh mục, thanh toán hằng tháng. Cho 2 đến 5 người.
+```
+
+### 詳しい説明（2248/4000）
+
+```text
+Warikan Life là ứng dụng ghi lại các khoản chi sinh hoạt chung và tính xem mỗi tháng ai trả cho ai bao nhiêu, dựa trên tỷ lệ chia do bạn chọn. Ứng dụng phù hợp với các cặp đôi, vợ chồng, bạn cùng phòng và những nhóm từ 2 đến 5 người.
+
+Bạn không cần gộp ví hay tài khoản ngân hàng. Mỗi người chỉ cần ghi lại những khoản chi chung mà mình đã trả. Cuối tháng, bạn sẽ thấy ai trả cho ai và bao nhiêu. Ứng dụng chỉ tính số tiền, không chuyển tiền và không xử lý thanh toán.
+
+Bạn có thể làm gì
+• Đặt tỷ lệ chia cho từng danh mục. Chọn 70:30 cho tiền nhà và 50:50 cho đồ ăn một lần, rồi không cần nhập lại cho từng khoản chi
+• Đặt hạn mức hằng tháng cho phần chi của một người. Ví dụ: "Tôi chịu tiền ăn ngoài tối đa 100 đô la mỗi tháng, phần vượt quá sẽ chia theo tỷ lệ"
+• Đổi cách chia cho từng khoản chi: theo tỷ lệ, chia đều, nhập số tiền, hoặc 1 người trả toàn bộ
+• Các khoản chi định kỳ như tiền nhà và dịch vụ đăng ký được thêm tự động mỗi tháng
+• Nhập số tiền bằng bàn phím số có máy tính tích hợp
+• Tổng được tính theo tháng. Chốt tháng để xác định ai trả cho ai và bao nhiêu
+• Với mỗi khoản phải trả, bạn có thể đánh dấu đã thanh toán hoặc chuyển sang tháng sau. Số tiền được chuyển sẽ được cộng vào khoản thanh toán của tháng sau
+• Dùng được cho nhóm tối đa 5 người, không chỉ các cặp đôi. Điện thoại Android và iPhone có thể dùng chung một nhóm
+• Chọn đơn vị tiền tệ cho từng nhóm (đô la Mỹ, euro, yên Nhật và nhiều loại khác)
+• Chế độ sáng và chế độ tối
+
+Bắt đầu
+1. Đăng nhập bằng Apple hoặc Google
+2. Tạo nhóm, rồi đặt danh mục và tỷ lệ chia
+3. Gửi đường dẫn mời để những người khác tham gia
+4. Mỗi người ghi lại các khoản chi chung mà mình đã trả
+5. Chốt tháng và thanh toán
+
+Quyền riêng tư và sự tin cậy
+• Ứng dụng không sử dụng và không lưu tên hay địa chỉ email của tài khoản Apple hoặc Google của bạn
+• Không có quảng cáo và không có phân tích dữ liệu
+• Mỗi đường dẫn mời chỉ dùng được một lần và hết hạn sau 3 ngày. Mở đường dẫn không tự động đưa bạn vào nhóm
+• Bạn có thể xóa tài khoản bất cứ lúc nào ngay trong ứng dụng
+
+Ứng dụng không kết nối với tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân, mà được thiết kế riêng để quản lý các khoản chi bạn chia sẻ với người khác.
+```
+
+### リリースノート（言語タグつき）
+
+```text
+<vi>
+Ứng dụng đã có tiếng Việt. Khi ngôn ngữ của thiết bị là tiếng Việt, ứng dụng sẽ hiển thị bằng tiếng Việt.
+</vi>
+```
+
 ## 3. グラフィック（同じ「ストアの掲載情報」）
 
 - アプリアイコン: `assets/play-store-icon-512.png`（512×512）

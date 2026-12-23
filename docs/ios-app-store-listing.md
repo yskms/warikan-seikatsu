@@ -193,6 +193,166 @@ couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spou
 
 サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（**入れる場所は、「アプリ情報」ではなく、左メニュー「信頼と安全」の「アプリのプライバシー」→「プライバシーポリシー」の「編集」**。言語を「英語（アメリカ）」にして入れる。確認済みで、入力済み〔2026-12-22。「アプリ情報」の英語（アメリカ）の欄には、名前とサブタイトルしか無い〕。変更は、次のバージョン〔1.0.6〕と一緒に反映される）。
 
+## 2Z. 中国語（簡体字）のバージョン情報（簡体中国語・zh-Hans。2026-12-23に案を作成。**ストアへは未入力**）
+
+**案（2026-12-23。利用者の指示で、英語の掲載文〔2E〕を元に作った。ストアへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 言語は、App Store Connect の「簡体中国語（Simplified Chinese）」・「ベトナム語」のローカライズ。書くのは、アプリにある機能だけ（上の冒頭と同じ）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。**Androidの名前を出す書き方（B）は、英語と同じ形で書いた**（プロモーション用テキストと概要の機種の行）。**2.3.10に、この言語の掲載で通るかは、審査に出すまで分からない**（日本語・英語のBの扱いと同じ。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く）。**App Storeは、中国本土を配信国に入れていない**（簡体字の掲載が出るのは、日本・台湾・シンガポールなど、簡体字の端末の人が使うストア）。
+**名前の考え方**: ブランド名「Warikan Life」に、検索される語を足した（英語の `Shared Expenses` に当たるのは「共同开销分账」。「开销」は日常の出費、「分账」は割り勘・分担して会計すること）。サブタイトルは、英語の `Split rent & bills by ratio`（家賃・請求書を、割合で分ける）に当たる。キーワードには、中国語圏で割り勘を指す語「AA制」と、「合租」（ルームシェア）・「同居」を入れた。**「共同开销」は、中国語圏でよく使う言い方か、ネイティブの確認を受けていない**（アプリ内の「支出」「分摊」と、ストアの検索語は、別に考えてよい）。
+
+### 名前（20/30）
+
+```text
+Warikan Life: 共同开销分账
+```
+
+### サブタイトル（9/30）
+
+```text
+房租账单按比例分摊
+```
+
+### プロモーション用テキスト（74/170）
+
+```text
+为每个类别设定一次分摊比例，例如房租 7:3、伙食 5:5。记录共同支出，月底就能看到谁该付给谁多少。iPhone 和 Android 也能一起用。
+```
+
+### 概要（759/4000）
+
+英語の概要（2E）の訳。機種の行（「iPhone and an Android phone」に当たる行）が、Androidの名前を出す書き方（B）。
+
+```text
+Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比例，计算每个月谁该付给谁多少。适合情侣、夫妻、室友等 2 至 5 人的群组。
+
+钱包和银行账户不必合并。每个人只需记录自己为共同生活付出的开销，月底就能看到谁该付给谁多少。App 只负责计算金额，不负责汇款，也不处理支付。
+
+功能
+• 为每个类别设定分摊比例。房租 7:3、伙食 5:5，设定一次，之后记账时就不必每次再输入
+• 为某个人的分摊额设定每月上限。例如“外出就餐我每月最多承担 100 元，超出的部分按比例分摊”
+• 单笔支出也可以改变分摊方式：按比例分摊、平均分摊、指定金额，或由一人全额承担
+• 房租、订阅等固定支出，每月自动登记
+• 用内置计算器的数字键盘输入金额
+• 按月汇总。月底结账后，就确定了谁该付给谁多少
+• 每一笔应付款项，可以标记为已结清，也可以结转到下个月。结转的金额会加到下个月的结算中
+• 不只是情侣，最多 5 人的群组都能使用。iPhone 和 Android 手机也能加入同一个群组
+• 每个群组可以选择货币（美元、欧元、日元等）
+• 浅色模式和深色模式
+
+开始使用
+1. 用 Apple 或 Google 账号登录
+2. 创建群组，设定类别和分摊比例
+3. 发送邀请链接，让其他人加入
+4. 每个人记录自己为共同生活付出的开销
+5. 月底结账并结算
+
+隐私与信任
+• App 不使用也不保存你的 Apple 或 Google 账号的姓名和邮箱地址
+• 没有广告，也没有数据分析
+• 每个邀请链接只能使用一次，3 天后失效。打开链接并不会自动加入群组
+• 随时可以在 App 内删除账号
+
+App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
+```
+
+### このバージョンの新機能（33/4000）
+
+最初に載せる版（1.0.6の次）の文。日本語の新機能は、版に合わせて別に書く。
+
+```text
+现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
+```
+
+### キーワード（49/100）
+
+名前・サブタイトルにある語は、重ねない。カンマの前後に空白を入れない。
+
+```text
+AA制,合租,情侣,夫妻,室友,记账,生活费,结算,家庭,共同,日常,预算,同居,伙食,月度,账本
+```
+
+### URL
+
+サポートURL・マーケティングURLは、日本語と同じ。**プライバシーポリシーURLは、`https://warikan-seikatsu.app/zh/privacy-policy`**（英語と同じく、「アプリのプライバシー」→「プライバシーポリシー」の「編集」で、言語を切り替えて入れる）。
+
+## 2V. ベトナム語のバージョン情報（ベトナム語・vi。2026-12-23に案を作成。**ストアへは未入力**）
+
+**案（2026-12-23。利用者の指示で、英語の掲載文〔2E〕を元に作った。ストアへは未入力。入れるのは、掲載するかの判断・名前・配信国を、利用者が決めたあと）。** 言語は、App Store Connect の「簡体中国語（Simplified Chinese）」・「ベトナム語」のローカライズ。書くのは、アプリにある機能だけ（上の冒頭と同じ）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。**Androidの名前を出す書き方（B）は、英語と同じ形で書いた**（プロモーション用テキストと概要の機種の行）。**2.3.10に、この言語の掲載で通るかは、審査に出すまで分からない**（日本語・英語のBの扱いと同じ。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く）。**App Storeは、中国本土を配信国に入れていない**（簡体字の掲載が出るのは、日本・台湾・シンガポールなど、簡体字の端末の人が使うストア）。
+**名前の考え方**: ブランド名「Warikan Life」に、英語の `Shared Expenses` に当たる「Chi tiêu chung」（共同の支出）を足した。サブタイトルは、英語の `Split rent & bills by ratio` に当たるが、30字に収めるため「theo tỷ lệ（割合で）」を外し、「tỷ lệ」はキーワードに入れた。金額の例は、英語と同じドル（ベトナム語の通貨〔ドン〕は、対応する通貨に無い。`i18n.md`）。**ネイティブの確認は受けていない。**
+
+### 名前（28/30）
+
+```text
+Warikan Life: Chi tiêu chung
+```
+
+### サブタイトル（23/30）
+
+```text
+Chia tiền nhà & hóa đơn
+```
+
+### プロモーション用テキスト（161/170）
+
+```text
+Đặt tỷ lệ chia cho từng danh mục một lần, như 70/30 cho tiền nhà. Ghi các khoản chi chung, cuối tháng biết ai trả ai bao nhiêu. Dùng được trên iPhone và Android.
+```
+
+### 概要（2248/4000）
+
+英語の概要（2E）の訳。機種の行（「iPhone and an Android phone」に当たる行）が、Androidの名前を出す書き方（B）。
+
+```text
+Warikan Life là ứng dụng ghi lại các khoản chi sinh hoạt chung và tính xem mỗi tháng ai trả cho ai bao nhiêu, dựa trên tỷ lệ chia do bạn chọn. Ứng dụng phù hợp với các cặp đôi, vợ chồng, bạn cùng phòng và những nhóm từ 2 đến 5 người.
+
+Bạn không cần gộp ví hay tài khoản ngân hàng. Mỗi người chỉ cần ghi lại những khoản chi chung mà mình đã trả. Cuối tháng, bạn sẽ thấy ai trả cho ai và bao nhiêu. Ứng dụng chỉ tính số tiền, không chuyển tiền và không xử lý thanh toán.
+
+Bạn có thể làm gì
+• Đặt tỷ lệ chia cho từng danh mục. Chọn 70:30 cho tiền nhà và 50:50 cho đồ ăn một lần, rồi không cần nhập lại cho từng khoản chi
+• Đặt hạn mức hằng tháng cho phần chi của một người. Ví dụ: "Tôi chịu tiền ăn ngoài tối đa 100 đô la mỗi tháng, phần vượt quá sẽ chia theo tỷ lệ"
+• Đổi cách chia cho từng khoản chi: theo tỷ lệ, chia đều, nhập số tiền, hoặc 1 người trả toàn bộ
+• Các khoản chi định kỳ như tiền nhà và dịch vụ đăng ký được thêm tự động mỗi tháng
+• Nhập số tiền bằng bàn phím số có máy tính tích hợp
+• Tổng được tính theo tháng. Chốt tháng để xác định ai trả cho ai và bao nhiêu
+• Với mỗi khoản phải trả, bạn có thể đánh dấu đã thanh toán hoặc chuyển sang tháng sau. Số tiền được chuyển sẽ được cộng vào khoản thanh toán của tháng sau
+• Dùng được cho nhóm tối đa 5 người, không chỉ các cặp đôi. iPhone và điện thoại Android có thể dùng chung một nhóm
+• Chọn đơn vị tiền tệ cho từng nhóm (đô la Mỹ, euro, yên Nhật và nhiều loại khác)
+• Chế độ sáng và chế độ tối
+
+Bắt đầu
+1. Đăng nhập bằng Apple hoặc Google
+2. Tạo nhóm, rồi đặt danh mục và tỷ lệ chia
+3. Gửi đường dẫn mời để những người khác tham gia
+4. Mỗi người ghi lại các khoản chi chung mà mình đã trả
+5. Chốt tháng và thanh toán
+
+Quyền riêng tư và sự tin cậy
+• Ứng dụng không sử dụng và không lưu tên hay địa chỉ email của tài khoản Apple hoặc Google của bạn
+• Không có quảng cáo và không có phân tích dữ liệu
+• Mỗi đường dẫn mời chỉ dùng được một lần và hết hạn sau 3 ngày. Mở đường dẫn không tự động đưa bạn vào nhóm
+• Bạn có thể xóa tài khoản bất cứ lúc nào ngay trong ứng dụng
+
+Ứng dụng không kết nối với tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân, mà được thiết kế riêng để quản lý các khoản chi bạn chia sẻ với người khác.
+```
+
+### このバージョンの新機能（105/4000）
+
+最初に載せる版（1.0.6の次）の文。日本語の新機能は、版に合わせて別に書く。
+
+```text
+Ứng dụng đã có tiếng Việt. Khi ngôn ngữ của thiết bị là tiếng Việt, ứng dụng sẽ hiển thị bằng tiếng Việt.
+```
+
+### キーワード（98/100）
+
+名前・サブタイトルにある語は、重ねない。カンマの前後に空白を入れない。
+
+```text
+cặp đôi,vợ chồng,bạn cùng phòng,ở chung,ngân sách,hằng tháng,thanh toán,gia đình,tỷ lệ,sổ chi tiêu
+```
+
+### URL
+
+サポートURL・マーケティングURLは、日本語と同じ。**プライバシーポリシーURLは、`https://warikan-seikatsu.app/vi/privacy-policy`**（英語と同じく、「アプリのプライバシー」→「プライバシーポリシー」の「編集」で、言語を切り替えて入れる）。
+
 ## 3. スクリーンショット（版のページ。iPhone 6.3インチの枠）
 
 `assets/store-screenshots/ios/ja/`（1206×2622。7枚。`01-home` から `07-recurring` の順）。**英語のローカライズ（English (U.S.)）は、`assets/store-screenshots/ios/en/`（同じ大きさ・同じ順）。****6.3インチの枠だけに上げる**（6.9インチの枠の画像は、全部削除してある）。差し替えるときの注意は、下の「2.3.10の再挑戦」の「次にやること」。撮り方・見出し・サイズは [store-listing.md](store-listing.md) の4章。
