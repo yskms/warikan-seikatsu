@@ -152,7 +152,7 @@ The app does not connect to bank accounts or credit cards, and does not scan rec
 ## 2Z. 中国語（簡体字）の掲載情報（zh-CN。2026-12-23に案を作成。**Play Consoleへは未入力**）
 
 **案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力）。掲載することは、利用者が決めた（2026-12-23。名前・配信国の変更・Play Consoleへの入力・審査への提出は、内容を報告して、利用者の確認を取ってから）。入れるのは、1.0.7（versionCode 12）のリリースと同じとき。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
-App Storeの案（2Z）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`。名前が同じ「Warikan Life」）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/zh/`）・Play用（`play/zh/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
+App Storeの案（2Z）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵の `assets/feature-graphic-en.png`（下の「中国語（簡体字）のグラフィック」）。スクリーンショットは、iOS用（`assets/store-screenshots/ios/zh/`）・Play用（`play/zh/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
 
 ### アプリ名（20/30）
 
@@ -210,10 +210,16 @@ App 不连接银行账户或信用卡，也不扫描收据。它不是个人记�
 </zh-CN>
 ```
 
+### 中国語（簡体字）のグラフィック
+
+- アプリアイコン: 共通（`assets/play-store-icon-512.png`）。
+- フィーチャーグラフィック: **英語用と同じ `assets/feature-graphic-en.png`**（1024×500、透過なし。名前が同じ「Warikan Life」なので、専用の絵は作らない）。
+- スマートフォンのスクリーンショット: `assets/store-screenshots/play/zh/`（1080×1920。7枚。`01-home` から `07-recurring` の順）。
+
 ## 2V. ベトナム語の掲載情報（vi。2026-12-23に案を作成。**Play Consoleへは未入力**）
 
 **案（2026-12-23。利用者の指示で、英語の掲載情報〔2E〕を元に作った。Play Consoleへは未入力）。掲載することは、利用者が決めた（2026-12-23。名前・配信国の変更・Play Consoleへの入力・審査への提出は、内容を報告して、利用者の確認を取ってから）。入れるのは、1.0.7（versionCode 12）のリリースと同じとき。** 入れる場所: 「ユーザーを増やす」→「ストアでの表示」→「ストアの掲載情報」→ 言語の管理 → 中国語（簡体字）・ベトナム語。**Playの掲載は、国ではなく言語で出し分ける**（端末の言語が掲載の言語にあれば、その言語が出る）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。簡単な説明に、価格・プロモーションを示す語を入れない。詳しい説明は、App Store の案と同じ文で、**機種の行だけPlay用**（Android を先に書く）。
-App Storeの案（2V）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵（`assets/feature-graphic-en.png`）を使える。スクリーンショットは、iOS用（`assets/store-screenshots/ios/vi/`）・Play用（`play/vi/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
+App Storeの案（2V）と同じ名前・文。グラフィック: アプリアイコンは共通。フィーチャーグラフィックは、英語と同じ絵の `assets/feature-graphic-en.png`（下の「ベトナム語のグラフィック」）。スクリーンショットは、iOS用（`assets/store-screenshots/ios/vi/`）・Play用（`play/vi/`。1080×1920）とも作成済み（2026-12-23。`store-listing.md` 4章）。
 
 ### アプリ名（28/30）
 
@@ -270,6 +276,12 @@ Quyền riêng tư và sự tin cậy
 Đã thêm Đồng Việt Nam (VND) vào các loại tiền tệ có thể chọn.
 </vi>
 ```
+
+### ベトナム語のグラフィック
+
+- アプリアイコン: 共通（`assets/play-store-icon-512.png`）。
+- フィーチャーグラフィック: **英語用と同じ `assets/feature-graphic-en.png`**（1024×500、透過なし。名前が同じ「Warikan Life」なので、専用の絵は作らない）。
+- スマートフォンのスクリーンショット: `assets/store-screenshots/play/vi/`（1080×1920。7枚。`01-home` から `07-recurring` の順）。
 
 ## 3. グラフィック（同じ「ストアの掲載情報」）
 
