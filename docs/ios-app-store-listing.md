@@ -32,6 +32,93 @@ App Store Connectへ貼る順に並べてある。各ブロックの中身だけ
 https://warikan-seikatsu.app/privacy-policy
 ```
 
+## 2E. 英語のバージョン情報（English (U.S.)。2026-12-22に作成。2026-12-23に公開）
+
+**方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。アイコンは、日本語・英語で共通（「わ」のまま）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
+**入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
+
+**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、繰越の文を2文に分けた（`Any amount carried over is added to next month's settlement.`）。`other groups` は、いったん `other households` にしたが、**初版の `other groups` に戻した**（`household` は世帯・家庭の語感が強く、ルームシェアを含む対象に狭い。アプリの用語集の `group` とも合う）。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）、`records the shared expenses they cover`（`cover` は費用を負担する側の語で、アプリでは、支払った人〔`Paid by`〕と負担する人〔割合・上限額〕が別。`pay for` のほうが、支払った人を指す。同じ説明文の上限額の例の `I cover dining out up to $100` は、負担する側の意味で使っている）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**入れる場所の制約**: プロモーション用テキストは、版を問わず編集できる。概要は、編集できる版（次の版。1.0.7）が要る（サブタイトル・キーワードは、変えていない）。**Androidの名前を出す書き方（B）の文は、一字も変えていない**（プロモーション用テキストの `Works with iPhone and Android.`・概要の `An iPhone and an Android phone can share the same group`。2.3.10を通った書き方のまま。箇条書きの前半だけ直した）。
+
+### 名前（29/30）
+
+利用者の決定（2026-12-22）。ブランド名は `Warikan Life`。検索される語（shared・expenses）を名前に入れ、split はサブタイトルに入れた。検討した他の案（使わない）: `Warikan: Split Shared Expenses`・`Warikan Seikatsu: Shared Costs`・`Warikan Seikatsu`。
+
+```text
+Warikan Life: Shared Expenses
+```
+
+### サブタイトル（27/30）
+
+```text
+Split rent & bills by ratio
+```
+
+### プロモーション用テキスト（168/170）
+
+「Works with iPhone and Android」の部分は、日本語のB（「iPhoneとAndroidの組み合わせでも、同じグループで使えます」）に当たる。
+
+```text
+Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record shared expenses and see who owes whom at month's end. Works with iPhone and Android.
+```
+
+### 概要（2204/4000）
+
+「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
+
+```text
+Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other groups of 2 to 5 people.
+
+Keep your wallets and bank accounts separate. Each person simply records the shared expenses they pay for. At the end of the month, you can see who owes whom and how much. The app only calculates amounts. It does not transfer money or process payments.
+
+What you can do
+• Set a split ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you won't need to enter it for each expense
+• Set a monthly cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
+• Change the split for a single expense: by ratio, equally, by set amounts, or one person pays all
+• Recurring expenses such as rent and subscriptions are added automatically each month
+• Enter amounts on a keypad with a built-in calculator
+• Totals are calculated by month. Close the month to finalize who owes whom and how much
+• For each amount owed, mark it as settled or carry it over to next month. Any amount carried over is added to next month's settlement
+• Works for groups of up to 5 people, not just couples. An iPhone and an Android phone can share the same group
+• Choose a currency for each group (US dollars, euros, Japanese yen, and more)
+• Light mode and dark mode
+
+Getting started
+1. Sign in with Apple or Google
+2. Create a group and set your categories and split ratios
+3. Send an invite link so the others can join
+4. Each person records the shared expenses they pay for
+5. Close the month and settle up
+
+Privacy and trust
+• Your Apple or Google account name and email address are not used or stored by the app
+• No ads and no analytics
+• Each invite link can be used only once and expires after 3 days. Opening a link does not automatically add you to a group
+• You can delete your account at any time from within the app
+
+The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
+```
+
+### このバージョンの新機能（1.0.7。146/4000）
+
+日本語の新機能（下の「2.」の1.0.7）と同じ内容。
+
+```text
+Added Simplified Chinese and Vietnamese. The app appears in either one when it is your device language.
+Added Vietnamese dong (VND) as a currency.
+```
+
+### キーワード（100/100）
+
+名前・サブタイトルにある語（warikan・life・shared・expenses・split・rent・bills・ratio）は、重ねない。ちょうど100字なので、足すときは、何かを外す。
+
+```text
+couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spouse,joint,cost,settle
+```
+
+### URL
+
+サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（**入れる場所は、「アプリ情報」ではなく、左メニュー「信頼と安全」の「アプリのプライバシー」→「プライバシーポリシー」の「編集」**。言語を「英語（アメリカ）」にして入れる。確認済みで、入力済み〔2026-12-22。「アプリ情報」の英語（アメリカ）の欄には、名前とサブタイトルしか無い〕。変更は、次のバージョン〔1.0.6〕と一緒に反映される）。
+
 ## 2. 日本語のバージョン情報（版のページ）
 
 ### プロモーション用テキスト（97/170）
@@ -105,174 +192,6 @@ https://warikan-seikatsu.app/contact
 ```text
 https://warikan-seikatsu.app/
 ```
-
-## 2E. 英語のバージョン情報（English (U.S.)。2026-12-22に作成。2026-12-23に公開）
-
-**方針（利用者の決定。2026-12-22）**: 主の言語は日本語のまま、英語のローカライズ（English (U.S.)）を足す。日本語の名前「わりかん生活」は変えない。**英語の名前は `Warikan Life: Shared Expenses`（利用者の決定。2026-12-22）**。アイコンは、日本語・英語で共通（「わ」のまま）。書くのは、アプリにある機能だけ（上の冒頭と同じ。料金・広告のプラン、Web版、銀行・カード連携、実際の送金・決済は書かない）。
-**入れる前に確かめること**: (1) **名前は、同じストアの別のアプリと、近い綴りにならないこと**（調べたところ、「Warikan」に近い名前のアプリが、App StoreにもPlayにもある〔2026-12-22〕。そのため、ブランド名に「Life」を足し、説明の語〔Shared Expenses〕を付けた）。(2) **Androidの名前を出す書き方（B）が、英語の掲載でも通るかは、審査に出すまで分からない**（日本語のBは、3か所とも通った）。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く（予備の案は、持たない）。(3) 英語（米国）の掲載が、英国・豪州・カナダなど、他の英語圏の端末にも出るかは、未確認（出ないなら、同じ文を English (U.K.) などにも入れる）。
-
-**言い回しの見直し（2026-12-23。利用者の指示。ネイティブの目で見た指摘を、アプリ内の用語〔`i18n.md` 1章の用語集・`src/i18n/en`〕と照らして取り込んだ）**: 公開した文（初版）の直訳調を直した。`married partners`→`spouses`、`shared money they spend`→`shared expenses they pay for`、`who should pay whom`→`who owes whom and how much`、`fix the list of transfers (who pays whom)`→`finalize who owes whom and how much`（アプリは送金を扱わないので、`transfers` を避けた）、`exact amounts`→`set amounts`（アプリの `Set amounts` と同じ）、`Set a cap`→`Set a monthly cap`、`move money`→`transfer money`、繰越の文を2文に分けた（`Any amount carried over is added to next month's settlement.`）。`other groups` は、いったん `other households` にしたが、**初版の `other groups` に戻した**（`household` は世帯・家庭の語感が強く、ルームシェアを含む対象に狭い。アプリの用語集の `group` とも合う）。**採らなかった指摘**: `to next month`→`to the next month`（`to next month` は正しい英語で、冠詞は要らない）、`spending cap`（アプリは `cap`。月ごとの上限）、`mark as paid`（アプリは `Mark as settled`）、`records the shared expenses they cover`（`cover` は費用を負担する側の語で、アプリでは、支払った人〔`Paid by`〕と負担する人〔割合・上限額〕が別。`pay for` のほうが、支払った人を指す。同じ説明文の上限額の例の `I cover dining out up to $100` は、負担する側の意味で使っている）。**この版は、ストアに未入力**（ストアに出ているのは初版。入れるのは、利用者の確認のあと）。**入れる場所の制約**: プロモーション用テキストは、版を問わず編集できる。概要は、編集できる版（次の版。1.0.7）が要る（サブタイトル・キーワードは、変えていない）。**Androidの名前を出す書き方（B）の文は、一字も変えていない**（プロモーション用テキストの `Works with iPhone and Android.`・概要の `An iPhone and an Android phone can share the same group`。2.3.10を通った書き方のまま。箇条書きの前半だけ直した）。
-
-### 名前（29/30）
-
-利用者の決定（2026-12-22）。ブランド名は `Warikan Life`。検索される語（shared・expenses）を名前に入れ、split はサブタイトルに入れた。検討した他の案（使わない）: `Warikan: Split Shared Expenses`・`Warikan Seikatsu: Shared Costs`・`Warikan Seikatsu`。
-
-```text
-Warikan Life: Shared Expenses
-```
-
-### サブタイトル（27/30）
-
-```text
-Split rent & bills by ratio
-```
-
-### プロモーション用テキスト（168/170）
-
-「Works with iPhone and Android」の部分は、日本語のB（「iPhoneとAndroidの組み合わせでも、同じグループで使えます」）に当たる。
-
-```text
-Set each category's split once, like 70/30 for rent and 50/50 for groceries. Record shared expenses and see who owes whom at month's end. Works with iPhone and Android.
-```
-
-### 概要（2204/4000）
-
-「Works for three or more people」の行は、日本語のBに当たる（Androidの名前を出す書き方）。
-
-```text
-Warikan Life is an app for tracking shared living expenses and calculating who owes whom each month, based on the split ratios you choose. It works for couples, spouses, roommates, and other groups of 2 to 5 people.
-
-Keep your wallets and bank accounts separate. Each person simply records the shared expenses they pay for. At the end of the month, you can see who owes whom and how much. The app only calculates amounts. It does not transfer money or process payments.
-
-What you can do
-• Set a split ratio for each category. Choose 70:30 for rent and 50:50 for groceries once, and you won't need to enter it for each expense
-• Set a monthly cap on one person's share. For example: "I cover dining out up to $100 a month, and anything above that is split by ratio"
-• Change the split for a single expense: by ratio, equally, by set amounts, or one person pays all
-• Recurring expenses such as rent and subscriptions are added automatically each month
-• Enter amounts on a keypad with a built-in calculator
-• Totals are calculated by month. Close the month to finalize who owes whom and how much
-• For each amount owed, mark it as settled or carry it over to next month. Any amount carried over is added to next month's settlement
-• Works for groups of up to 5 people, not just couples. An iPhone and an Android phone can share the same group
-• Choose a currency for each group (US dollars, euros, Japanese yen, and more)
-• Light mode and dark mode
-
-Getting started
-1. Sign in with Apple or Google
-2. Create a group and set your categories and split ratios
-3. Send an invite link so the others can join
-4. Each person records the shared expenses they pay for
-5. Close the month and settle up
-
-Privacy and trust
-• Your Apple or Google account name and email address are not used or stored by the app
-• No ads and no analytics
-• Each invite link can be used only once and expires after 3 days. Opening a link does not automatically add you to a group
-• You can delete your account at any time from within the app
-
-The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
-```
-
-### このバージョンの新機能（1.0.7。146/4000）
-
-日本語の新機能（上の「2.」の1.0.7）と同じ内容。
-
-```text
-Added Simplified Chinese and Vietnamese. The app appears in either one when it is your device language.
-Added Vietnamese dong (VND) as a currency.
-```
-
-### キーワード（100/100）
-
-名前・サブタイトルにある語（warikan・life・shared・expenses・split・rent・bills・ratio）は、重ねない。ちょうど100字なので、足すときは、何かを外す。
-
-```text
-couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spouse,joint,cost,settle
-```
-
-### URL
-
-サポートURL・マーケティングURLは、日本語と同じ（`https://warikan-seikatsu.app/contact`・`https://warikan-seikatsu.app/`）。**プライバシーポリシーURLは、英語版の `https://warikan-seikatsu.app/en/privacy-policy`**（**入れる場所は、「アプリ情報」ではなく、左メニュー「信頼と安全」の「アプリのプライバシー」→「プライバシーポリシー」の「編集」**。言語を「英語（アメリカ）」にして入れる。確認済みで、入力済み〔2026-12-22。「アプリ情報」の英語（アメリカ）の欄には、名前とサブタイトルしか無い〕。変更は、次のバージョン〔1.0.6〕と一緒に反映される）。
-
-## 2Z. 中国語（簡体字）のバージョン情報（簡体中国語・zh-Hans。2026-12-23に案を作成。**ストアへは未入力**）
-
-**案（2026-12-23。利用者の指示で、英語の掲載文〔2E〕を元に作った。ストアへは未入力）。掲載することは、利用者が決めた（2026-12-23。名前・配信国の変更・ストアへの入力・審査への提出は、内容を報告して、利用者の確認を取ってから）。入れるのは、1.0.7（build 11）の版のページ。** 言語は、App Store Connect の「簡体中国語（Simplified Chinese）」・「ベトナム語」のローカライズ。書くのは、アプリにある機能だけ（上の冒頭と同じ）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。**Androidの名前を出す書き方（B）は、英語と同じ形で書いた**（プロモーション用テキストと概要の機種の行）。**2.3.10に、この言語の掲載で通るかは、審査に出すまで分からない**（日本語・英語のBの扱いと同じ。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く）。**App Storeは、中国本土を配信国に入れていない**（簡体字の掲載が出るのは、日本・台湾・シンガポールなど、簡体字の端末の人が使うストア）。
-**名前の考え方**: ブランド名「Warikan Life」に、検索される語を足した（英語の `Shared Expenses` に当たるのは「共同开销分账」。「开销」は日常の出費、「分账」は割り勘・分担して会計すること）。サブタイトルは、英語の `Split rent & bills by ratio`（家賃・請求書を、割合で分ける）に当たる。キーワードには、中国語圏で割り勘を指す語「AA制」と、「合租」（ルームシェア）・「同居」を入れた。**「共同开销」は、中国語圏でよく使う言い方か、ネイティブの確認を受けていない**（アプリ内の「支出」「分摊」と、ストアの検索語は、別に考えてよい）。
-
-### 名前（20/30）
-
-```text
-Warikan Life: 共同开销分账
-```
-
-### サブタイトル（9/30）
-
-```text
-房租账单按比例分摊
-```
-
-### プロモーション用テキスト（74/170）
-
-```text
-为每个类别设定一次分摊比例，例如房租 7:3、伙食 5:5。记录共同支出，月底就能看到谁该付给谁多少。iPhone 和 Android 也能一起用。
-```
-
-### 概要（759/4000）
-
-英語の概要（2E）の訳。機種の行（「iPhone and an Android phone」に当たる行）が、Androidの名前を出す書き方（B）。
-
-```text
-Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比例，计算每个月谁该付给谁多少。适合情侣、夫妻、室友等 2 至 5 人的群组。
-
-钱包和银行账户不必合并。每个人只需记录自己为共同生活付出的开销，月底就能看到谁该付给谁多少。App 只负责计算金额，不负责汇款，也不处理支付。
-
-功能
-• 为每个类别设定分摊比例。房租 7:3、伙食 5:5，设定一次，之后记账时就不必每次再输入
-• 为某个人的分摊额设定每月上限。例如“外出就餐我每月最多承担 100 元，超出的部分按比例分摊”
-• 单笔支出也可以改变分摊方式：按比例分摊、平均分摊、指定金额，或由一人全额承担
-• 房租、订阅等固定支出，每月自动登记
-• 用内置计算器的数字键盘输入金额
-• 按月汇总。月底结账后，就确定了谁该付给谁多少
-• 每一笔应付款项，可以标记为已结清，也可以结转到下个月。结转的金额会加到下个月的结算中
-• 不只是情侣，最多 5 人的群组都能使用。iPhone 和 Android 手机也能加入同一个群组
-• 每个群组可以选择货币（美元、欧元、日元等）
-• 浅色模式和深色模式
-
-开始使用
-1. 用 Apple 或 Google 账号登录
-2. 创建群组，设定类别和分摊比例
-3. 发送邀请链接，让其他人加入
-4. 每个人记录自己为共同生活付出的开销
-5. 月底结账并结算
-
-隐私与信任
-• App 不使用也不保存你的 Apple 或 Google 账号的姓名和邮箱地址
-• 没有广告，也没有数据分析
-• 每个邀请链接只能使用一次，3 天后失效。打开链接并不会自动加入群组
-• 随时可以在 App 内删除账号
-
-App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
-```
-
-### このバージョンの新機能（1.0.7。51/4000）
-
-最初に載せる版（1.0.7）の文。日本語・英語の新機能（上の「2.」「2E」の1.0.7）の、この言語での言い方（この言語を足す版なので、書くのは、この言語への対応と、ベトナムドンだけ）。
-
-```text
-现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
-新增越南盾（VND）作为可选货币。
-```
-
-### キーワード（49/100）
-
-名前・サブタイトルにある語は、重ねない。カンマの前後に空白を入れない。
-
-```text
-AA制,合租,情侣,夫妻,室友,记账,生活费,结算,家庭,共同,日常,预算,同居,伙食,月度,账本
-```
-
-### URL
-
-サポートURL・マーケティングURLは、日本語と同じ。**プライバシーポリシーURLは、`https://warikan-seikatsu.app/zh/privacy-policy`**（英語と同じく、「アプリのプライバシー」→「プライバシーポリシー」の「編集」で、言語を切り替えて入れる）。
 
 ## 2V. ベトナム語のバージョン情報（ベトナム語・vi。2026-12-23に案を作成。**ストアへは未入力**）
 
@@ -354,6 +273,87 @@ cặp đôi,vợ chồng,bạn cùng phòng,ở chung,ngân sách,hằng tháng,
 ### URL
 
 サポートURL・マーケティングURLは、日本語と同じ。**プライバシーポリシーURLは、`https://warikan-seikatsu.app/vi/privacy-policy`**（英語と同じく、「アプリのプライバシー」→「プライバシーポリシー」の「編集」で、言語を切り替えて入れる）。
+
+## 2Z. 中国語（簡体字）のバージョン情報（簡体中国語・zh-Hans。2026-12-23に案を作成。**ストアへは未入力**）
+
+**案（2026-12-23。利用者の指示で、英語の掲載文〔2E〕を元に作った。ストアへは未入力）。掲載することは、利用者が決めた（2026-12-23。名前・配信国の変更・ストアへの入力・審査への提出は、内容を報告して、利用者の確認を取ってから）。入れるのは、1.0.7（build 11）の版のページ。** 言語は、App Store Connect の「簡体中国語（Simplified Chinese）」・「ベトナム語」のローカライズ。書くのは、アプリにある機能だけ（上の冒頭と同じ）。アプリ内の用語（`i18n.md` 1章の用語集）に揃えた。**Androidの名前を出す書き方（B）は、英語と同じ形で書いた**（プロモーション用テキストと概要の機種の行）。**2.3.10に、この言語の掲載で通るかは、審査に出すまで分からない**（日本語・英語のBの扱いと同じ。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く）。**App Storeは、中国本土を配信国に入れていない**（簡体字の掲載が出るのは、日本・台湾・シンガポールなど、簡体字の端末の人が使うストア）。
+**名前の考え方**: ブランド名「Warikan Life」に、検索される語を足した（英語の `Shared Expenses` に当たるのは「共同开销分账」。「开销」は日常の出費、「分账」は割り勘・分担して会計すること）。サブタイトルは、英語の `Split rent & bills by ratio`（家賃・請求書を、割合で分ける）に当たる。キーワードには、中国語圏で割り勘を指す語「AA制」と、「合租」（ルームシェア）・「同居」を入れた。**「共同开销」は、中国語圏でよく使う言い方か、ネイティブの確認を受けていない**（アプリ内の「支出」「分摊」と、ストアの検索語は、別に考えてよい）。
+
+### 名前（20/30）
+
+```text
+Warikan Life: 共同开销分账
+```
+
+### サブタイトル（9/30）
+
+```text
+房租账单按比例分摊
+```
+
+### プロモーション用テキスト（74/170）
+
+```text
+为每个类别设定一次分摊比例，例如房租 7:3、伙食 5:5。记录共同支出，月底就能看到谁该付给谁多少。iPhone 和 Android 也能一起用。
+```
+
+### 概要（759/4000）
+
+英語の概要（2E）の訳。機種の行（「iPhone and an Android phone」に当たる行）が、Androidの名前を出す書き方（B）。
+
+```text
+Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比例，计算每个月谁该付给谁多少。适合情侣、夫妻、室友等 2 至 5 人的群组。
+
+钱包和银行账户不必合并。每个人只需记录自己为共同生活付出的开销，月底就能看到谁该付给谁多少。App 只负责计算金额，不负责汇款，也不处理支付。
+
+功能
+• 为每个类别设定分摊比例。房租 7:3、伙食 5:5，设定一次，之后记账时就不必每次再输入
+• 为某个人的分摊额设定每月上限。例如“外出就餐我每月最多承担 100 元，超出的部分按比例分摊”
+• 单笔支出也可以改变分摊方式：按比例分摊、平均分摊、指定金额，或由一人全额承担
+• 房租、订阅等固定支出，每月自动登记
+• 用内置计算器的数字键盘输入金额
+• 按月汇总。月底结账后，就确定了谁该付给谁多少
+• 每一笔应付款项，可以标记为已结清，也可以结转到下个月。结转的金额会加到下个月的结算中
+• 不只是情侣，最多 5 人的群组都能使用。iPhone 和 Android 手机也能加入同一个群组
+• 每个群组可以选择货币（美元、欧元、日元等）
+• 浅色模式和深色模式
+
+开始使用
+1. 用 Apple 或 Google 账号登录
+2. 创建群组，设定类别和分摊比例
+3. 发送邀请链接，让其他人加入
+4. 每个人记录自己为共同生活付出的开销
+5. 月底结账并结算
+
+隐私与信任
+• App 不使用也不保存你的 Apple 或 Google 账号的姓名和邮箱地址
+• 没有广告，也没有数据分析
+• 每个邀请链接只能使用一次，3 天后失效。打开链接并不会自动加入群组
+• 随时可以在 App 内删除账号
+
+App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
+```
+
+### このバージョンの新機能（1.0.7。51/4000）
+
+最初に載せる版（1.0.7）の文。日本語・英語の新機能（上の「2.」「2E」の1.0.7）の、この言語での言い方（この言語を足す版なので、書くのは、この言語への対応と、ベトナムドンだけ）。
+
+```text
+现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
+新增越南盾（VND）作为可选货币。
+```
+
+### キーワード（49/100）
+
+名前・サブタイトルにある語は、重ねない。カンマの前後に空白を入れない。
+
+```text
+AA制,合租,情侣,夫妻,室友,记账,生活费,结算,家庭,共同,日常,预算,同居,伙食,月度,账本
+```
+
+### URL
+
+サポートURL・マーケティングURLは、日本語と同じ。**プライバシーポリシーURLは、`https://warikan-seikatsu.app/zh/privacy-policy`**（英語と同じく、「アプリのプライバシー」→「プライバシーポリシー」の「編集」で、言語を切り替えて入れる）。
 
 ## 3. スクリーンショット（版のページ。iPhone 6.3インチの枠）
 
