@@ -371,50 +371,38 @@ App Store Connect に登録済みのものを使う（個人の連絡先は、do
 
 ### メモ
 
-**下のブロックの `<B's ID>`・`<B's password>` は、`<` `>` ごと消して、審査用アカウントBの実際の値に置き換える。**
+**そのまま貼れる、1.0.7用の完成版**（1.0.6・1.0.7の直しを入れてある。App Review は英語の端末で審査することが多いので、本文は英語）。**`<B's ID>`・`<B's password>` の2か所だけ、`<` `>` ごと消して、審査用アカウントBの実際の値に置き換える**（値はリポジトリに無い。いま App Store Connect に入っている前の版のメモの、同じ行から写す）。上限は4,000文字（この文は3956字。Bの値を入れると、数十字増える。App Store Connect の欄の文字数で、4,000以内を確かめる）。
 
 ```text
-Warikan Seikatsu is an app for people who share living costs (couples, spouses, roommates). Members record shared expenses, set how each expense category is split (for example 70:30 for rent), close the month, and see who should pay whom. The app only calculates amounts. It does not move money, link bank accounts, or take payments. The screens are in Japanese only.
+Warikan Life (わりかん生活) is an app for people who share living costs (couples, spouses, roommates). Members record shared expenses, set how each expense category is split (for example 70:30 for rent), close the month, and see who should pay whom. The app only calculates amounts. It does not move money, link bank accounts, or take payments. The screens are in Japanese, English, Simplified Chinese and Vietnamese and follow the device language. The sample group in the demo accounts has a Japanese name and Japanese category names, so some text inside that group appears in Japanese even on an English device.
 
-Sign-in is required. Please sign in with Google using the demo account in the Sign-in Information: tap "Googleでログイン" (Sign in with Google) on the first screen and pick the account (if it is not on the device, choose "Add another account"). The accounts have no 2-step verification.
+Sign-in is required. Please sign in with Google using the demo account in the Sign-in Information: tap "Sign in with Google" ("Googleでログイン" on a Japanese device) on the first screen and pick the account (if it is not on the device, choose "Add another account"). The accounts have no 2-step verification.
 
 A second demo account is the other member of the same group, so you can also view the shared expenses from the other member's side: ID <B's ID> / Password <B's password>.
 
 Alternatively, you can sign in with your own Apple Account (Sign in with Apple); there is no username or password in the app. The server stores only an opaque account identifier; it stores no name or email address.
 
-How to try it with the demo accounts: the group "ふたりの生活費" already exists with two members, shared expenses entered by both members, and a closed month (2026年11月). On Home, use the month selector at the top to switch to 2026年11月, open the settlement card, and, if a transfer is still unsettled, mark it "精算完了" (settled) or "繰越" (carried over to the next month). Tap "+" in the bottom bar to add an expense, and tap a category in the Home breakdown to change its split.
+How to try it with the demo accounts: the group "ふたりの生活費" already exists with two members, shared expenses entered by both members, and a closed month (November 2026 / 2026年11月). On Home, use the month selector at the top to switch to November 2026, open the settlement card, and, if a transfer is still unsettled, tap "Mark as settled" (精算完了) or "Carry over" (繰越; moves the amount to the next month). Tap "+" ("Add expense") in the bottom bar to add an expense, and tap a category in the Home breakdown to change its split.
 
-How to try it with your own account: sign in, then enter a group name and your display name. The group is created with default categories (rent, food, daily goods, utilities, dining out, communication, other). A new group has one member, so a two-person settlement needs a second account: open Settings > "メンバーと招待" (Members and invites), issue an invite URL, and open it on another device signed in with another account. Opening the URL alone does not join the group; the person taps "参加する" (Join) on a confirmation screen. On Home, tap "この月を締める" (Close this month) in the settlement card to fix the month's totals.
+How to try it with your own account: sign in, then enter a group name and your display name. The group is created with default categories (rent, food, daily goods, utilities, dining out, communication, other). A new group has one member, so a two-person settlement needs a second account: open Settings > "Members and invitations", issue an invite URL, and open it on another device signed in with another account. Opening the URL alone does not join the group; the person taps "Join" on a confirmation screen. On Home, tap "Close this month" in the settlement card to fix the month's totals.
 
-A short screen recording of a two-person settlement (closing the month, then marking the transfer as settled) is attached. It was recorded on the iOS Simulator with sample data, using the same screens as the submitted build.
+A short screen recording of a two-person settlement (closing the month, then marking the transfer as settled) is attached. It was recorded on the iOS Simulator (Japanese screens) with sample data, using the same screens as the submitted build.
 
 User-generated content: text typed by members (group name, display name, category names, expense descriptions) is visible only to members of the same group (up to 5 people, joined by single-use invite URLs that expire in 3 days). Nothing is public, and there is no messaging or search across users.
 
-Cross-platform groups: members of one group can use different phones. The iOS app and the Android app read and write the same group on our server, so a couple where one person uses an iPhone and the other uses an Android phone can record and settle their shared expenses together. Whether the other person can join from their own phone is a deciding factor for our users, so the first screenshot, the description and the promotional text say that the app works for an iPhone and Android pair. We believe this is the specific interactive functionality described in Guideline 2.3.10. If you see it differently, please tell us which wording is acceptable and we will change it.
+Cross-platform groups: members of one group can use different phones. The iOS app and the Android app read and write the same group on our server, so a couple where one person uses an iPhone and the other uses an Android phone can record and settle their shared expenses together. Whether the other person can join from their own phone is a deciding factor for our users, so the first screenshot, the description and the promotional text of all four store listings (Japanese, English, Chinese, Vietnamese) say that the app works for an iPhone and Android pair. We believe this is the specific interactive functionality described in Guideline 2.3.10. If you see it differently, please tell us which wording is acceptable and we will change it.
 
-Account deletion: Settings > "アカウントを削除" (Delete account). It asks you to sign in again with the same Apple or Google account.
+Account deletion: Settings > "Delete account" (アカウントを削除). It asks you to sign in again with the same Apple or Google account.
 
 The app has no ads, no in-app purchases, and no tracking. Privacy policy: https://warikan-seikatsu.app/privacy-policy
 ```
 
-### 1.0.6のメモの直し方（画面が英語にも対応したため）
+### メモの変更の記録
 
-上の「メモ」の英文は、1.0.5までの内容で、**1.0.6を審査に出すときは、次の点を直す**（App Review は、英語の端末で審査することが多い）。デモのアカウントの中身（グループ名「ふたりの生活費」、費目、支出）は、日本語のまま残るので、その旨も書く。
+貼る文は上のブロックだけ。次は、前の版から何を、なぜ変えたかの記録。
 
-- 冒頭のアプリ名「Warikan Seikatsu」→ `Warikan Life (わりかん生活)`（英語の名前が `Warikan Life: Shared Expenses` に決まり、英語の端末のホーム画面の名前も「Warikan Life」になるため。審査員が、英語の端末で、ホーム画面の名前を探せるように）。
-- 冒頭の「The screens are in Japanese only.」→ `The screens are in Japanese and English and follow the device language. The sample group in the demo accounts has a Japanese name and Japanese category names (they were entered in Japanese), so some text inside that group appears in Japanese even on an English device.`
-- サインインの手順: 英語の端末では、ボタンは `Sign in with Google`（日本語の端末は「Googleでログイン」）。
-- デモの手順の画面名（英語の端末での表示）: 月を締める `Close this month`、送金の操作 `Mark as settled`（精算完了）・`Carry over`（繰越）、設定の `Members and invitations`（メンバーと招待）、確認の `Join`（参加する）、`Delete account`（アカウントを削除）。
-- 英語の掲載を足したので、「2.3.10」の段落の「the first screenshot, the description and the promotional text」は、日本語・英語の両方の掲載を指す、と分かる書き方にする。
-- 初期の費目は、グループを作るときの言語で決まる（英語の端末では、Rent・Groceries・Household items・Utilities・Dining out・Phone & internet・Other）。「The group is created with default categories (rent, food, ...)」は、そのままで、意味は合う。
-
-### 1.0.7のメモの直し方（画面が中国語・ベトナム語にも対応したため）
-
-**1.0.7を審査に出すときは、上の「メモ」（1.0.6の直しを入れたもの）に、次の点を足す。** 審査員は、英語の端末で見ることが多いので、メモの本文は英語のまま。
-
-- 画面の言語の文: `The screens are in Japanese, English, Simplified Chinese and Vietnamese and follow the device language.`（1.0.6のメモの「Japanese and English」を直す）。デモのアカウントのサンプルのグループが日本語のままである説明は、そのまま。
-- 2.3.10の段落の「the first screenshot, the description and the promotional text」は、**日本語・英語・中国語（簡体字）・ベトナム語の4つの掲載**を指す、と分かる書き方にする（1枚目のスクリーンショットの見出しと、プロモーション用テキスト・概要の機種の行は、4言語とも、同じ趣旨の書き方。2.3.10に、中国語・ベトナム語の掲載で通るかは、審査まで分からない。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く）。
-- 新しい通貨（ベトナムドン）と言語は、画面の見た目の追加だけで、デモの手順は変わらない。
+- **1.0.6（画面が英語にも対応したため）**: 冒頭のアプリ名を `Warikan Life (わりかん生活)` にした（英語の端末のホーム画面の名前が「Warikan Life」になるため。審査員が探せるように）。「The screens are in Japanese only.」を、事実に合わせて直し、デモのグループが日本語のままである説明を足した。画面名・ボタン名を、英語の端末での表示にした（日本語は括弧に残した）。2.3.10の段落が、日本語・英語の両方の掲載を指すようにした。初期の費目は、グループを作るときの言語で決まる（英語の端末では Rent・Groceries・Household items・Utilities・Dining out・Phone & internet・Other）。「default categories (rent, food, ...)」は、そのままで意味が合う。
+- **1.0.7（画面が中国語・ベトナム語にも対応したため）**: 画面の言語の文を、4言語にした。2.3.10の段落が、**日本語・英語・中国語（簡体字）・ベトナム語の4つの掲載**を指すようにした（1枚目のスクリーンショットの見出しと、プロモーション用テキスト・概要の機種の行は、4言語とも、同じ趣旨の書き方。**2.3.10に、中国語・ベトナム語の掲載で通るかは、審査まで分からない。却下されたら、勝手に弱めず、却下の文面をWBS 6.5に記録して、利用者に聞く**）。新しい通貨（ベトナムドン）と言語は、画面の見た目の追加だけで、デモの手順は変わらない。添付の動画は日本語の画面なので、その旨を足した（月の名前は、英語の端末では `November 2026`）。
 
 ### 添付ファイル
 
