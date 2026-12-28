@@ -19,7 +19,7 @@ App Store（iOS）と Google Play（Android）の掲載文・申告の内容。�
 | 項目 | 内容 |
 |---|---|
 | アプリ名 | 日本語: わりかん生活。**英語: `Warikan Life: Shared Expenses`（29字。2026-12-22に、利用者が決めた）**。アイコンは「わ」のまま、全言語で共通。アプリ内の英語の表記は「Warikan Life」（ホーム画面の名前・ログイン画面の題・招待の共有文・英語の公式サイトの法務ページ）で、ストアの名前の「Warikan Life」の部分と揃える。ホーム画面の名前は、端末の言語で替わる（`app.json` の `locales` → `locales/ja.json`・`locales/en.json`。iOSは `InfoPlist.strings` の `CFBundleDisplayName`、Androidは `values-b+en/strings.xml` の `app_name`。`src/appConfig.test.ts` が、`supportedLocales` と揃っていることを見ている）。英語名の理由: 「Warikan」に近い名前の既存アプリ（割り勘系）が、両ストアにあるため、ブランドだけの名前にせず、「Shared Expenses」で用途を足した |
-| 言語 | **英語（English (U.S.)・en-US。App Storeの主の言語・Playのデフォルト言語。2026-12-24に、日本語から変えた）と日本語**（利用者の決定。2026-12-22。海外のユーザーにも使ってもらうための多言語対応。`i18n.md`）。日本語の名前「わりかん生活」と日本語の掲載は変えない。英語の名前・掲載文・キーワードは、[ios-app-store-listing.md](ios-app-store-listing.md)・[google-play-listing.md](google-play-listing.md) の「2E」（作成済み。入力済み・公開済み）。**中国語（簡体字）・ベトナム語は、掲載する**（利用者の決定。2026-12-23）。掲載文の案は、同じファイルの「2Z」「2V」（**2026-12-24に、ストアへ入力した**。Playは公開済み、App Storeは審査中。App Storeは、配信可能174・配信不可1〔中国本土〕。スクリーンショットは、iOS・Google Play用とも作成済み（2026-12-23）。4章。`i18n.md` 6章）。足すときは、掲載文を言語ごとに別に書く |
+| 言語 | **英語（English (U.S.)・en-US。App Storeの主の言語・Playのデフォルト言語。2026-12-24に、日本語から変えた）と日本語**（利用者の決定。2026-12-22。海外のユーザーにも使ってもらうための多言語対応。`i18n.md`）。日本語の名前「わりかん生活」と日本語の掲載は変えない。英語の名前・掲載文・キーワードは、[ios-app-store-listing.md](ios-app-store-listing.md)・[google-play-listing.md](google-play-listing.md) の「2E」（作成済み。入力済み・公開済み）。**中国語（簡体字）・ベトナム語は、掲載する**（利用者の決定。2026-12-23）。掲載文の案は、同じファイルの「2Z」「2V」（**2026-12-24に、ストアへ入力した**。Play・App Storeとも公開済み（2026-12-24）。App Storeは、配信可能174・配信不可1〔中国本土〕。スクリーンショットは、iOS・Google Play用とも作成済み（2026-12-23）。4章。`i18n.md` 6章）。足すときは、掲載文を言語ごとに別に書く |
 | カテゴリ | App Store: **ファイナンス（主）・ライフスタイル（副）に決めた**（2026-11-27）。日本のApp Storeで、夫婦・カップル・同棲向けの共有家計簿・割り勘アプリ（検索に出た約20本）を調べると、評価数の多いものはすべてファイナンスで、ライフスタイルは評価数が数十件以下の数本だけだった（旅行向けの割り勘は旅行）。副カテゴリでライフスタイルも拾う。Google Play: ファイナンスの案。Playの競合のカテゴリは、まだ調べていない（Androidの提出のときに決める） |
 | サポートURL | `https://warikan-seikatsu.app/contact` |
 | マーケティングURL | `https://warikan-seikatsu.app/` |
@@ -66,7 +66,7 @@ URLのページは、Workerの静的アセット（`worker/public/`）で、本�
 
 | 番号 | 見出し | 補足 | 画面 |
 |---|---|---|---|
-| 01-home | **iOS**: iPhone and Android work together.（日本語のBと同じ主張。**Androidの名前を出す書き方が、英語の審査で通るかは、審査に出すまで分からない**）。**Play**: Android and iPhone work together. | Record and settle up together, in one app. | ホーム（今月） |
+| 01-home | **iOS**: iPhone and Android work together.（日本語のBと同じ主張。**Androidの名前を出す書き方は、英語の審査で通った**（1.0.6。中国語・ベトナム語の掲載も、1.0.7で通った））。**Play**: Android and iPhone work together. | Record and settle up together, in one app. | ホーム（今月） |
 | 02-shares | Rent 70/30, groceries 50/50. | Set each category's split once. | カテゴリと負担割合 |
 | 03-cap | You cover dining out up to $100 a month. | Anything over the cap is split by your ratio. | カテゴリの編集（上限額） |
 | 04-expense | Add an expense in a few taps. | Pick the amount, date, payer, and category. | 支出の登録 |
