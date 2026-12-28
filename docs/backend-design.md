@@ -61,7 +61,7 @@
 - 固定されるかは、**いまの状態**で決まる(一度固定したら戻らない、ではない)。支出をすべて消す、上限額を外す(メンバーの増減による割合のリセットでも外れる)と、また変えられる。締めた月は消せないので、締めたあとはずっと固定される。画面は「戻らない」と案内せず、グループ情報の `currencyLocked` で入口を出し分ける。
 - **通貨を変えた直後に、古い通貨の画面から金額が送られても、別の額として保存しない。** 金額を送るAPI(支出の登録・編集、上限額つきの割合の保存)は、アプリが画面で見せていた通貨を `currencyCode` で添え、グループの通貨と違えば409 `currency_mismatch`(グループの通貨を添える。アプリはグループ情報を読み直して、金額を入れ直してもらう)。Workerは、任意項目として受け付け、送られたときだけ突き合わせる。**アプリは必ず送る**(アプリの実装時に、必須にするかを決める)。固定費のAPIも、同じ項目を持たせる。
 - 月締めにも通貨コードと小数桁数をスナップショット保存する。
-- 1件の金額の上限は `10^12`（JPYで1兆円）。APIで検証し、DDLにもCHECKを置く。
+- 1件の金額の上限は `10^12`（JPYで1兆円）。APIで検証し、DDLにもCHECKを置く。**支出の金額は、0を除く、絶対値が `10^12` 以下の整数**（マイナスは、割引・払い戻し・収入。下の「マイナスの支出」）。固定費の金額・上限額・送金の額・繰越の額は、いつも正（1以上）。
 - 割合をかける掛け算は、BigIntで行う（`worker/src/settlement.ts`）。`10^12` に割合（最大10000）をかけると、JavaScriptの安全整数（2^53 - 1）を超えるため。月の合計や負担額そのものは安全整数に収まる前提で、超えたら計算を止める（エラー）。
 
 ### 負担割合
@@ -84,6 +84,7 @@
 
 - メンバーごとの指定額合計は支出総額と完全一致必須。
 - 差額の自動配分はしない。合計不一致なら登録できない。
+- マイナスの支出では、各行は0以下。支出の金額と同じ符号（または0）に限り、プラスとマイナスの行が混ざったものは、合計が合っていても400 `split.amounts`（混ぜると、符号を外して配る前提が崩れる）。
 
 ### 端数
 
@@ -93,6 +94,19 @@
 - 1円単位の公平性を追求する機能は設けない。ただし各メンバーの負担額の合計は、元の金額と必ず一致させる（一致しないと、精算の差額の合計がゼロにならない）。
 - 固定順はメンバーIDなど、端末やリクエスト順に依存しない値を使う。
 - 費目による負担では「費目の月合計」に対して、個別設定の支出では「その支出の金額」に対して、この端数処理を行う。
+- 金額がマイナスのときは、**符号を外した絶対値**に、上の手順をそのまま行い、各メンバーの額に符号を戻す（`allocateByShares`・`allocateEqually` の中だけ。負の数に `Math.floor` やBigIntの割り算を使うと、端数の向きが変わるため）。例：-10,000円を3人で均等割り → -3,334円、-3,333円、-3,333円。端数を配る順は、プラスと同じ。0の人は `0`（`-0` にしない）。
+
+### マイナスの支出
+
+割引・払い戻し・収入を、マイナスの金額の支出として登録できる（`amountMinor` が負）。意味と例は docs/plan.md 4章。
+
+- **符号を持つのは、支出の金額（`expenses.amount_minor`）と、その負担額（`expense_allocations.burden_minor`）だけ**。締めた月の結果（`closing_member_summaries` の支払額・負担額、`closing_category_burdens` の合計・負担額）は、これらの合計なので、マイナスになりうる（受け取った割引が、その人の支払いを下回るとき、割引だけの月）。送金（`settlement_transfers.amount_minor`）は、差額から作るので、いつも正。固定費・繰越・上限額も正のまま（コードも、`isAmount`・`assertAmount` は、これらのために正のまま。支出には `isExpenseAmount`・`assertSignedAmount` を使う。**前者を緩めない**。固定費にマイナスが通ると、DDLのCHECKで500になる）。
+- 支払者は、受け取った人。月の支払額（`paid`）は、プラスの支出の合計から、マイナスの支出の合計を引いたものになり、マイナスになりうる。差額（支払額 - 負担額）の合計は、これまでどおり0。
+- 負担額は、支出の金額と同じ符号（または0）。カテゴリの割合で分ける支出（`category`）は、月合計（マイナスの支出を含む）に割合をかける（3章）。月合計がマイナスなら、負担額もマイナス。
+- **上限額つきの費目**: 式は変えない（`min(月合計, 上限額)` を上限を負担する人が持ち、超えた分を割合で分ける）。そのため、月合計が上限を超えているあいだの割引は、超えた分から減り、上限を負担する人には届かない。月合計がマイナスなら、`超えた分 = 月合計 - min(月合計, 上限額) = 0` で、上限を負担する人が全額を持つ。符号を外して上限を使い分ける形にしない（`worker/test/settlement.test.ts` の「上限額つきの負担」が固定している）。
+- **編集で、金額の符号は変えられない**（プラス↔マイナスは、400 `amountMinor`）。マイナスの支出を知らない古い版のアプリは、マイナスの支出を編集で開くと金額欄が空になり、打ち直した正の金額を送ってくる。受け付けると、黙って符号が反転する。クライアントの版を見ずに塞ぐために、新しい版でも、符号は変えられない（削除して登録し直す）。
+- 編集の「負担が増えるメンバー」の検査（9章の支出API）は、**絶対値**で比べる。符号つきで比べると、使えなくなったメンバーを割引から外す（-1500 → 0）のが「増える」になって断られ、割引を増やす（-1500 → -2000）のが素通りする。
+- 配布: マイグレーション `0010_signed_expense_amounts.sql`（付録A）。Workerを先にデプロイし、アプリはあとから出す（古いWorkerは、マイナスの金額を400で断る）。公開済みの古いアプリは、マイナスの支出を読めて（`int` は負の数を通し、金額は `-¥3,000` と出る）、編集の金額欄が空になる（上のとおり、保存は400で断られる）。
 
 ---
 
@@ -373,7 +387,7 @@ DBで保証するもの：
 
 - 主キー・外部キー
 - 同じグループ内の関連付け（複合外部キー）
-- 金額が負数にならないこと、上限を超えないこと
+- 支出の金額が0でなく、絶対値が上限を超えないこと（マイナスは、割引・払い戻し・収入。2章）。送金の額・固定費の金額・上限額は、正であること
 - 割合が0〜10000の範囲であること
 - 月・日付の書式（`YYYY-MM`、`YYYY-MM-DD`）
 - 送金の状態と、精算・繰越日時の整合
@@ -796,7 +810,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 - 認証は `Authorization: Bearer <セッションの値>`。本文・応答はJSON。HTTPSでないリクエストは403。
 - ID（グループ・支出・費目・メンバー）は、英数字・`-`・`_` の64字まで。形が違うパス、知らないパスは、JSONの404 `{ "error": "not_found" }`。
 - 知らない項目、型や範囲の違う値は400 `{ "error": "invalid_request", "field": "<直す項目>" }`（`split.shares` のように、入れ子は `.` でつなぐ。値は返さない）。空の本文など、項目を特定できないときは `field` を付けない。本文の上限は16KB（超えたら413）。
-- 金額は通貨の最小単位の整数（`amountMinor`、1〜10^12）。割合は1万分率の整数（`basisPoints`）。
+- 金額は通貨の最小単位の整数（`amountMinor`）。支出は0を除く絶対値10^12まで（マイナスは割引・払い戻し・収入。2章の「マイナスの支出」）、固定費は1〜10^12。割合は1万分率の整数（`basisPoints`）。
 - 月は `YYYY-MM`、日付は `YYYY-MM-DD`（実在する日付）。内容（`description`）は任意で、前後の空白を落とし、空なら `null`。100文字まで（コードポイントで数える）。
 
 支出（`Expense`）：
@@ -829,7 +843,7 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 | `category` | なし | 費目の割合で分ける（既定） |
 | `equal` | `memberIds`（1人以上、重複なし） | 均等割り。端数は固定順（2章） |
 | `ratio` | `shares: [{ memberId, basisPoints }]` | 合計10000。0%のメンバーも入れられる（端数は配らない） |
-| `fixed` | `amounts: [{ memberId, amountMinor }]` | 合計が `amountMinor` と一致（違えば400 `split.amounts`） |
+| `fixed` | `amounts: [{ memberId, amountMinor }]` | 合計が `amountMinor` と一致（違えば400 `split.amounts`）。マイナスの支出では、各行は0以下（支出と同じ符号か0。混ざれば400 `split.amounts`）。固定費は、各行0以上 |
 | `single` | `memberId` | 1人が全額負担 |
 
 二重送信（同じ登録の再送）：
@@ -845,8 +859,9 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 編集の規則：
 
 - 送らなかった項目は変えない。`split` を送ると、負担額を丸ごと置き換える（`category` に戻すと負担額を消す）。
+- **金額の符号は変えられない**（プラス↔マイナスは400 `amountMinor`。2章の「マイナスの支出」）。
 - **`category` 以外の支出の金額を変えるときは、`split` も送る**（無ければ400 `split`）。画面で確認した負担を、サーバーが勝手に計算し直さないため。金額を変えずに内容や日付だけ直すときは、保存した負担額をそのまま残す。
-- 支払者・負担の対象は、その月に使えるかを、**新しく選んだメンバー（支払者を変えた、負担の指定に加えた）と、負担額が増えるメンバー**について検証する。脱退・削除したメンバーが入った既存の支出でも、内容や日付は直せる。負担の指定ごと送り直しても、その人の負担額が増えなければ通る。「増える」は、保存した負担額（金額）と比べる。そのため、割合を上げても、金額を下げて負担額が増えなければ通る。逆に、削除したユーザーを含む均等割り・割合割りは、金額を上げると全員の負担額が増えるので断られる（金額指定に切り替えれば、そのメンバーの負担額をそのままにして上げられる。画面の案内は screens.md 4章）。一方、本人が異議を出せない相手（削除したユーザーなど）に、負担を寄せ直すことはできない。`targetMonth` を変えるときは、全員分見直す。グループに居るかは、どのメンバーも必ず見る。
+- 支払者・負担の対象は、その月に使えるかを、**新しく選んだメンバー（支払者を変えた、負担の指定に加えた）と、負担額が増えるメンバー**について検証する。脱退・削除したメンバーが入った既存の支出でも、内容や日付は直せる。負担の指定ごと送り直しても、その人の負担額が増えなければ通る。「増える」は、保存した負担額（金額）と、**絶対値で**比べる（マイナスの支出も同じ。2章の「マイナスの支出」）。そのため、割合を上げても、金額を下げて負担額が増えなければ通る。逆に、削除したユーザーを含む均等割り・割合割りは、金額を上げると全員の負担額が増えるので断られる（金額指定に切り替えれば、そのメンバーの負担額をそのままにして上げられる。画面の案内は screens.md 4章）。一方、本人が異議を出せない相手（削除したユーザーなど）に、負担を寄せ直すことはできない。`targetMonth` を変えるときは、全員分見直す。グループに居るかは、どのメンバーも必ず見る。
 - アーカイブした費目の支出は、費目を変えないかぎり、編集できる（別の月に移すことも含む。アーカイブの判定は、費目を選ぶときだけ）。
 - 登録する月を変えるときは、移し先が登録できる月（8章）であること。
 - 締め済みの月の支出は、編集も削除もできない（409 `month_closed`）。
@@ -1067,6 +1082,8 @@ Webからのアカウント削除依頼（Google Play向け）の本人確認は
 | `0006_closings_settlements.sql` | monthly_closings / closing_member_summaries / closing_category_burdens / settlement_transfers |
 | `0007_shares_member_changed.sql` | category_month_settings に `member_changed_at`（割合を均等に戻した印。9章の「費目・負担割合API」）を足す（`ALTER TABLE ... ADD COLUMN`） |
 | `0008_shares_member_change_kind.sql` | category_month_settings に `member_changed_kind`（印の種類。`reset`・`joined`。9章）を足す（`ALTER TABLE ... ADD COLUMN`） |
+| `0009_member_avatar_text.sql` | group_members に `avatar_text`（アイコンの文字）を足す |
+| `0010_signed_expense_amounts.sql` | 支出の金額・負担額をマイナス（割引・払い戻し・収入。2章）にできるよう、expenses / expense_allocations / closing_member_summaries / closing_category_burdens を作り直す（CHECKの変更。SQLiteは、CHECKを `ALTER` で変えられない）。手順（外部キーの違反が起きない順序）は、ファイル先頭のコメントと `worker/test/migration0010.test.ts`。**本番へ適用する前に、Time Travelの復元点を控える** |
 
 実際のファイルは `worker/migrations/` にある。ローカルのD1で、最初から全部を適用できることを `worker/test/schema.test.ts` で確かめている（テーブルの一覧、`group_id` が先頭の索引、主なCHECKと外部キー）。
 
@@ -1479,7 +1496,8 @@ CREATE TABLE expenses (
   expense_date TEXT NOT NULL CHECK (expense_date GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]-[0-3][0-9]'),
   target_month TEXT NOT NULL CHECK (target_month GLOB '[0-9][0-9][0-9][0-9]-[01][0-9]'),
   description TEXT CHECK (description IS NULL OR length(description) <= 100),
-  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN 1 AND 1000000000000),
+  -- マイナスは、割引・払い戻し・収入（支払った人は、受け取った人。2章）。0は登録できない。0010で、1以上から変えた。
+  amount_minor INTEGER NOT NULL CHECK (amount_minor BETWEEN -1000000000000 AND 1000000000000 AND amount_minor <> 0),
   category_id TEXT NOT NULL,
   payer_member_id TEXT NOT NULL,
   created_by_member_id TEXT NOT NULL,
@@ -1503,7 +1521,8 @@ CREATE TABLE expense_allocations (
   group_id TEXT NOT NULL,
   expense_id TEXT NOT NULL,
   member_id TEXT NOT NULL,
-  burden_minor INTEGER NOT NULL CHECK (burden_minor BETWEEN 0 AND 1000000000000),
+  -- 支出の金額と同じ符号（マイナスの支出では0以下）。0010で、0以上から変えた。
+  burden_minor INTEGER NOT NULL CHECK (burden_minor BETWEEN -1000000000000 AND 1000000000000),
   share_basis_points INTEGER CHECK (share_basis_points IS NULL OR share_basis_points BETWEEN 0 AND 10000),
   PRIMARY KEY (expense_id, member_id),
   FOREIGN KEY (expense_id, group_id) REFERENCES expenses (id, group_id),
@@ -1550,8 +1569,9 @@ CREATE TABLE closing_member_summaries (
   closing_id TEXT NOT NULL,
   member_id TEXT NOT NULL,
   display_name_snapshot TEXT NOT NULL,
-  paid_minor INTEGER NOT NULL CHECK (paid_minor >= 0),
-  burden_minor INTEGER NOT NULL CHECK (burden_minor >= 0),
+  -- 受け取った割引で、支払額・負担額はマイナスになりうる（2章）。0010で、「0以上」を外した。
+  paid_minor INTEGER NOT NULL,
+  burden_minor INTEGER NOT NULL,
   difference_minor INTEGER NOT NULL,
   carried_in_minor INTEGER NOT NULL DEFAULT 0,
   net_minor INTEGER NOT NULL,
@@ -1572,8 +1592,9 @@ CREATE TABLE closing_category_burdens (
   closing_id TEXT NOT NULL,
   category_id TEXT NOT NULL,
   member_id TEXT NOT NULL,
-  total_minor INTEGER NOT NULL CHECK (total_minor >= 0),
-  burden_minor INTEGER NOT NULL CHECK (burden_minor >= 0),
+  -- 割引だけの月などで、費目の合計・負担額はマイナスになりうる（2章）。0010で、「0以上」を外した。
+  total_minor INTEGER NOT NULL,
+  burden_minor INTEGER NOT NULL,
   PRIMARY KEY (closing_id, category_id, member_id),
   FOREIGN KEY (closing_id, group_id) REFERENCES monthly_closings (id, group_id),
   FOREIGN KEY (category_id, group_id) REFERENCES categories (id, group_id),
