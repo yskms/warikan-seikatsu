@@ -19,10 +19,17 @@ export const expenseUi = {
   'expenseUi.amount': '金額',
   'expenseUi.amount.empty': '未入力',
   'expenseUi.amount.hint': '押すと、金額のキーパッドを出します',
+  'expenseUi.amount.minus': 'マイナス{amount}',
+  'expenseUi.negative': 'マイナスにする（割引・払い戻し・収入）',
+  'expenseUi.negative.hint':
+    '受け取った分を、プラスの支出と同じように分けます。「受け取った人」には、受け取った人を選んでください。',
+  'expenseUi.negative.locked':
+    '登録したあとは、プラスとマイナスを変えられません。変えるときは、削除して登録し直してください。',
   'expenseUi.lockedSplit': 'この支出は、このアプリでは変えられない負担の方法を使っています。金額と負担の分け方は変えられません。',
   'expenseUi.category': 'カテゴリ',
   'expenseUi.category.archived': '使わない設定のカテゴリ',
   'expenseUi.payer': '支払った人',
+  'expenseUi.payer.negative': '受け取った人',
   'expenseUi.date': '日付',
   'expenseUi.date.button': '日付、{date}。変更する',
   'expenseUi.description': '内容（任意）',

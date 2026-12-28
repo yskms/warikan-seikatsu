@@ -367,6 +367,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
               <AmountField
                 label={t('expenseUi.amount')}
                 expression={draft.amount}
+                negative={draft.negative}
                 currencyCode={ctx.currencyCode}
                 minorUnit={ctx.minorUnit}
                 active={keypad?.kind === 'amount'}
@@ -379,6 +380,33 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       }
                 }
               />
+              {/* マイナス（割引・払い戻し・収入）の切り替え。登録したあとは変えられない（Workerも断る）ので、編集では、
+                  マイナスの支出のときだけ、押せない状態で出す（プラスの支出には出さない）。アプリが変えられない負担の方法の支出
+                  （`lockedSplit`）は、金額ごと変えられないので出さない */}
+              {!lockedSplit && (editing === null || draft.negative) ? (
+                <View style={styles.negativeBlock}>
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={t('expenseUi.negative')}
+                    accessibilityState={{ checked: draft.negative, disabled: busyNow || editing !== null }}
+                    disabled={busyNow || editing !== null}
+                    onPress={() => update((current) => ({ ...current, negative: !current.negative }))}
+                    style={styles.checkRow}
+                  >
+                    <MaterialCommunityIcons
+                      name={draft.negative ? 'checkbox-marked' : 'checkbox-blank-outline'}
+                      size={26}
+                      color={draft.negative ? colors.accent : colors.textSecondary}
+                    />
+                    <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>{t('expenseUi.negative')}</Text>
+                  </Pressable>
+                  {draft.negative ? (
+                    <Text style={[styles.hint, { color: colors.textSecondary }]}>
+                      {editing !== null ? t('expenseUi.negative.locked') : t('expenseUi.negative.hint')}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
               {lockedSplit ? (
                 <Text style={[styles.hint, { color: colors.textSecondary }]}>
                   {t('expenseUi.lockedSplit')}
@@ -403,7 +431,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 />
               </Section>
 
-              <Section label={t('expenseUi.payer')}>
+              <Section label={draft.negative ? t('expenseUi.payer.negative') : t('expenseUi.payer')}>
                 <Chips
                   disabled={busyNow}
                   options={payerOptions(ctx, month).map((member) => ({
@@ -588,6 +616,7 @@ const styles = StyleSheet.create({
   input: { height: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 17 },
   hint: { fontSize: 13, lineHeight: 18 },
   splitBlock: { gap: 12 },
+  negativeBlock: { gap: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   checkLabel: { fontSize: 16, fontWeight: '600' },
   remove: { marginTop: 8 },

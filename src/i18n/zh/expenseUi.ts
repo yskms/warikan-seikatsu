@@ -20,10 +20,17 @@ export const expenseUi: Translation<typeof ja> = {
   'expenseUi.amount': '金额',
   'expenseUi.amount.empty': '未输入',
   'expenseUi.amount.hint': '打开金额键盘',
+  'expenseUi.amount.minus': '负{amount}',
+  'expenseUi.negative': '设为负数（折扣、退款、收入）',
+  'expenseUi.negative.hint':
+    '收到的金额会像普通支出一样分摊。请在“收款人”中选择收到款项的人。',
+  'expenseUi.negative.locked':
+    '保存后，不能在正数和负数之间切换。如需更改，请删除后重新添加。',
   'expenseUi.lockedSplit': '这笔支出使用了此 App 无法更改的分摊方式。金额和分摊方式都不能更改。',
   'expenseUi.category': '类别',
   'expenseUi.category.archived': '已停用的类别',
   'expenseUi.payer': '付款人',
+  'expenseUi.payer.negative': '收款人',
   'expenseUi.date': '日期',
   'expenseUi.date.button': '日期，{date}。点按更改',
   'expenseUi.description': '备注（选填）',

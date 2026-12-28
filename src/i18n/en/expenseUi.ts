@@ -21,11 +21,18 @@ export const expenseUi: Translation<typeof ja> = {
   'expenseUi.amount': 'Amount',
   'expenseUi.amount.empty': 'empty',
   'expenseUi.amount.hint': 'Opens the amount keypad',
+  'expenseUi.amount.minus': 'minus {amount}',
+  'expenseUi.negative': 'Make it negative (discount, refund, income)',
+  'expenseUi.negative.hint':
+    'The amount you received is shared the same way as a regular expense. Under "Received by", choose who received it.',
+  'expenseUi.negative.locked':
+    "Once saved, an expense can't be switched between positive and negative. To change it, delete it and add it again.",
   'expenseUi.lockedSplit':
     "This expense uses a split method that this app can't change. You can't change the amount or how it is split.",
   'expenseUi.category': 'Category',
   'expenseUi.category.archived': 'Archived category',
   'expenseUi.payer': 'Paid by',
+  'expenseUi.payer.negative': 'Received by',
   'expenseUi.date': 'Date',
   'expenseUi.date.button': 'Date, {date}. Change',
   'expenseUi.description': 'Description (optional)',

@@ -37,8 +37,14 @@ export type { CustomSplitMethod, SplitCheck, SplitDraft } from './splitForm.ts';
 export { equalPercents, parsePercent, percentText } from './splitForm.ts';
 
 export interface ExpenseDraft {
-  /** 金額の式（`amountExpression.ts`） */
+  /**
+   * 金額の式（`amountExpression.ts`）。**符号を持たない（絶対値）**。マイナスは `negative` で持つ。式の先頭に「-」を許さず、
+   * 切り替えにしたのは、`5000-6000` のような打ち間違いが、そのままマイナスの支出として登録されるのを避けるため。
+   * 負担の指定（金額指定の各行）の入力も、同じく絶対値。符号は、送るとき（`buildSplit`・`signedAmount`）に付ける。
+   */
   amount: string;
+  /** マイナスの支出（割引・払い戻し・収入）か。登録したあとは変えられない（編集では、切り替えを出さない。Workerも断る） */
+  negative: boolean;
   categoryId: string | null;
   payerMemberId: string | null;
   /** `YYYY-MM-DD` */
@@ -173,6 +179,25 @@ export function categoryOptions(ctx: ExpenseFormContext): Category[] {
   return ctx.categories.filter((category) => !category.archived || category.id === own);
 }
 
+// --- マイナスの支出（割引・払い戻し・収入） ---
+
+/** 符号つきの金額（最小単位）。0は `-0` にしない。 */
+export function signedAmount(minor: number, negative: boolean): number {
+  return negative && minor !== 0 ? -minor : minor;
+}
+
+/** 保存された負担の指定を、入力の形（絶対値）にする。マイナスの支出の金額指定の各行は、負の値で保存されている。 */
+function magnitudeSplit(split: SplitRequest): SplitRequest {
+  if (split.method !== 'fixed') return split;
+  return { method: 'fixed', amounts: split.amounts.map((row) => ({ memberId: row.memberId, amountMinor: Math.abs(row.amountMinor) })) };
+}
+
+/** 入力の形（絶対値）の負担の指定に、符号を付ける。マイナスの支出の金額指定の各行は、0以下で送る（Workerが、支出と同じ符号を求める）。 */
+function signedSplit(split: SplitRequest | null, negative: boolean): SplitRequest | null {
+  if (split === null || !negative || split.method !== 'fixed') return split;
+  return { method: 'fixed', amounts: split.amounts.map((row) => ({ memberId: row.memberId, amountMinor: signedAmount(row.amountMinor, true) })) };
+}
+
 // --- 編集で開いた支出の、負担の指定 ---
 
 export type OriginalSplit = { kind: 'known'; split: SplitRequest } | { kind: 'unsupported' };
@@ -225,8 +250,10 @@ function memberIdsFor(ctx: ExpenseFormContext, month: string | null): string[] {
 }
 
 function splitDraftOf(split: SplitRequest, ctx: ExpenseFormContext, month: string | null): SplitDraft | null {
-  // 保存された負担額を、「金額を指定する」の初期値にも入れる（`splitDraftFromRequest`）
-  return splitDraftFromRequest(split, memberIdsFor(ctx, month), ctx.minorUnit, ctx.editing?.allocations ?? []);
+  // 保存された負担額を、「金額を指定する」の初期値にも入れる（`splitDraftFromRequest`）。入力は絶対値なので、マイナスの支出の
+  // 負担額（0以下）は、符号を外す
+  const saved = (ctx.editing?.allocations ?? []).map((row) => ({ memberId: row.memberId, burdenMinor: Math.abs(row.burdenMinor) }));
+  return splitDraftFromRequest(magnitudeSplit(split), memberIdsFor(ctx, month), ctx.minorUnit, saved);
 }
 
 /**
@@ -238,7 +265,8 @@ export function initialDraft(ctx: ExpenseFormContext, lastCategoryId: string | n
   if (editing !== null) {
     const original = originalSplit(editing);
     return {
-      amount: expressionFromAmount(editing.amountMinor, ctx.minorUnit),
+      amount: expressionFromAmount(Math.abs(editing.amountMinor), ctx.minorUnit),
+      negative: editing.amountMinor < 0,
       categoryId: editing.categoryId,
       payerMemberId: editing.payerMemberId,
       date: editing.expenseDate,
@@ -253,6 +281,7 @@ export function initialDraft(ctx: ExpenseFormContext, lastCategoryId: string | n
   const me = payerOptions(ctx, month).find((member) => member.id === ctx.myMemberId);
   return {
     amount: '',
+    negative: false,
     categoryId: category?.id ?? null,
     payerMemberId: me?.id ?? null,
     date: ctx.today,
@@ -323,11 +352,16 @@ export function checkDraft(draft: ExpenseDraft, ctx: ExpenseFormContext): FormCh
   const split = draft.split === null ? null : checkSplit(draft.split, ctx, month, amount);
   const saveLabel =
     amount.kind === 'ok'
-      ? t('form.saveWithAmount', { amount: formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
+      ? t('form.saveWithAmount', { amount: formatMoney(signedAmount(amount.minor, draft.negative), ctx.currencyCode, ctx.minorUnit) })
       : t('form.save');
 
   let blocker: string | null = amountBlocker(amount, ctx);
-  if (blocker === null && amount.kind === 'ok' && splitLocked(ctx) && amount.minor !== ctx.editing?.amountMinor) {
+  if (
+    blocker === null &&
+    amount.kind === 'ok' &&
+    splitLocked(ctx) &&
+    signedAmount(amount.minor, draft.negative) !== ctx.editing?.amountMinor
+  ) {
     blocker = t('form.expense.splitLocked');
   }
   // 登録できる月が無いときは、支払者などより先に、その案内を出す（登録できる月が無いと、支払者の選択肢も無い）
@@ -363,9 +397,13 @@ function originalSplitMemberIds(draft: ExpenseDraft, ctx: ExpenseFormContext): R
     : new Set();
 }
 
-/** 負担の指定（`buildSplitRequest`）。元の負担にいたメンバーは、0%・0円でも行を残す（`originalSplitMemberIds`）。 */
+/**
+ * 負担の指定（`buildSplitRequest`）。元の負担にいたメンバーは、0%・0円でも行を残す（`originalSplitMemberIds`）。
+ * マイナスの支出の金額指定の各行は、符号を付けて（0以下で）送る（`signedSplit`）。
+ */
 function buildSplit(draft: ExpenseDraft, ctx: ExpenseFormContext, month: string | null): SplitRequest | null {
-  return buildSplitRequest(draft.split, memberIdsFor(ctx, month), ctx.minorUnit, originalSplitMemberIds(draft, ctx));
+  const split = buildSplitRequest(draft.split, memberIdsFor(ctx, month), ctx.minorUnit, originalSplitMemberIds(draft, ctx));
+  return signedSplit(split, draft.negative);
 }
 
 /** 送る負担に入るメンバーのID（費目の割合・検査に通らない入力は空）。保存が断られたとき、文言を決めるために使う。 */
@@ -386,7 +424,7 @@ export function buildCreateRequest(draft: ExpenseDraft, ctx: ExpenseFormContext,
     expenseDate: draft.date,
     targetMonth: month,
     ...(description === '' ? {} : { description }),
-    amountMinor: check.amount.minor,
+    amountMinor: signedAmount(check.amount.minor, draft.negative),
     categoryId: draft.categoryId,
     payerMemberId: draft.payerMemberId,
     split,
@@ -413,6 +451,8 @@ export function buildUpdatePlan(draft: ExpenseDraft, ctx: ExpenseFormContext): U
   const month = targetMonthOf(draft, ctx);
   if (original === null || !check.canSave || check.amount.kind !== 'ok' || month === null) return { kind: 'invalid' };
   if (draft.categoryId === null || draft.payerMemberId === null) return { kind: 'invalid' };
+  // 登録したあとは、プラスとマイナスを変えられない（画面は切り替えを出さない。Workerも400で断る）
+  if (draft.negative !== original.amountMinor < 0) return { kind: 'invalid' };
 
   const request: UpdateExpenseRequest = {};
   if (draft.date !== original.expenseDate) request.expenseDate = draft.date;
@@ -422,9 +462,10 @@ export function buildUpdatePlan(draft: ExpenseDraft, ctx: ExpenseFormContext): U
   if (draft.categoryId !== original.categoryId) request.categoryId = draft.categoryId;
   if (draft.payerMemberId !== original.payerMemberId) request.payerMemberId = draft.payerMemberId;
 
-  const amountChanged = check.amount.minor !== original.amountMinor;
+  const newAmount = signedAmount(check.amount.minor, draft.negative);
+  const amountChanged = newAmount !== original.amountMinor;
   if (amountChanged) {
-    request.amountMinor = check.amount.minor;
+    request.amountMinor = newAmount;
     request.currencyCode = ctx.currencyCode;
   }
 

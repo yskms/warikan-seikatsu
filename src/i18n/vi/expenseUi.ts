@@ -20,10 +20,17 @@ export const expenseUi: Translation<typeof ja> = {
   'expenseUi.amount': 'Số tiền',
   'expenseUi.amount.empty': 'trống',
   'expenseUi.amount.hint': 'Mở bàn phím nhập số tiền',
+  'expenseUi.amount.minus': 'âm {amount}',
+  'expenseUi.negative': 'Đặt thành số âm (giảm giá, hoàn tiền, thu nhập)',
+  'expenseUi.negative.hint':
+    'Khoản nhận được sẽ được chia giống như một khoản chi thông thường. Ở mục "Người nhận", hãy chọn người đã nhận.',
+  'expenseUi.negative.locked':
+    'Sau khi lưu, không thể đổi giữa số dương và số âm. Muốn đổi, hãy xóa rồi thêm lại.',
   'expenseUi.lockedSplit': 'Khoản chi này dùng cách chia mà ứng dụng không thể thay đổi. Bạn không thể đổi số tiền hay cách chia.',
   'expenseUi.category': 'Danh mục',
   'expenseUi.category.archived': 'Danh mục đã ngừng sử dụng',
   'expenseUi.payer': 'Người trả',
+  'expenseUi.payer.negative': 'Người nhận',
   'expenseUi.date': 'Ngày',
   'expenseUi.date.button': 'Ngày, {date}. Thay đổi',
   'expenseUi.description': 'Nội dung (không bắt buộc)',

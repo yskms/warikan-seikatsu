@@ -276,6 +276,19 @@ describe('checkDraft', () => {
     assert.equal(check.saveLabel, '登録');
   });
 
+  // 支出のシートには「マイナスにする」（割引・払い戻し・収入）があるが、固定費にはマイナスが無い（Workerも断る。
+  // `recurring_expenses.amount_minor` のCHECK）。式の結果が0以下になる入力（打ち間違い）は、保存できない。
+  it('固定費は、マイナスの金額・マイナスの金額指定の行を送らない', () => {
+    const ctx = context();
+    for (const amount of ['5000-6000', '0', '-3000']) {
+      const draft = filled(ctx, { amount });
+      assert.equal(checkDraft(draft, ctx).canSave, false, amount);
+      assert.equal(buildCreateRequest(draft, ctx), null, amount);
+    }
+    const request = buildCreateRequest(filled(ctx), ctx);
+    assert.ok(request !== null && request.amountMinor > 0);
+  });
+
   it('金額・日・カテゴリ・支払う人・内容・終了する月の、保存できない理由', () => {
     const ctx = context();
     assert.match(checkDraft(filled(ctx, { amount: '0' }), ctx).blocker ?? '', /1以上/);

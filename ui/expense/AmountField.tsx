@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formats, t } from '../../src/i18n/index.ts';
 import { amountState, formatExpression } from '../../src/services/amountExpression.ts';
+import { signedAmount } from '../../src/services/expenseForm.ts';
 import { currencySymbol, formatMoney } from '../../src/services/money.ts';
 import { useColors } from '../useColors.ts';
 
@@ -22,6 +23,8 @@ interface AmountFieldProps {
   compact?: boolean;
   /** 式が空のとき */
   placeholder?: string;
+  /** マイナスの金額（割引・払い戻し・収入）。式は絶対値のままで、先頭に「-」を出す */
+  negative?: boolean;
 }
 
 export function AmountField({
@@ -33,16 +36,22 @@ export function AmountField({
   label,
   compact = false,
   placeholder = '0',
+  negative = false,
 }: AmountFieldProps) {
   const colors = useColors();
   const state = amountState(expression, minorUnit);
   const shown = expression === '' ? placeholder : formatExpression(expression);
   const result =
-    state.kind === 'ok' && state.calculation ? `= ${formatMoney(state.minor, currencyCode, minorUnit)}` : null;
+    state.kind === 'ok' && state.calculation
+      ? `= ${formatMoney(signedAmount(state.minor, negative), currencyCode, minorUnit)}`
+      : null;
+  // 読み上げ: 「-」は、記号として読まれる（「ハイフン」など）ので、「マイナス」と言葉にする
+  const spokenMoney = (minor: number) =>
+    negative ? t('expenseUi.amount.minus', { amount: formatMoney(minor, currencyCode, minorUnit) }) : formatMoney(minor, currencyCode, minorUnit);
   const spoken =
     expression === ''
       ? formats().list([label, t('expenseUi.amount.empty')])
-      : formats().list([label, state.kind === 'ok' ? formatMoney(state.minor, currencyCode, minorUnit) : formatExpression(expression)]);
+      : formats().list([label, state.kind === 'ok' ? spokenMoney(state.minor) : formatExpression(expression)]);
 
   return (
     <Pressable
@@ -58,6 +67,11 @@ export function AmountField({
       ]}
     >
       <View style={styles.line}>
+        {negative ? (
+          <Text style={[compact ? styles.amountSmall : styles.amount, { color: colors.textPrimary }]} importantForAccessibility="no">
+            -
+          </Text>
+        ) : null}
         <Text style={[compact ? styles.symbolSmall : styles.symbol, { color: colors.textSecondary }]}>
           {currencySymbol(currencyCode)}
         </Text>
