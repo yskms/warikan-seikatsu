@@ -88,6 +88,13 @@ describe('支出のAPI', () => {
       ),
     );
 
+  /** 結果が400であることを確かめて、本文を返す。 */
+  const fixture400 = async (pending: Promise<ApiResult>) => {
+    const result = await pending;
+    assert.equal(result.status, 400, JSON.stringify(result.body));
+    return result.body;
+  };
+
   /** 正常な登録の本文（カテゴリの割合で分ける、11月分）。 */
   const body = (f: Fixture, overrides: Record<string, unknown> = {}) => ({
     expenseDate: '2026-11-19',
@@ -1260,6 +1267,203 @@ describe('支出のAPI', () => {
   });
 
   // === 削除 ====================================================================================
+
+  // マイナスの支出（割引・払い戻し・収入。docs/backend-design.md 2章「マイナスの支出」「9章 支出API」）。
+  describe('マイナスの支出', () => {
+    it('カテゴリの割合で分ける: 負担額は保存せず、金額がマイナスのまま保存・返却される', async () => {
+      const f = await createFixture();
+      const result = await create(f, f.alice, body(f, { amountMinor: -3000, description: '割引' }));
+      assert.equal(result.status, 201);
+      assert.equal(result.body.expense.amountMinor, -3000);
+      assert.deepEqual(result.body.expense.allocations, []);
+      assert.equal((await expenseRow(result.body.expense.id))!.amount_minor, -3000);
+      // 一覧にも、マイナスのまま出る
+      const listed = await list(f, f.alice, '2026-11');
+      assert.equal(listed.body.expenses[0].amountMinor, -3000);
+    });
+
+    it('均等割り: 端数は、プラスと同じ順に配り、負担額はマイナス（-10,000円を3人で -3,334・-3,333・-3,333）', async () => {
+      const f = await createFixture();
+      const id = await register(f, {
+        amountMinor: -10000,
+        split: { method: 'equal', memberIds: [f.carol.memberId, f.alice.memberId, f.bob.memberId] },
+      });
+      assert.deepEqual(await allocationRows(id), [
+        { member_id: f.alice.memberId, burden_minor: -3334, share_basis_points: null },
+        { member_id: f.bob.memberId, burden_minor: -3333, share_basis_points: null },
+        { member_id: f.carol.memberId, burden_minor: -3333, share_basis_points: null },
+      ]);
+    });
+
+    it('割合割り・1人が全額: 負担額はマイナス。0%の人は 0（-0 ではない）', async () => {
+      const f = await createFixture();
+      const ratio = await register(f, {
+        amountMinor: -10001,
+        split: {
+          method: 'ratio',
+          shares: [
+            { memberId: f.alice.memberId, basisPoints: 7000 },
+            { memberId: f.bob.memberId, basisPoints: 3000 },
+            { memberId: f.carol.memberId, basisPoints: 0 },
+          ],
+        },
+      });
+      const rows = await allocationRows(ratio);
+      assert.deepEqual(
+        rows.map((row) => [row.member_id, row.burden_minor]),
+        [
+          [f.alice.memberId, -7001],
+          [f.bob.memberId, -3000],
+          [f.carol.memberId, 0],
+        ],
+      );
+      assert.equal(Object.is(rows[2]!.burden_minor, 0), true);
+      const single = await register(f, { amountMinor: -4280, split: { method: 'single', memberId: f.bob.memberId } });
+      assert.deepEqual(await allocationRows(single), [{ member_id: f.bob.memberId, burden_minor: -4280, share_basis_points: null }]);
+    });
+
+    it('金額指定: 各行はマイナス（または0）で、合計が金額と一致すること', async () => {
+      const f = await createFixture();
+      const id = await register(f, {
+        amountMinor: -4280,
+        split: {
+          method: 'fixed',
+          amounts: [
+            { memberId: f.alice.memberId, amountMinor: -3000 },
+            { memberId: f.bob.memberId, amountMinor: -1280 },
+          ],
+        },
+      });
+      assert.deepEqual(await allocationRows(id), [
+        { member_id: f.alice.memberId, burden_minor: -3000, share_basis_points: null },
+        { member_id: f.bob.memberId, burden_minor: -1280, share_basis_points: null },
+      ]);
+    });
+
+    it('金額指定に、プラスとマイナスの行が混ざると400（合計が合っていても）。何も書かれず、バージョンも上がらない', async () => {
+      const f = await createFixture();
+      const before = await dataVersion(f.groupId);
+      const fixed = (amountMinor: number, a: number, b: number) =>
+        create(
+          f,
+          f.alice,
+          body(f, {
+            amountMinor,
+            split: {
+              method: 'fixed',
+              amounts: [
+                { memberId: f.alice.memberId, amountMinor: a },
+                { memberId: f.bob.memberId, amountMinor: b },
+              ],
+            },
+          }),
+        );
+      // マイナスの支出に、プラスの行（-4000 + 3000 = -1000）
+      assert.deepEqual(await fixture400(fixed(-1000, -4000, 3000)), { error: 'invalid_request', field: 'split.amounts' });
+      // プラスの支出に、マイナスの行（4000 - 3000 = 1000）。入力の形としては通るが、符号が合わない
+      assert.deepEqual(await fixture400(fixed(1000, 4000, -3000)), { error: 'invalid_request', field: 'split.amounts' });
+      // 合計が合わない
+      assert.deepEqual(await fixture400(fixed(-1000, -600, -300)), { error: 'invalid_request', field: 'split.amounts' });
+      assert.equal(await expenseCount(f.groupId), 0);
+      assert.equal(await dataVersion(f.groupId), before);
+    });
+
+    it('金額は0にできず、絶対値が10^12を超えるものも400', async () => {
+      const f = await createFixture();
+      for (const amountMinor of [0, -1_000_000_000_001]) {
+        const result = await create(f, f.alice, body(f, { amountMinor }));
+        assert.deepEqual([result.status, result.body], [400, { error: 'invalid_request', field: 'amountMinor' }]);
+      }
+      assert.equal((await create(f, f.alice, body(f, { amountMinor: -1_000_000_000_000 }))).status, 201);
+      assert.equal(await expenseCount(f.groupId), 1);
+    });
+
+    it('編集: マイナスの金額を、マイナスのまま直せる', async () => {
+      const f = await createFixture();
+      const id = await register(f, { amountMinor: -3000 });
+      const result = await update(f.alice, id, { amountMinor: -5000 });
+      assert.equal(result.status, 200);
+      assert.equal(result.body.expense.amountMinor, -5000);
+      assert.equal((await expenseRow(id))!.amount_minor, -5000);
+    });
+
+    it('編集: 金額の符号は変えられない（マイナス → プラス、プラス → マイナス）。400で、何も変わらない', async () => {
+      const f = await createFixture();
+      const negative = await register(f, { amountMinor: -3000 });
+      const positive = await register(f, { amountMinor: 3000 });
+      const before = await dataVersion(f.groupId);
+      // 古い版のアプリは、マイナスの支出を開くと金額欄が空になり、打ち直した正の金額を送ってくる。黙って符号が反転しないこと
+      for (const [id, amountMinor] of [
+        [negative, 3000],
+        [negative, 1],
+        [positive, -3000],
+        [positive, -1],
+      ] as const) {
+        const result = await update(f.alice, id, { amountMinor });
+        assert.deepEqual([result.status, result.body], [400, { error: 'invalid_request', field: 'amountMinor' }]);
+      }
+      assert.equal((await expenseRow(negative))!.amount_minor, -3000);
+      assert.equal((await expenseRow(positive))!.amount_minor, 3000);
+      assert.equal(await dataVersion(f.groupId), before);
+      // 内容だけの編集は、通る
+      assert.equal((await update(f.alice, negative, { description: '内容だけ' })).status, 200);
+    });
+
+    it('編集: 個別設定のマイナスの支出の金額を変えるときは、負担の指定も要る。一緒に送れば、マイナスの負担額に置き換わる', async () => {
+      const f = await createFixture();
+      const id = await register(f, {
+        amountMinor: -1000,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      assert.deepEqual(await update(f.alice, id, { amountMinor: -2000 }), {
+        status: 400,
+        body: { error: 'invalid_request', field: 'split' },
+      });
+      const result = await update(f.alice, id, {
+        amountMinor: -2001,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      assert.equal(result.status, 200);
+      assert.deepEqual((await allocationRows(id)).map((row) => row.burden_minor), [-1001, -1000]);
+    });
+
+    it('削除したメンバーが入ったマイナスの支出: 負担の「増える」は絶対値で見る（割引を外すのは通り、割引を増やすのは断る）', async () => {
+      const f = await createFixture();
+      const id = await register(f, {
+        amountMinor: -1000,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      await db
+        .prepare(`UPDATE group_members SET status = 'deleted', user_id = NULL, expense_end_month = '2026-11' WHERE id = ?`)
+        .bind(f.bob.memberId)
+        .run();
+      const fixedSplit = (alice: number, bob: number) => ({
+        method: 'fixed',
+        amounts: [
+          { memberId: f.alice.memberId, amountMinor: alice },
+          { memberId: f.bob.memberId, amountMinor: bob },
+        ],
+      });
+      // bob の割引（-500）を増やす（-1000）のは、「負担が増える」と同じ扱いで、断る。符号つきで比べると、素通りする
+      assert.deepEqual(await update(f.alice, id, { split: fixedSplit(0, -1000) }), {
+        status: 409,
+        body: { error: 'member_not_available', memberId: f.bob.memberId },
+      });
+      assert.deepEqual((await allocationRows(id)).map((row) => row.burden_minor), [-500, -500]);
+      // bob を割引から外す（-500 → 0）のは、割り当てを減らす操作なので通る。符号つきで比べると、「増える」と見て、断ってしまう
+      const removed = await update(f.alice, id, { split: fixedSplit(-1000, 0) });
+      assert.equal(removed.status, 200);
+      assert.deepEqual((await allocationRows(id)).map((row) => row.burden_minor), [-1000, 0]);
+    });
+
+    it('削除すると、負担額も消える', async () => {
+      const f = await createFixture();
+      const id = await register(f, { amountMinor: -1000, split: { method: 'single', memberId: f.bob.memberId } });
+      assert.equal((await remove(f.alice, id)).status, 204);
+      assert.equal(await expenseRow(id), null);
+      assert.deepEqual(await allocationRows(id), []);
+    });
+  });
 
   describe('削除（DELETE /expenses/:id）', () => {
     it('支出と、その負担額を消す', async () => {

@@ -1015,6 +1015,93 @@ describe('月次集計・月締め・締め結果のAPI', () => {
     });
   });
 
+  // === マイナスの支出（割引・払い戻し・収入） ====================================================
+
+  describe('マイナスの支出がある月', () => {
+    const paidRows = (groupId: string) =>
+      db
+        .prepare(
+          `SELECT member_id, paid_minor, burden_minor, difference_minor, net_minor FROM closing_member_summaries
+            WHERE group_id = ? ORDER BY member_id`,
+        )
+        .bind(groupId)
+        .all<{ member_id: string; paid_minor: number; burden_minor: number; difference_minor: number; net_minor: number }>();
+
+    it('相手が3,000円の割引を受け取った月: 支払額がマイナスの人がいても、見込み・締め・締め結果が通る', async () => {
+      const g = await setup(['alice', 'bob']);
+      const { alice, bob } = g.people;
+      await pay(g, alice, 10000);
+      await pay(g, bob, -3000);
+
+      const summary = await api.summary(alice, g.groupId, '2026-10');
+      assert.equal(summary.status, 200);
+      assert.equal(summary.body.totalMinor, 7000);
+      assert.deepEqual(
+        summary.body.members.map((m: { paidMinor: number; burdenMinor: number; netMinor: number }) => [m.paidMinor, m.burdenMinor, m.netMinor]),
+        [
+          [10000, 3500, 6500],
+          [-3000, 3500, -6500],
+        ],
+      );
+      assert.deepEqual(summary.body.transfers, [{ fromMemberId: bob.memberId, toMemberId: alice.memberId, amountMinor: 6500 }]);
+
+      const closed = await api.close(alice, g.groupId, '2026-10');
+      assert.equal(closed.status, 201, JSON.stringify(closed.body));
+      assert.deepEqual(closed.body.transfers.map((t: { amountMinor: number }) => t.amountMinor), [6500]);
+      assert.deepEqual((await paidRows(g.groupId)).results, [
+        { member_id: alice.memberId, paid_minor: 10000, burden_minor: 3500, difference_minor: 6500, net_minor: 6500 },
+        { member_id: bob.memberId, paid_minor: -3000, burden_minor: 3500, difference_minor: -6500, net_minor: -6500 },
+      ]);
+      // 締めた結果は、あとから、同じ内容で読める
+      const closing = await api.closing(bob, g.groupId, '2026-10');
+      assert.deepEqual([closing.status, closing.body], [200, closed.body]);
+    });
+
+    it('割引だけの月（費目の月合計がマイナス）も締められ、締めた結果の費目の合計・負担額がマイナスで残る', async () => {
+      const g = await setup(['alice', 'bob']);
+      const { alice, bob } = g.people;
+      await pay(g, alice, -3000);
+
+      const closed = await api.close(alice, g.groupId, '2026-10');
+      assert.equal(closed.status, 201, JSON.stringify(closed.body));
+      assert.equal(closed.body.totalMinor, -3000);
+      assert.deepEqual(closed.body.categories, [
+        {
+          categoryId: g.categoryId,
+          totalMinor: -3000,
+          burdens: [
+            { memberId: alice.memberId, burdenMinor: -1500 },
+            { memberId: bob.memberId, burdenMinor: -1500 },
+          ],
+        },
+      ]);
+      // 受け取った人（alice）が、半分を相手へ渡す
+      assert.deepEqual(closed.body.transfers.map((t: { fromMemberId: string; toMemberId: string; amountMinor: number }) => [t.fromMemberId, t.toMemberId, t.amountMinor]), [
+        [alice.memberId, bob.memberId, 1500],
+      ]);
+      const stored = await db
+        .prepare('SELECT member_id, total_minor, burden_minor FROM closing_category_burdens WHERE group_id = ? ORDER BY member_id')
+        .bind(g.groupId)
+        .all<{ member_id: string; total_minor: number; burden_minor: number }>();
+      assert.deepEqual(stored.results, [
+        { member_id: alice.memberId, total_minor: -3000, burden_minor: -1500 },
+        { member_id: bob.memberId, total_minor: -3000, burden_minor: -1500 },
+      ]);
+    });
+
+    it('個別設定のマイナスの支出（1人が全額）は、負担額がマイナスのまま集計に入る', async () => {
+      const g = await setup(['alice', 'bob']);
+      const { alice, bob } = g.people;
+      await pay(g, alice, -3000, '2026-10', { method: 'single', allocations: [[bob.memberId, -3000]] });
+
+      const closed = await api.close(alice, g.groupId, '2026-10');
+      assert.equal(closed.status, 201, JSON.stringify(closed.body));
+      assert.deepEqual(closed.body.transfers.map((t: { fromMemberId: string; toMemberId: string; amountMinor: number }) => [t.fromMemberId, t.toMemberId, t.amountMinor]), [
+        [alice.memberId, bob.memberId, 3000],
+      ]);
+    });
+  });
+
   // === ルーティング =============================================================================
 
   describe('ルーティング', () => {

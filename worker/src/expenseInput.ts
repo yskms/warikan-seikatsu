@@ -96,10 +96,26 @@ export function parseDescription(value: unknown): ParseResult<string | null> {
   return { ok: true, value: trimmed === '' ? null : trimmed };
 }
 
+/**
+ * 固定費の金額（1以上）。**支出の金額には使わない**: 支出はマイナス（割引・払い戻し・収入）を登録できる（`isExpenseAmount`）が、
+ * 固定費は正のまま（`recurring_expenses.amount_minor` のCHECK）。固定費の入力（`recurringInput.ts`）は、こちらを使う。
+ */
 export const isAmount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= MAX_AMOUNT_MINOR;
 
-export function parseSplit(value: unknown): ParseResult<SplitInput> {
+/**
+ * 支出の金額。0を除く、絶対値が上限以内の整数。マイナスは、割引・払い戻し・収入（docs/backend-design.md 2章「マイナスの支出」）。
+ * 0は登録できない（0円の支出に意味が無く、集計が0の支出を断る）。
+ */
+export const isExpenseAmount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value !== 0 && Math.abs(value) <= MAX_AMOUNT_MINOR;
+
+/**
+ * 負担の指定の検査。`signedAmounts` は、金額指定（`fixed`）の各行にマイナスを許すか。支出は許し（マイナスの支出の各行は0以下。
+ * 支出の金額と同じ符号であることは、金額が要るので `expenses.ts` の `buildAllocations` が見る）、固定費は許さない
+ * （固定費の負担額は0以上。`recurring_expense_allocations.amount_minor` のCHECK）。
+ */
+export function parseSplit(value: unknown, signedAmounts = false): ParseResult<SplitInput> {
   if (!isRecord(value)) return fail('split');
   switch (value.method) {
     case 'category': {
@@ -150,7 +166,7 @@ export function parseSplit(value: unknown): ParseResult<SplitInput> {
         if (!isId(memberId) || typeof amountMinor !== 'number' || !Number.isSafeInteger(amountMinor)) {
           return fail('split.amounts');
         }
-        if (amountMinor < 0 || amountMinor > MAX_AMOUNT_MINOR) return fail('split.amounts');
+        if (amountMinor < (signedAmounts ? -MAX_AMOUNT_MINOR : 0) || amountMinor > MAX_AMOUNT_MINOR) return fail('split.amounts');
         amounts.push({ memberId, amount: amountMinor });
       }
       if (new Set(amounts.map((item) => item.memberId)).size !== amounts.length) return fail('split.amounts');
@@ -186,10 +202,10 @@ export function parseCreateExpense(body: Record<string, unknown>): ParseResult<C
   if (!isMonth(body.targetMonth)) return fail('targetMonth');
   const description = parseDescription(body.description === undefined ? null : body.description);
   if (!description.ok) return description;
-  if (!isAmount(body.amountMinor)) return fail('amountMinor');
+  if (!isExpenseAmount(body.amountMinor)) return fail('amountMinor');
   if (!isId(body.categoryId)) return fail('categoryId');
   if (!isId(body.payerMemberId)) return fail('payerMemberId');
-  const split = parseSplit(body.split);
+  const split = parseSplit(body.split, true);
   if (!split.ok) return split;
   if (body.currencyCode !== undefined && !isCurrencyCodeShape(body.currencyCode)) return fail('currencyCode');
   return {
@@ -227,7 +243,7 @@ export function parseUpdateExpense(body: Record<string, unknown>): ParseResult<U
     value.description = description.value;
   }
   if (body.amountMinor !== undefined) {
-    if (!isAmount(body.amountMinor)) return fail('amountMinor');
+    if (!isExpenseAmount(body.amountMinor)) return fail('amountMinor');
     value.amountMinor = body.amountMinor;
   }
   if (body.categoryId !== undefined) {
@@ -239,7 +255,7 @@ export function parseUpdateExpense(body: Record<string, unknown>): ParseResult<U
     value.payerMemberId = body.payerMemberId;
   }
   if (body.split !== undefined) {
-    const split = parseSplit(body.split);
+    const split = parseSplit(body.split, true);
     if (!split.ok) return split;
     value.split = split.value;
   }

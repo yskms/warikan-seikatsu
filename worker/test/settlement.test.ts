@@ -409,3 +409,209 @@ describe('精算する額の範囲', () => {
     );
   });
 });
+
+// マイナスの支出（割引・払い戻し・収入。docs/backend-design.md 2章「マイナスの支出」）。
+// 端数は、符号を外した絶対値で配って、符号を戻す。`-0` を返さない（JSONやD1へ渡す値が 0 のまま）。
+describe('マイナスの支出（割引・払い戻し・収入）', () => {
+  const negate = (items: { memberId: string; amount: number }[]) =>
+    items.map((item) => ({ memberId: item.memberId, amount: item.amount === 0 ? 0 : -item.amount }));
+
+  describe('端数の配り方', () => {
+    it('-10,000円を3人で均等割り → -3,334円、-3,333円、-3,333円（端数を配る順は、プラスと同じ）', () => {
+      assert.deepEqual(amounts(allocateEqually(-10000, [THIRD, ME, PARTNER])), { 'm-a': -3334, 'm-b': -3333, 'm-c': -3333 });
+    });
+
+    it('割合で分けた端数も、プラスと同じ順で配る。0の人は 0（-0 ではない）', () => {
+      assert.deepEqual(amounts(allocateByShares(-1, shares([ME, 0], [PARTNER, 5000], [THIRD, 5000]))), {
+        'm-a': 0,
+        'm-b': -1,
+        'm-c': 0,
+      });
+      assert.deepEqual(amounts(allocateByShares(-100, shares([ME, 3334], [PARTNER, 3333], [THIRD, 3333]))), {
+        'm-a': -34,
+        'm-b': -33,
+        'm-c': -33,
+      });
+    });
+
+    it('マイナスの合計は、プラスの結果の符号を反対にしたものと一致し、合計は元の金額と一致する', () => {
+      const rules = [
+        shares([ME, 3334], [PARTNER, 3333], [THIRD, 3333]),
+        shares([ME, 6500], [PARTNER, 3500]),
+        shares([ME, 1], [PARTNER, 9999]),
+        shares([ME, 0], [PARTNER, 10000]),
+      ];
+      for (const rule of rules) {
+        for (const total of [1, 2, 7, 99, 100, 101, 12345, 999999, 1_000_000_000_000]) {
+          const negative = allocateByShares(-total, rule);
+          assert.deepEqual(negative, negate(allocateByShares(total, rule)));
+          assert.equal(negative.reduce((acc, item) => acc + item.amount, 0), -total);
+        }
+      }
+      for (const total of [1, 2, 3, 7, 10000, 999_999_999_999]) {
+        const members = [THIRD, ME, PARTNER];
+        const negative = allocateEqually(-total, members);
+        assert.deepEqual(negative, negate(allocateEqually(total, members)));
+        assert.equal(negative.reduce((acc, item) => acc + item.amount, 0), -total);
+      }
+    });
+
+    it('安全な整数でない金額は、投げる', () => {
+      assert.throws(() => allocateByShares(-(2 ** 53), shares([ME, 10000])), SettlementInputError);
+      assert.throws(() => allocateEqually(-1.5, [ME, PARTNER]), SettlementInputError);
+    });
+  });
+
+  describe('支出ごとの個別設定', () => {
+    it('均等・割合・1人が全額: 負担額もマイナス', () => {
+      assert.deepEqual(amounts(splitExpense(-4281, { method: 'equal', memberIds: [ME, PARTNER] })), {
+        'm-a': -2141,
+        'm-b': -2140,
+      });
+      assert.deepEqual(amounts(splitExpense(-1000, { method: 'ratio', shares: shares([ME, 7000], [PARTNER, 3000]) })), {
+        'm-a': -700,
+        'm-b': -300,
+      });
+      assert.deepEqual(amounts(splitExpense(-1000, { method: 'single', memberId: PARTNER })), { 'm-b': -1000 });
+    });
+
+    it('金額指定: 各行は、支出と同じ符号（または0）。合計が合っても、符号の混ざった行は投げる', () => {
+      const rows = (a: number, b: number) => [
+        { memberId: ME, amount: a },
+        { memberId: PARTNER, amount: b },
+      ];
+      assert.deepEqual(amounts(splitExpense(-1000, { method: 'fixed', amounts: rows(-600, -400) })), { 'm-a': -600, 'm-b': -400 });
+      assert.deepEqual(amounts(splitExpense(-1000, { method: 'fixed', amounts: rows(-1000, 0) })), { 'm-a': -1000, 'm-b': 0 });
+      // -1000 = -4000 + 3000（合計は合う）。プラスの行が混ざる
+      assert.throws(() => splitExpense(-1000, { method: 'fixed', amounts: rows(-4000, 3000) }), SettlementInputError);
+      // 1000 = 4000 - 3000。プラスの支出に、マイナスの行
+      assert.throws(() => splitExpense(1000, { method: 'fixed', amounts: rows(4000, -3000) }), SettlementInputError);
+      assert.throws(() => splitExpense(-1000, { method: 'fixed', amounts: rows(-600, -300) }), SettlementInputError);
+    });
+  });
+
+  describe('上限額つきの負担', () => {
+    // 2人、外食の上限が自分の10,000円、超えた分の割合が自分0%・相手100%。
+    const rule = { categoryId: 'eat-out', shares: shares([ME, 0], [PARTNER, 10000]), cap: { memberId: ME, capMinor: 10000 } };
+
+    it('割引は、まず上限を超えた分から減る。15,000円の月に3,000円の割引 → 合計12,000円: 自分10,000円、相手2,000円', () => {
+      assert.deepEqual(amounts(allocateCategory(15000 - 3000, rule)), { 'm-a': 10000, 'm-b': 2000 });
+    });
+
+    it('合計が上限額を下回るまで、上限を負担する人には、割引が届かない', () => {
+      // 割引なし 8,000円は自分が全額。3,000円の割引で合計5,000円になると、自分は5,000円（割引が届く）。
+      assert.deepEqual(amounts(allocateCategory(8000, rule)), { 'm-a': 8000, 'm-b': 0 });
+      assert.deepEqual(amounts(allocateCategory(8000 - 3000, rule)), { 'm-a': 5000, 'm-b': 0 });
+      // 15,000円が12,000円になっても、自分は10,000円のまま。相手が5,000円から2,000円になる。
+      assert.equal(amounts(allocateCategory(15000, rule))['m-a'], amounts(allocateCategory(12000, rule))['m-a']);
+    });
+
+    it('月合計がマイナスなら、上限を負担する人が全額を持つ（式 min(合計, 上限額) のまま）', () => {
+      const smallCap = { ...rule, cap: { memberId: ME, capMinor: 5000 } };
+      assert.deepEqual(amounts(allocateCategory(-8000, smallCap)), { 'm-a': -8000, 'm-b': 0 });
+      assert.deepEqual(amounts(allocateCategory(-3000, rule)), { 'm-a': -3000, 'm-b': 0 });
+    });
+
+    it('上限額なしで、月合計がマイナス: 割合で分ける', () => {
+      assert.deepEqual(amounts(allocateCategory(-3001, { categoryId: 'food', shares: shares([ME, 5000], [PARTNER, 5000]) })), {
+        'm-a': -1501,
+        'm-b': -1500,
+      });
+    });
+  });
+
+  describe('月の集計', () => {
+    const halves = [{ categoryId: 'food', shares: shares([ME, 5000], [PARTNER, 5000]) }];
+
+    it('相手が3,000円の割引を受け取った: 10,000円の食費と合わせて、合計7,000円を折半。相手から自分へ6,500円', () => {
+      const result = computeMonth({
+        memberIds: [ME, PARTNER],
+        categories: halves,
+        expenses: [categoryExpense('food', ME, 10000), categoryExpense('food', PARTNER, -3000)],
+        carriedIn: [],
+      });
+      const me = result.members.find((m) => m.memberId === ME)!;
+      const partner = result.members.find((m) => m.memberId === PARTNER)!;
+      assert.equal(me.paidMinor, 10000);
+      assert.equal(partner.paidMinor, -3000);
+      assert.equal(me.burdenMinor, 3500);
+      assert.equal(partner.burdenMinor, 3500);
+      assert.equal(result.categories[0]!.totalMinor, 7000);
+      assert.deepEqual(result.transfers, [{ fromMemberId: PARTNER, toMemberId: ME, amountMinor: 6500 }]);
+    });
+
+    it('マイナスの支出だけの月（収入を分け合う）: 受け取った人が、半分を渡す', () => {
+      const result = computeMonth({
+        memberIds: [ME, PARTNER],
+        categories: halves,
+        expenses: [categoryExpense('food', ME, -3000)],
+        carriedIn: [],
+      });
+      const me = result.members.find((m) => m.memberId === ME)!;
+      const partner = result.members.find((m) => m.memberId === PARTNER)!;
+      assert.equal(me.paidMinor, -3000);
+      assert.equal(me.burdenMinor, -1500);
+      assert.equal(partner.burdenMinor, -1500);
+      assert.equal(me.netMinor, -1500);
+      assert.equal(partner.netMinor, 1500);
+      assert.deepEqual(result.transfers, [{ fromMemberId: ME, toMemberId: PARTNER, amountMinor: 1500 }]);
+    });
+
+    it('個別設定のマイナスの支出: 受け取った人（自分）が、相手の分を渡す', () => {
+      const result = computeMonth({
+        memberIds: [ME, PARTNER],
+        categories: halves,
+        expenses: [
+          {
+            amountMinor: -3000,
+            categoryId: 'food',
+            payerMemberId: ME,
+            splitMethod: 'single',
+            allocations: [{ memberId: PARTNER, amount: -3000 }],
+          },
+        ],
+        carriedIn: [],
+      });
+      assert.deepEqual(result.transfers, [{ fromMemberId: ME, toMemberId: PARTNER, amountMinor: 3000 }]);
+      assert.equal(result.categories[0]!.totalMinor, -3000);
+    });
+
+    it('費目ごとの負担額の合計は、マイナスの月合計と一致する', () => {
+      const result = computeMonth({
+        memberIds: [ME, PARTNER, THIRD],
+        categories: [{ categoryId: 'food', shares: shares([ME, 3334], [PARTNER, 3333], [THIRD, 3333]) }],
+        expenses: [categoryExpense('food', ME, 10001), categoryExpense('food', PARTNER, -3002)],
+        carriedIn: [],
+      });
+      const food = result.categories[0]!;
+      assert.equal(food.totalMinor, 6999);
+      assert.equal(food.burdens.reduce((acc, item) => acc + item.amount, 0), 6999);
+      const total = result.members.reduce((acc, member) => acc + member.netMinor, 0);
+      assert.equal(total, 0);
+    });
+
+    it('支出の金額が0は、投げる。繰越の金額がマイナスも、投げる（送金は、いつも正）', () => {
+      assert.throws(
+        () => computeMonth({ memberIds: [ME, PARTNER], categories: halves, expenses: [categoryExpense('food', ME, 0)], carriedIn: [] }),
+        SettlementInputError,
+      );
+      assert.throws(
+        () =>
+          computeMonth({
+            memberIds: [ME, PARTNER],
+            categories: halves,
+            expenses: [categoryExpense('food', ME, 1000)],
+            carriedIn: [{ fromMemberId: PARTNER, toMemberId: ME, amountMinor: -1 }],
+          }),
+        SettlementInputError,
+      );
+    });
+
+    it('上限額（キャップ）の金額は、マイナスにできない', () => {
+      assert.throws(
+        () => allocateCategory(1000, { categoryId: 'x', shares: shares([ME, 5000], [PARTNER, 5000]), cap: { memberId: ME, capMinor: -1 } }),
+        SettlementInputError,
+      );
+    });
+  });
+});

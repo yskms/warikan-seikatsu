@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { isId, parseCreateExpense, parseUpdateExpense } from '../src/expenseInput.ts';
+import { parseCreateRecurring, parseUpdateRecurring } from '../src/recurringInput.ts';
 
 const valid = {
   expenseDate: '2026-11-19',
@@ -68,10 +69,13 @@ describe('支出の登録の入力', () => {
     assert.equal(failedField(create({ description: 123 })), 'description');
   });
 
-  it('金額は1〜10^12 の整数だけ', () => {
+  it('金額は、0を除く、絶対値が10^12以下の整数（マイナスは、割引・払い戻し・収入）', () => {
     assert.ok(create({ amountMinor: 1 }).ok);
     assert.ok(create({ amountMinor: 1_000_000_000_000 }).ok);
-    for (const amountMinor of [0, -1, 1_000_000_000_001, 1.5, '4280', null, NaN, Infinity]) {
+    assert.ok(create({ amountMinor: -1 }).ok);
+    assert.ok(create({ amountMinor: -3000 }).ok);
+    assert.ok(create({ amountMinor: -1_000_000_000_000 }).ok);
+    for (const amountMinor of [0, -0, 1_000_000_000_001, -1_000_000_000_001, 1.5, -1.5, '4280', '-3000', null, NaN, Infinity, -Infinity]) {
       assert.equal(failedField(create({ amountMinor })), 'amountMinor', String(amountMinor));
     }
   });
@@ -152,7 +156,7 @@ describe('負担の指定（split）', () => {
     }
   });
 
-  it('fixed: 金額は0以上の整数で、重複しない（合計の一致は金額を見て判定する）', () => {
+  it('fixed: 金額は絶対値が10^12以下の整数で、重複しない（合計の一致と符号は、金額を見て判定する）', () => {
     assert.ok(
       split({
         method: 'fixed',
@@ -162,8 +166,18 @@ describe('負担の指定（split）', () => {
         ],
       }).ok,
     );
+    // マイナスの支出の各行は、マイナス（または0）。入力の形としては、マイナスの行を受け付ける
+    assert.ok(
+      split({
+        method: 'fixed',
+        amounts: [
+          { memberId: 'a', amountMinor: -3000 },
+          { memberId: 'b', amountMinor: 0 },
+        ],
+      }).ok,
+    );
     for (const bad of [
-      [{ memberId: 'a', amountMinor: -1 }],
+      [{ memberId: 'a', amountMinor: -1_000_000_000_001 }],
       [{ memberId: 'a', amountMinor: 1.5 }],
       [{ memberId: 'a', amountMinor: 1_000_000_000_001 }],
       [{ memberId: 'a', amountMinor: 1 }, { memberId: 'a', amountMinor: 2 }],
@@ -211,6 +225,45 @@ describe('支出の編集の入力', () => {
     const result = parseUpdateExpense({ split: { method: 'equal', memberIds: ['a', 'b'] } });
     assert.ok(result.ok);
     assert.deepEqual(result.value.split, { method: 'equal', memberIds: ['a', 'b'] });
+  });
+
+  it('マイナスの金額と、マイナスの金額指定を読む（符号を変えないことは、金額を見て判定する）', () => {
+    const result = parseUpdateExpense({
+      amountMinor: -3000,
+      split: { method: 'fixed', amounts: [{ memberId: 'a', amountMinor: -3000 }] },
+    });
+    assert.ok(result.ok);
+    assert.equal(result.value.amountMinor, -3000);
+    assert.deepEqual(parseUpdateExpense({ amountMinor: -0 }), { ok: false, field: 'amountMinor' });
+  });
+});
+
+// 固定費は、マイナスにしない（`recurring_expenses.amount_minor` と `recurring_expense_allocations.amount_minor` のCHECK）。
+// 支出の `isExpenseAmount`・`parseSplit(…, true)` を緩めたとき、固定費にマイナスが通って500にならないことを固定する。
+describe('固定費の入力は、マイナスを受け付けない', () => {
+  const recurring = {
+    description: '家賃',
+    amountMinor: 90000,
+    categoryId: 'category-1',
+    payerMemberId: 'member-1',
+    split: { method: 'category' },
+    dayOfMonth: 25,
+    startMonth: '2026-11',
+  };
+
+  it('金額は1以上', () => {
+    assert.ok(parseCreateRecurring(recurring).ok);
+    for (const amountMinor of [-1, -3000, 0]) {
+      assert.deepEqual(parseCreateRecurring({ ...recurring, amountMinor }), { ok: false, field: 'amountMinor' });
+      assert.deepEqual(parseUpdateRecurring({ amountMinor }), { ok: false, field: 'amountMinor' });
+    }
+  });
+
+  it('金額指定の各行は0以上', () => {
+    const fixed = (amountMinor: number) => ({ method: 'fixed', amounts: [{ memberId: 'a', amountMinor }] });
+    assert.ok(parseCreateRecurring({ ...recurring, split: fixed(0) }).ok);
+    assert.deepEqual(parseCreateRecurring({ ...recurring, split: fixed(-1) }), { ok: false, field: 'split.amounts' });
+    assert.deepEqual(parseUpdateRecurring({ split: fixed(-1) }), { ok: false, field: 'split.amounts' });
   });
 });
 

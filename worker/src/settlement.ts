@@ -9,6 +9,11 @@
 // - 「固定のメンバー順」は、メンバーIDの文字列の昇順（compareIds）。端末やリクエストの順に依存させない。
 // - 入力の不整合（割合の合計が10000でない、知らないメンバー、など）は、黙って直さず SettlementInputError を投げる。
 //   APIの検証で先に弾く前提で、ここに来たら実装の誤り。
+// - 支出の金額と負担額は、マイナス（割引・払い戻し・収入）でもよい（docs/backend-design.md 2章「マイナスの支出」）。
+//   符号を持つ検査は `assertSignedAmount`、0以上の検査は `assertAmount`。**繰越の金額・上限額・金額指定の入力など、いつも
+//   0以上（送金は正）の値には `assertAmount` を使う。支出の金額・負担額だけを `assertSignedAmount` にする**（一律に緩めると、
+//   送金が負になるような実装の誤りを見逃す）。端数の配りは、符号を外した絶対値で行い、あとで符号を戻す
+//   （`allocateByShares`・`allocateEqually`の中だけ。負の数に Math.floor や BigInt の割り算を使うと、端数の向きが変わるため）。
 
 export const BASIS_POINTS_TOTAL = 10000;
 
@@ -40,6 +45,18 @@ function assertAmount(value: number, label: string): void {
   }
 }
 
+/** 支出の金額・負担額（マイナスでもよい）。 */
+function assertSignedAmount(value: number, label: string): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new SettlementInputError(`${label} は安全な整数でなければならない: ${value}`);
+  }
+}
+
+/** 符号を戻す。0は、-0 にしない（JSONやD1へ渡す値が、0のまま）。 */
+function withSign(amount: number, negative: boolean): number {
+  return negative && amount !== 0 ? -amount : amount;
+}
+
 function assertUniqueMembers(memberIds: readonly string[], label: string): void {
   if (new Set(memberIds).size !== memberIds.length) {
     throw new SettlementInputError(`${label} に同じメンバーが重複している`);
@@ -50,9 +67,14 @@ function assertUniqueMembers(memberIds: readonly string[], label: string): void 
  * total を割合で分ける（2章「端数」）。
  * 各メンバーを切り捨てで出し、残りを、割合が0より大きいメンバーに固定順で1単位ずつ配る。
  * 合計は必ず total と一致する。戻り値は固定のメンバー順。
+ * total がマイナスのときは、符号を外した絶対値で上の手順を行い、各メンバーの額の符号を戻す（-10円を3人で均等割りなら、
+ * -4・-3・-3。端数を配る順は、プラスと同じ）。
  */
 export function allocateByShares(total: number, shares: readonly MemberShare[]): MemberAmount[] {
-  assertAmount(total, 'total');
+  assertSignedAmount(total, 'total');
+  if (total < 0) {
+    return allocateByShares(-total, shares).map((item) => ({ memberId: item.memberId, amount: withSign(item.amount, true) }));
+  }
   if (shares.length === 0) throw new SettlementInputError('割合が空');
   assertUniqueMembers(
     shares.map((share) => share.memberId),
@@ -84,9 +106,12 @@ export function allocateByShares(total: number, shares: readonly MemberShare[]):
   return result;
 }
 
-/** 対象メンバーで均等に分ける。端数は固定順で1単位ずつ。 */
+/** 対象メンバーで均等に分ける。端数は固定順で1単位ずつ。total がマイナスのときは、絶対値で分けて、符号を戻す。 */
 export function allocateEqually(total: number, memberIds: readonly string[]): MemberAmount[] {
-  assertAmount(total, 'total');
+  assertSignedAmount(total, 'total');
+  if (total < 0) {
+    return allocateEqually(-total, memberIds).map((item) => ({ memberId: item.memberId, amount: withSign(item.amount, true) }));
+  }
   if (memberIds.length === 0) throw new SettlementInputError('対象メンバーが空');
   assertUniqueMembers(memberIds, 'memberIds');
   const ordered = [...memberIds].sort(compareIds);
@@ -104,9 +129,12 @@ export type ExpenseSplit =
   | { method: 'fixed'; amounts: readonly MemberAmount[] }
   | { method: 'single'; memberId: string };
 
-/** 個別設定の支出の、メンバーごとの負担額。合計は amount と一致する。 */
+/**
+ * 個別設定の支出の、メンバーごとの負担額。合計は amount と一致する。amount がマイナスなら、負担額もマイナス（または0）。
+ * 金額指定（fixed）の各行は、amount と同じ符号（または0）でなければならない（符号の混ざった行は、受け付けない）。
+ */
 export function splitExpense(amount: number, split: ExpenseSplit): MemberAmount[] {
-  assertAmount(amount, 'amount');
+  assertSignedAmount(amount, 'amount');
   switch (split.method) {
     case 'equal':
       return allocateEqually(amount, split.memberIds);
@@ -122,7 +150,10 @@ export function splitExpense(amount: number, split: ExpenseSplit): MemberAmount[
       );
       let sum = 0;
       for (const item of split.amounts) {
-        assertAmount(item.amount, 'fixed の金額');
+        assertSignedAmount(item.amount, 'fixed の金額');
+        if (amount < 0 ? item.amount > 0 : item.amount < 0) {
+          throw new SettlementInputError(`fixed の金額の符号が、支出額 ${amount} と合わない: ${item.amount}`);
+        }
         sum += item.amount;
       }
       if (sum !== amount) throw new SettlementInputError(`指定額の合計 ${sum} が支出額 ${amount} と一致しない`);
@@ -142,9 +173,13 @@ export interface CategoryRule {
   cap?: { memberId: string; capMinor: number } | null;
 }
 
-/** 費目の月合計 categoryTotal（category の支出だけ）を、メンバーごとの負担額に分ける。 */
+/**
+ * 費目の月合計 categoryTotal（category の支出だけ）を、メンバーごとの負担額に分ける。
+ * 月合計がマイナス（割引・収入だけの月など）でもよい。上限額つきの費目では、式（`min(合計, 上限額)`）のままなので、
+ * 月合計がマイナスなら、上限額を負担する人が全額を持つ（符号を外して、上限額を使い分ける形にはしない）。
+ */
 export function allocateCategory(categoryTotal: number, rule: CategoryRule): MemberAmount[] {
-  assertAmount(categoryTotal, 'categoryTotal');
+  assertSignedAmount(categoryTotal, 'categoryTotal');
   const cap = rule.cap ?? null;
   if (cap === null) return allocateByShares(categoryTotal, rule.shares);
 
@@ -259,7 +294,7 @@ export function computeMonth(input: MonthInput): MonthResult {
   };
 
   for (const expense of input.expenses) {
-    assertAmount(expense.amountMinor, 'amountMinor');
+    assertSignedAmount(expense.amountMinor, 'amountMinor');
     if (expense.amountMinor === 0) throw new SettlementInputError('支出の金額が0');
     requireMember(expense.payerMemberId, '支払者');
     addTo(paid, expense.payerMemberId, expense.amountMinor);
@@ -271,7 +306,7 @@ export function computeMonth(input: MonthInput): MonthResult {
     let sum = 0;
     for (const item of expense.allocations) {
       requireMember(item.memberId, '個別設定の負担者');
-      assertAmount(item.amount, '個別設定の負担額');
+      assertSignedAmount(item.amount, '個別設定の負担額');
       sum += item.amount;
       addTo(burden, item.memberId, item.amount);
       addTo(burdensOf(expense.categoryId), item.memberId, item.amount);

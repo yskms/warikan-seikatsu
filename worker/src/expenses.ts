@@ -249,6 +249,10 @@ export function buildAllocations(
     // 差額の自動配分はしない（2章「金額指定」）。
     const sum = split.amounts.reduce((acc, item) => acc + item.amount, 0);
     if (sum !== amountMinor) return { ok: false, field: 'split.amounts' };
+    // 各行は、支出の金額と同じ符号（または0）。マイナスの支出に、プラスの行を混ぜない（2章「マイナスの支出」）。
+    if (split.amounts.some((item) => (amountMinor < 0 ? item.amount > 0 : item.amount < 0))) {
+      return { ok: false, field: 'split.amounts' };
+    }
   }
   const shareOf = new Map(
     split.method === 'ratio' ? split.shares.map((share) => [share.memberId, share.basisPoints] as const) : [],
@@ -556,6 +560,12 @@ export async function handleUpdateExpense(
       split_method: patch.split?.method ?? current.split_method,
       updated_at: now,
     };
+    // 編集で、金額の符号は変えられない（プラス↔マイナス）。マイナスの支出を知らない古い版のアプリは、マイナスの支出を
+    // 編集で開くと金額欄が空になり、打ち直した正の金額を送ってくる。それを受けると、黙って符号が反転する。版を見ずに塞ぐため、
+    // 新しい版でも符号は変えられない（間違えたら、削除して登録し直す。docs/backend-design.md 9章「支出API」）。
+    if (patch.amountMinor !== undefined && Math.sign(patch.amountMinor) !== Math.sign(current.amount_minor)) {
+      return { reject: invalidRequest('amountMinor') };
+    }
     const monthChanged = next.target_month !== current.target_month;
     const amountChanged = next.amount_minor !== current.amount_minor;
     // 個別設定の負担額は金額に結びついている。金額が変わるなら、負担の指定もやり直してもらう
@@ -591,6 +601,8 @@ export async function handleUpdateExpense(
     // 支払者・負担の対象の検証。脱退・削除したメンバーが入った既存の支出でも、内容や日付は直せるように、
     // その月に使えるかは「新しく選んだ・負担が増える」メンバーだけ見る（負担を増やせる＝選べる、と同じ扱い。
     // 本人が異議を出せない相手に、負担を寄せ直せないようにする）。登録する月を変えるときは、全員分見直す。
+    // 「増える」は、**絶対値**で比べる（マイナスの支出では、負担額が0以下。符号つきで比べると、使えなくなったメンバーを
+    // 割引から外す（-1500 から 0）のが「増える」になって断られ、割引を増やす（-1500 から -2000）のが素通りする）。
     // グループに居るかは、どのメンバーも必ず見る（他のグループのIDで外部キーに落ちないように）。
     const storedBurden = new Map(stored.map((allocation) => [allocation.memberId, allocation.burdenMinor]));
     const refs: MemberRef[] = [
@@ -606,7 +618,7 @@ export async function handleUpdateExpense(
         const before = storedBurden.get(ref.id);
         refs.push({
           ...ref,
-          checkAvailable: monthChanged || before === undefined || (newBurden.get(ref.id) ?? 0) > before,
+          checkAvailable: monthChanged || before === undefined || Math.abs(newBurden.get(ref.id) ?? 0) > Math.abs(before),
         });
       }
     } else if (monthChanged) {
