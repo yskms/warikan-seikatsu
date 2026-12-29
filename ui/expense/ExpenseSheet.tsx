@@ -391,7 +391,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                     accessibilityState={{ checked: draft.negative, disabled: busyNow || editing !== null }}
                     disabled={busyNow || editing !== null}
                     onPress={() => update((current) => ({ ...current, negative: !current.negative }))}
-                    style={styles.checkRow}
+                    style={[styles.checkRow, editing !== null && styles.checkRowLocked]}
                   >
                     <MaterialCommunityIcons
                       name={draft.negative ? 'checkbox-marked' : 'checkbox-blank-outline'}
@@ -619,6 +619,8 @@ const styles = StyleSheet.create({
   splitBlock: { gap: 12 },
   negativeBlock: { gap: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  // 編集では、プラスとマイナスを変えられない（押せない状態。説明の文が、すぐ下に出る）
+  checkRowLocked: { opacity: 0.5 },
   checkLabel: { fontSize: 16, fontWeight: '600' },
   remove: { marginTop: 8 },
   bottom: { gap: 10, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth },
