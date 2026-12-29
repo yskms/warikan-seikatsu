@@ -98,13 +98,13 @@ Privacy and trust
 The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
 ```
 
-### このバージョンの新機能（1.0.7。146/4000）
+### このバージョンの新機能（1.0.8。130/4000）
 
-日本語の新機能（下の「2.」の1.0.7）と同じ内容。
+日本語の新機能（下の「2.」の1.0.8）と同じ内容。
 
 ```text
-Added Simplified Chinese and Vietnamese. The app appears in either one when it is your device language.
-Added Vietnamese dong (VND) as a currency.
+You can now register an expense as a negative amount.
+For a discount, refund or income, turn on "Make it negative" when you add it.
 ```
 
 ### キーワード（100/100）
@@ -164,13 +164,13 @@ couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spou
 銀行口座やクレジットカードとの連携、レシートの読み取りはありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。
 ```
 
-### このバージョンの新機能（1.0.7。71/4000）
+### このバージョンの新機能（1.0.8。68/4000）
 
-**この欄は、その版で変わったことだけを書く。** この版（中国語・ベトナム語への対応と、ベトナムドンの追加）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（**名前を出さない方針ではない**。説明文・プロモーション用テキスト・1枚目のスクリーンショットは、Androidの名前入り〔B〕で通って公開されている。連携に関わる変更を入れる版では、この欄にも名前を書いてよい。ただし、この欄に名前を書いた文は、まだ審査に出していない）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。**日本にいて、端末の言語を中国語・ベトナム語にしている人は、更新で画面がその言語になる**（利用者の判断で、よい。2026-12-23）。**ボタンの文字が長いときの表示を直した変更（ベトナム語の「Đánh dấu đã thanh toán」など）は、日本語の画面では見た目が変わらないので、書かない。**
+**この欄は、その版で変わったことだけを書く。** この版（マイナスの支出の登録）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（名前を出さない方針ではない。上の1.0.7までの欄と同じ扱い）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。Worker・migration 0010は、先に本番へ出した（2026-12-29）。古いWorkerは、マイナスの金額を400で断るので、Workerが先。
 
 ```text
-中国語（簡体字）とベトナム語に対応しました。端末の言語が、そのどちらかのときは、その言語で表示されます。
-通貨に、ベトナムドンを追加しました。
+支出を、マイナスの金額で登録できるようになりました。
+割引・払い戻し・収入があったときは、「マイナスにする」をオンにして登録してください。
 ```
 
 ### キーワード（55/100）
@@ -253,13 +253,13 @@ Quyền riêng tư và sự tin cậy
 Ứng dụng không kết nối với tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân, mà được thiết kế riêng để quản lý các khoản chi bạn chia sẻ với người khác.
 ```
 
-### このバージョンの新機能（1.0.7。138/4000）
+### このバージョンの新機能（1.0.8。124/4000）
 
-最初に載せる版（1.0.7）の文。日本語・英語の新機能（上の「2.」「2E」の1.0.7）の、この言語での言い方（この言語を足す版なので、書くのは、この言語への対応と、ベトナムドンだけ）。
+1.0.8 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.8）の、この言語での言い方。
 
 ```text
-Ứng dụng đã có tiếng Việt, hiển thị khi ngôn ngữ của thiết bị là tiếng Việt.
-Đã thêm Đồng Việt Nam (VND) vào các loại tiền tệ có thể chọn.
+Giờ đây bạn có thể ghi khoản chi với số tiền âm.
+Khi có giảm giá, hoàn tiền hoặc thu nhập, hãy bật "Đặt thành số âm" khi ghi.
 ```
 
 ### キーワード（98/100）
@@ -334,13 +334,13 @@ Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比
 App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
 ```
 
-### このバージョンの新機能（1.0.7。51/4000）
+### このバージョンの新機能（1.0.8。40/4000）
 
-最初に載せる版（1.0.7）の文。日本語・英語の新機能（上の「2.」「2E」の1.0.7）の、この言語での言い方（この言語を足す版なので、書くのは、この言語への対応と、ベトナムドンだけ）。
+1.0.8 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.8）の、この言語での言い方。
 
 ```text
-现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
-新增越南盾（VND）作为可选货币。
+现在可以用负数金额登记支出。
+遇到折扣、退款或收入时，登记时打开“设为负数”即可。
 ```
 
 ### キーワード（49/100）
@@ -469,6 +469,28 @@ App Store Connect の、版のページの「このバージョンの新機能�
 ```
 The app is now available in English. It appears in English when your device language is English.
 On Japanese devices, it still appears in Japanese.
+```
+
+- **1.0.7**（2026-12-24に審査を通って公開された。中国語〔簡体字〕・ベトナム語・ベトナムドンが入る版）: 各言語の版のページに入れた文（日本語・英語・ベトナム語・中国語の順）。
+
+```
+中国語（簡体字）とベトナム語に対応しました。端末の言語が、そのどちらかのときは、その言語で表示されます。
+通貨に、ベトナムドンを追加しました。
+```
+
+```
+Added Simplified Chinese and Vietnamese. The app appears in either one when it is your device language.
+Added Vietnamese dong (VND) as a currency.
+```
+
+```
+Ứng dụng đã có tiếng Việt, hiển thị khi ngôn ngữ của thiết bị là tiếng Việt.
+Đã thêm Đồng Việt Nam (VND) vào các loại tiền tệ có thể chọn.
+```
+
+```
+现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
+新增越南盾（VND）作为可选货币。
 ```
 
 ### 2.3.10の再挑戦（1.0.1・1.0.2）
