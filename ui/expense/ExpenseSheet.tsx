@@ -522,6 +522,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       minorUnit={ctx.minorUnit}
                       keypadTarget={keypad}
                       disabled={busyNow}
+                      negative={draft.negative}
                       onChange={(split) => update((current) => ({ ...current, split }))}
                       onKeypadTarget={setKeypad}
                     />
