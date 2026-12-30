@@ -98,13 +98,13 @@ Privacy and trust
 The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
 ```
 
-### このバージョンの新機能（1.0.8。130/4000）
+### このバージョンの新機能（1.0.9。135/4000）
 
-日本語の新機能（下の「2.」の1.0.8）と同じ内容。
+日本語の新機能（下の「2.」の1.0.9）と同じ内容。
 
 ```text
-You can now register an expense as a negative amount.
-For a discount, refund or income, turn on "Make it negative" when you add it.
+To enter a negative amount (discount, refund or income), just press "−" first on the keypad.
+Fixed the keyboard and keypad overlapping.
 ```
 
 ### キーワード（100/100）
@@ -164,13 +164,13 @@ couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spou
 銀行口座やクレジットカードとの連携、レシートの読み取りはありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。
 ```
 
-### このバージョンの新機能（1.0.8。68/4000）
+### このバージョンの新機能（1.0.9。76/4000）
 
-**この欄は、その版で変わったことだけを書く。** この版（マイナスの支出の登録）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（名前を出さない方針ではない。上の1.0.7までの欄と同じ扱い）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。Worker・migration 0010は、先に本番へ出した（2026-12-29）。古いWorkerは、マイナスの金額を400で断るので、Workerが先。
+**この欄は、その版で変わったことだけを書く。** この版（マイナスの打ち方の直しと、不具合の修正）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（名前を出さない方針ではない。上の1.0.7までの欄と同じ扱い）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。Workerは、先に本番へ出した（2026-12-30。編集でプラスとマイナスを打ち直せるようにした分）。
 
 ```text
-支出を、マイナスの金額で登録できるようになりました。
-割引・払い戻し・収入があったときは、「マイナスにする」をオンにして登録してください。
+マイナスの金額（割引・払い戻し・収入）は、電卓の「−」からそのまま打てるようになりました。
+内容の入力中に、キーボードと電卓が重なる不具合を直しました。
 ```
 
 ### キーワード（55/100）
@@ -253,13 +253,13 @@ Quyền riêng tư và sự tin cậy
 Ứng dụng không kết nối với tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân, mà được thiết kế riêng để quản lý các khoản chi bạn chia sẻ với người khác.
 ```
 
-### このバージョンの新機能（1.0.8。124/4000）
+### このバージョンの新機能（1.0.9。104/4000）
 
-1.0.8 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.8）の、この言語での言い方。
+1.0.9 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.9）の、この言語での言い方。
 
 ```text
-Giờ đây bạn có thể ghi khoản chi với số tiền âm.
-Khi có giảm giá, hoàn tiền hoặc thu nhập, hãy bật "Đặt thành số âm" khi ghi.
+Để nhập số tiền âm, chỉ cần bấm "−" trước trên bàn phím số.
+Đã sửa lỗi hai bàn phím hiện chồng lên nhau.
 ```
 
 ### キーワード（98/100）
@@ -334,13 +334,13 @@ Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比
 App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
 ```
 
-### このバージョンの新機能（1.0.8。40/4000）
+### このバージョンの新機能（1.0.9。47/4000）
 
-1.0.8 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.8）の、この言語での言い方。
+1.0.9 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.9）の、この言語での言い方。
 
 ```text
-现在可以用负数金额登记支出。
-遇到折扣、退款或收入时，登记时打开“设为负数”即可。
+负数金额（折扣、退款、收入）现在可以先按“−”直接输入。
+修复了键盘与金额键盘重叠显示的问题。
 ```
 
 ### キーワード（49/100）
@@ -491,6 +491,28 @@ Added Vietnamese dong (VND) as a currency.
 ```
 现在支持简体中文。设备语言为简体中文时，App 会以简体中文显示。
 新增越南盾（VND）作为可选货币。
+```
+
+- **1.0.8**（2026-12-29に審査へ提出し、2026-12-30までに公開された。マイナスの支出が入る版）: 各言語の版のページに入れた文（日本語・英語・ベトナム語・中国語の順）。
+
+```
+支出を、マイナスの金額で登録できるようになりました。
+割引・払い戻し・収入があったときは、「マイナスにする」をオンにして登録してください。
+```
+
+```
+You can now register an expense as a negative amount.
+For a discount, refund or income, turn on "Make it negative" when you add it.
+```
+
+```
+Giờ đây bạn có thể ghi khoản chi với số tiền âm.
+Khi có giảm giá, hoàn tiền hoặc thu nhập, hãy bật "Đặt thành số âm" khi ghi.
+```
+
+```
+现在可以用负数金额登记支出。
+遇到折扣、退款或收入时，登记时打开“设为负数”即可。
 ```
 
 ### 2.3.10の再挑戦（1.0.1・1.0.2）

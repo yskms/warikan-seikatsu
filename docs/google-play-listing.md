@@ -7,30 +7,30 @@ Play Consoleへ貼る順に並べてある。各ブロックの中身だけを�
 - 詳しい説明は、App Store の概要と同じ文で、**機種の行だけPlay用**（Apple側の制約〔2.3.10〕はPlayには及ばない。一番のアピールポイント）。
 - ストア共通の設定（カテゴリ・URL・提供する国）は [store-listing.md](store-listing.md) の1章、スクリーンショット・グラフィックは同4章。App Store は [ios-app-store-listing.md](ios-app-store-listing.md)。理由・経緯・申告の記録は、このファイルの下の「履歴・設定の記録」。
 
-## 1. リリースノート（1.0.8、versionCode 13）
+## 1. リリースノート（1.0.9、versionCode 14）
 
-リリースの作成画面の「リリースノート」欄（上限500）。言語タグつきで貼る（416字）。**並びは、Play Console の欄の並び（en-US、ja-JP、vi、zh-CN）に合わせている。**欄に最初からタグが入っているときは、そのタグに合わせる。タグが無い欄なら、タグを外して中身だけを貼る。iOSの「このバージョンの新機能」と同じ文。**中国語（`zh-CN`）・ベトナム語（`vi`）のタグは、下の「2Z」「2V」の掲載を、Play Consoleに足したあとに入れる**（言語を足す前は、その言語のタグを受け付けないことがある。**未確認**）。versionCode は、ビルドの結果で確かめる（EASのリモートの値。1.0.7は12）。
+リリースの作成画面の「リリースノート」欄（上限500）。言語タグつきで貼る（427字）。**並びは、Play Console の欄の並び（en-US、ja-JP、vi、zh-CN）に合わせている。**欄に最初からタグが入っているときは、そのタグに合わせる。タグが無い欄なら、タグを外して中身だけを貼る。iOSの「このバージョンの新機能」と同じ文。**中国語（`zh-CN`）・ベトナム語（`vi`）のタグは、下の「2Z」「2V」の掲載を、Play Consoleに足したあとに入れる**（言語を足す前は、その言語のタグを受け付けないことがある。**未確認**）。versionCode は、ビルドの結果で確かめる（EASのリモートの値。1.0.8は13）。
 
 ```text
 <en-US>
-You can now register an expense as a negative amount.
-For a discount, refund or income, turn on "Make it negative" when you add it.
+To enter a negative amount (discount, refund or income), just press "−" first on the keypad.
+Fixed the keyboard and keypad overlapping.
 </en-US>
 <ja-JP>
-支出を、マイナスの金額で登録できるようになりました。
-割引・払い戻し・収入があったときは、「マイナスにする」をオンにして登録してください。
+マイナスの金額（割引・払い戻し・収入）は、電卓の「−」からそのまま打てるようになりました。
+内容の入力中に、キーボードと電卓が重なる不具合を直しました。
 </ja-JP>
 <vi>
-Giờ đây bạn có thể ghi khoản chi với số tiền âm.
-Khi có giảm giá, hoàn tiền hoặc thu nhập, hãy bật "Đặt thành số âm" khi ghi.
+Để nhập số tiền âm, chỉ cần bấm "−" trước trên bàn phím số.
+Đã sửa lỗi hai bàn phím hiện chồng lên nhau.
 </vi>
 <zh-CN>
-现在可以用负数金额登记支出。
-遇到折扣、退款或收入时，登记时打开“设为负数”即可。
+负数金额（折扣、退款、收入）现在可以先按“−”直接输入。
+修复了键盘与金额键盘重叠显示的问题。
 </zh-CN>
 ```
 
-字数は、4つのタグを合わせて、500以内（タグ込みで416字）。
+字数は、4つのタグを合わせて、500以内（タグ込みで427字）。
 
 ## 2E. 英語の掲載情報（English, en-US。2026-12-22に作成。2026-12-23に公開）
 
@@ -309,7 +309,7 @@ Play Console → アプリを選ぶ → 「テストとリリース」→「本�
 
 - **リリースノート（1.0.0）**: `初回リリース。`
 - **リリースノート（1.0.1）**: `アプリの版を1.0.1に更新しました。機能の変更はありません。`（**使わなかった案**。Androidの1.0.1は、動作が1.0.0と同じで、出さずに見送った〔2026-12-03。WBS 6.5〕。次にAndroidを出すときの、書き方の参考。2026-12-03。Androidの1.0.1〔versionCode 5〕は、1.0.0〔versionCode 3〕から、コードの変更が無い。参加の入口〔招待URLの貼り付け〕は、versionCode 3 から入っているので、iOSの1.0.1の「新機能」〔[ios-app-store-listing.md](ios-app-store-listing.md)〕をそのまま使わない。2026-12-03 に入れた、招待URLの案内ページの、ストアへのインストールボタンと、「アプリで開く」が効かなかったときの案内は、Worker側〔`worker/public/`〕の変更で、本番に出ている。アプリの版とは関係なく、ストアの更新にも入らないので、書かない）
-- 1.0.2・1.0.3・1.0.4・1.0.5・1.0.6・1.0.7: iOSの「このバージョンの新機能」と同じ文（文面は [ios-app-store-listing.md](ios-app-store-listing.md) の「過去の新機能」。1.0.8は、上の貼り付け用のブロック）。**1.0.2のぶんは、Playに実際に入れた文を記録していない**。
+- 1.0.2・1.0.3・1.0.4・1.0.5・1.0.6・1.0.7・1.0.8: iOSの「このバージョンの新機能」と同じ文（文面は [ios-app-store-listing.md](ios-app-store-listing.md) の「過去の新機能」。1.0.9は、上の貼り付け用のブロック）。**1.0.2のぶんは、Playに実際に入れた文を記録していない**。
 
 ### アプリのコンテンツの申告
 
