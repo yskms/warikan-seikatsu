@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CURRENCIES } from '../domain/group.ts';
-import { currencySymbol, formatEnteredMoney, formatMoney, formatSignedMoney } from './money.ts';
+import { currencySymbol, formatMoney, formatSignedMoney } from './money.ts';
 
 describe('formatMoney', () => {
   it('小数のない通貨は、3桁区切り', () => {
@@ -25,8 +25,8 @@ describe('formatMoney', () => {
   });
 
   it('負の金額は、先頭に - を付ける', () => {
-    assert.equal(formatMoney(-3000, 'JPY', 0), '-¥3,000');
-    assert.equal(formatMoney(-5, 'USD', 2), '-$0.05');
+    assert.equal(formatMoney(-3000, 'JPY', 0), '¥\u22123,000');
+    assert.equal(formatMoney(-5, 'USD', 2), '$\u22120.05');
   });
 
   it('選べる通貨は、すべて記号つきで出せる', () => {
@@ -53,21 +53,10 @@ describe('formatMoney', () => {
   });
 });
 
-describe('formatEnteredMoney', () => {
-  it('マイナスは、記号の後ろに「−」を置く（金額欄と同じ並び）。0以上と壊れた値は、formatMoney と同じ', () => {
-    assert.equal(formatEnteredMoney(-3000, 'JPY', 0), '¥\u22123,000');
-    assert.equal(formatEnteredMoney(-1234, 'USD', 2), '$\u221212.34');
-    assert.equal(formatEnteredMoney(-5, 'XYZ', 0), 'XYZ \u22125');
-    assert.equal(formatEnteredMoney(3000, 'JPY', 0), '¥3,000');
-    assert.equal(formatEnteredMoney(0, 'JPY', 0), '¥0');
-    assert.equal(formatEnteredMoney(Number.NaN, 'JPY', 0), '-');
-  });
-});
-
 describe('formatSignedMoney', () => {
   it('正は +、負は -、0は符号なし', () => {
-    assert.equal(formatSignedMoney(3000, 'JPY', 0), '+¥3,000');
-    assert.equal(formatSignedMoney(-3000, 'JPY', 0), '-¥3,000');
+    assert.equal(formatSignedMoney(3000, 'JPY', 0), '¥+3,000');
+    assert.equal(formatSignedMoney(-3000, 'JPY', 0), '¥\u22123,000');
     assert.equal(formatSignedMoney(0, 'JPY', 0), '¥0');
   });
 });

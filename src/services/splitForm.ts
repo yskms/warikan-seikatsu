@@ -6,7 +6,7 @@
 // 負担の対象に選べるメンバー（月による）は、呼び出し側が決めて、IDの並びで渡す。
 import { evaluateExpression, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState } from './amountExpression.ts';
 import { t } from '../i18n/index.ts';
-import { formatEnteredMoney, formatSignedMoney } from './money.ts';
+import { formatMoney, formatSignedMoney } from './money.ts';
 import type { SplitRequest } from '../domain/expense.ts';
 
 const BASIS_POINTS_TOTAL = 10000;
@@ -138,7 +138,7 @@ export function checkSplitDraft(
   amount: AmountState,
   currency: { currencyCode: string; minorUnit: number },
 ): SplitCheck {
-  const money = (value: number) => formatEnteredMoney(value, currency.currencyCode, currency.minorUnit);
+  const money = (value: number) => formatMoney(value, currency.currencyCode, currency.minorUnit);
   switch (split.method) {
     case 'ratio': {
       let total = 0;

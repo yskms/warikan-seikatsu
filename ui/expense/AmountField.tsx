@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formats, t } from '../../src/i18n/index.ts';
 import { amountState, formatExpression } from '../../src/services/amountExpression.ts';
-import { currencySymbol, formatEnteredMoney, formatMoney } from '../../src/services/money.ts';
+import { currencySymbol, formatMoney } from '../../src/services/money.ts';
 import { useColors } from '../useColors.ts';
 
 interface AmountFieldProps {
@@ -41,7 +41,7 @@ export function AmountField({
   const state = amountState(expression, minorUnit, { allowNegative });
   const shown = expression === '' ? placeholder : formatExpression(expression);
   const result =
-    state.kind === 'ok' && state.calculation ? `= ${formatEnteredMoney(state.minor, currencyCode, minorUnit)}` : null;
+    state.kind === 'ok' && state.calculation ? `= ${formatMoney(state.minor, currencyCode, minorUnit)}` : null;
   // 読み上げ: 「-」は記号として読まれる（「ハイフン」など）ので、「マイナス」と言葉にする
   const spokenMoney = (minor: number) => {
     const money = formatMoney(Math.abs(minor), currencyCode, minorUnit);

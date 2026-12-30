@@ -449,11 +449,11 @@ describe('内訳', () => {
       name: 'あなた',
       paidText: '¥10,000',
       burdenText: '¥7,000',
-      differenceText: '+¥3,000',
-      carriedInText: '+¥500',
+      differenceText: '¥+3,000',
+      carriedInText: '¥+500',
     });
-    assert.equal(breakdown.members[1]?.differenceText, '-¥3,000');
-    assert.equal(breakdown.members[1]?.carriedInText, '-¥500');
+    assert.equal(breakdown.members[1]?.differenceText, '¥\u22123,000');
+    assert.equal(breakdown.members[1]?.carriedInText, '¥\u2212500');
     assert.equal(breakdown.categories[0]?.name, '食費');
     assert.equal(breakdown.categories[0]?.totalText, '¥14,000');
     assert.deepEqual(breakdown.categories[0]?.burdens.map((b) => [b.name, b.burdenText]), [['あなた', '¥7,000'], ['彼女', '¥7,000']]);

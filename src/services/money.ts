@@ -20,40 +20,29 @@ function groupDigits(value: number): string {
 }
 
 /**
- * 金額の表示（`¥128,450`、`$12.34`）。負の金額は先頭に `-`。安全整数でない値は、丸めずに `-` にする
- * （壊れた値を、もっともらしい金額に見せない）。
+ * 金額の表示（`¥128,450`、`$12.34`）。**負の金額は、記号の後ろに「−」**（`¥−3,000`。支出の金額欄で打ったときの並び。どの画面も
+ * これにそろえる）。安全整数でない値は、丸めずに `-` にする（壊れた値を、もっともらしい金額に見せない）。
  */
 export function formatMoney(amountMinor: number, currencyCode: string, minorUnit: number): string {
   if (!Number.isSafeInteger(amountMinor) || !Number.isInteger(minorUnit) || minorUnit < 0 || minorUnit > 6) return '-';
-  const sign = amountMinor < 0 ? '-' : '';
+  const sign = amountMinor < 0 ? '\u2212' : '';
   const abs = Math.abs(amountMinor);
   const unit = 10 ** minorUnit;
   let text = groupDigits(Math.floor(abs / unit));
   if (minorUnit > 0) text += `.${String(abs % unit).padStart(minorUnit, '0')}`;
-  // 自分のキーだけを引く（`toString` のような継承されたプロパティ名で、記号以外の値を返さない）
-  const symbol = Object.hasOwn(SYMBOLS, currencyCode) ? SYMBOLS[currencyCode] : undefined;
-  return `${sign}${symbol ?? `${currencyCode} `}${text}`;
+  return `${currencySymbol(currencyCode)}${sign}${text}`;
 }
 
 /** 通貨の記号（`¥`、`$`）。知らない通貨は、コードに空白を添えたもの（`XYZ `。金額の前に付けて使う）。 */
 export function currencySymbol(currencyCode: string): string {
-  // 自分のキーだけを引く（`formatMoney` と同じ）
+  // 自分のキーだけを引く（`toString` のような継承されたプロパティ名で、記号以外の値を返さない）
   return Object.hasOwn(SYMBOLS, currencyCode) ? SYMBOLS[currencyCode]! : `${currencyCode} `;
 }
 
-/**
- * 支出のシートの中で、打った金額を見せるときの形。マイナスは、金額欄の打ち方（`¥ −3,000`）にそろえて、記号の後ろに「−」を置く
- * （`¥−3,000`）。ホームの一覧などは、`formatMoney`（`-¥3,000`）のまま。0以上は `formatMoney` と同じ。
- */
-export function formatEnteredMoney(amountMinor: number, currencyCode: string, minorUnit: number): string {
-  const text = formatMoney(Math.abs(amountMinor), currencyCode, minorUnit);
-  if (amountMinor >= 0 || text === '-') return text;
-  const symbol = currencySymbol(currencyCode);
-  return `${symbol}\u2212${text.slice(symbol.length)}`;
-}
-
-/** 差額など、向きを見せたい金額（`+¥3,000`、`-¥3,000`。0は符号なし）。 */
+/** 差額など、向きを見せたい金額（`¥+3,000`、`¥−3,000`。0は符号なし）。符号の位置は `formatMoney` と同じ。 */
 export function formatSignedMoney(amountMinor: number, currencyCode: string, minorUnit: number): string {
   const text = formatMoney(amountMinor, currencyCode, minorUnit);
-  return amountMinor > 0 ? `+${text}` : text;
+  if (!(amountMinor > 0) || text === '-') return text;
+  const symbol = currencySymbol(currencyCode);
+  return `${symbol}+${text.slice(symbol.length)}`;
 }

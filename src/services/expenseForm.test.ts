@@ -438,8 +438,8 @@ describe('checkDraft', () => {
       assert.equal(fixed({ m1: '1000', m2: '200' }).canSave, true);
       // 式も使える。空は0
       assert.equal(fixed({ m1: '1000+200' }).canSave, true);
-      assert.equal(fixed({ m1: '1000', m2: '100' }).blocker, '合計が¥1,200になるように入力してください（差 -¥100）。');
-      assert.equal(fixed({ m1: '1000', m2: '300' }).blocker, '合計が¥1,200になるように入力してください（差 +¥100）。');
+      assert.equal(fixed({ m1: '1000', m2: '100' }).blocker, '合計が¥1,200になるように入力してください（差 ¥\u2212100）。');
+      assert.equal(fixed({ m1: '1000', m2: '300' }).blocker, '合計が¥1,200になるように入力してください（差 ¥+100）。');
       assert.equal(fixed({ m1: '5/0' }).blocker, '金額を読み取れません。入力し直してください。');
       assert.equal(fixed({ m1: '100-300' }).blocker, '内訳は、0以上の金額にしてください。');
       assert.equal(fixed({ m1: '1200' }, '').blocker, '先に、上の金額を入力してください。');
@@ -829,7 +829,7 @@ describe('マイナスの支出', () => {
     for (const amount of ['-3000', '1000-4000', '-1000-2000']) {
       const d = draft(ctx, { amount });
       assert.equal(buildCreateRequest(d, ctx, ID)?.amountMinor, -3000, amount);
-      // 保存ボタンは、金額欄と同じ並び（`¥−3,000`。`-¥3,000` にしない）
+      // マイナスは、記号の後ろ（`¥−3,000`。金額欄と同じ並び）
       assert.ok(checkDraft(d, ctx).saveLabel.includes('¥\u22123,000'), checkDraft(d, ctx).saveLabel);
     }
   });

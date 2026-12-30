@@ -11,7 +11,7 @@ import { amountState, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState }
 import { isRealDate, monthIndex, monthOfDate, todayIn } from './calendar.ts';
 import { t } from '../i18n/index.ts';
 import { formatMonthShort } from './dateFormat.ts';
-import { formatEnteredMoney, formatMoney } from './money.ts';
+import { formatMoney } from './money.ts';
 import {
   blankSplitDraft,
   buildSplitRequest,
@@ -325,7 +325,7 @@ export function checkDraft(draft: ExpenseDraft, ctx: ExpenseFormContext): FormCh
   const split = draft.split === null ? null : checkSplit(draft.split, ctx, month, amount);
   const saveLabel =
     amount.kind === 'ok'
-      ? t('form.saveWithAmount', { amount: formatEnteredMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
+      ? t('form.saveWithAmount', { amount: formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
       : t('form.save');
 
   let blocker: string | null = amountBlocker(amount, ctx);
