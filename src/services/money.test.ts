@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { CURRENCIES } from '../domain/group.ts';
-import { currencySymbol, formatMoney, formatSignedMoney } from './money.ts';
+import { currencySymbol, formatEnteredMoney, formatMoney, formatSignedMoney } from './money.ts';
 
 describe('formatMoney', () => {
   it('小数のない通貨は、3桁区切り', () => {
@@ -50,6 +50,17 @@ describe('formatMoney', () => {
     assert.equal(formatMoney(Number.MAX_SAFE_INTEGER + 2, 'JPY', 0), '-');
     assert.equal(formatMoney(100, 'JPY', -1), '-');
     assert.equal(formatMoney(100, 'JPY', 1.5), '-');
+  });
+});
+
+describe('formatEnteredMoney', () => {
+  it('マイナスは、記号の後ろに「−」を置く（金額欄と同じ並び）。0以上と壊れた値は、formatMoney と同じ', () => {
+    assert.equal(formatEnteredMoney(-3000, 'JPY', 0), '¥\u22123,000');
+    assert.equal(formatEnteredMoney(-1234, 'USD', 2), '$\u221212.34');
+    assert.equal(formatEnteredMoney(-5, 'XYZ', 0), 'XYZ \u22125');
+    assert.equal(formatEnteredMoney(3000, 'JPY', 0), '¥3,000');
+    assert.equal(formatEnteredMoney(0, 'JPY', 0), '¥0');
+    assert.equal(formatEnteredMoney(Number.NaN, 'JPY', 0), '-');
   });
 });
 

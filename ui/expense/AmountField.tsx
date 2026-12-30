@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formats, t } from '../../src/i18n/index.ts';
 import { amountState, formatExpression } from '../../src/services/amountExpression.ts';
-import { currencySymbol, formatMoney } from '../../src/services/money.ts';
+import { currencySymbol, formatEnteredMoney, formatMoney } from '../../src/services/money.ts';
 import { useColors } from '../useColors.ts';
 
 interface AmountFieldProps {
@@ -22,6 +22,8 @@ interface AmountFieldProps {
   compact?: boolean;
   /** 式が空のとき */
   placeholder?: string;
+  /** マイナスを打てる欄（支出）。計算の結果がマイナスでも出す。固定費は渡さない（保存できない結果を、通りそうに見せない） */
+  allowNegative?: boolean;
 }
 
 export function AmountField({
@@ -33,13 +35,13 @@ export function AmountField({
   label,
   compact = false,
   placeholder = '0',
+  allowNegative = false,
 }: AmountFieldProps) {
   const colors = useColors();
-  // 表示するだけなので、マイナスの結果も出す（保存できるかは、シートが決める）
-  const state = amountState(expression, minorUnit, { allowNegative: true });
+  const state = amountState(expression, minorUnit, { allowNegative });
   const shown = expression === '' ? placeholder : formatExpression(expression);
   const result =
-    state.kind === 'ok' && state.calculation ? `= ${formatMoney(state.minor, currencyCode, minorUnit)}` : null;
+    state.kind === 'ok' && state.calculation ? `= ${formatEnteredMoney(state.minor, currencyCode, minorUnit)}` : null;
   // 読み上げ: 「-」は記号として読まれる（「ハイフン」など）ので、「マイナス」と言葉にする
   const spokenMoney = (minor: number) => {
     const money = formatMoney(Math.abs(minor), currencyCode, minorUnit);

@@ -1411,7 +1411,7 @@ describe('支出のAPI', () => {
       assert.deepEqual((await allocationRows(id)).map((row) => row.burden_minor), [-500, -500]);
     });
 
-    it('編集: 削除したメンバーが入った支出は、プラス・マイナスを変えられない（絶対値が同じでも、払う向きが逆になる）', async () => {
+    it('編集: 削除したメンバーが支払者か負担に入ったままでは、プラス・マイナスを変えられない（絶対値が同じでも、払う向きが逆になる）', async () => {
       const f = await createFixture();
       const byCategory = await register(f, { amountMinor: -1000, payerMemberId: f.bob.memberId });
       const custom = await register(f, {
@@ -1435,6 +1435,10 @@ describe('支出のAPI', () => {
       );
       assert.equal((await expenseRow(byCategory))!.amount_minor, -1000);
       assert.equal((await expenseRow(custom))!.amount_minor, -1000);
+      // そのメンバーを、支払者と負担から外せば、変えられる
+      assert.equal((await update(f.alice, byCategory, { amountMinor: 1000, payerMemberId: f.alice.memberId })).status, 200);
+      const removed = await update(f.alice, custom, { amountMinor: 1000, split: { method: 'single', memberId: f.alice.memberId } });
+      assert.equal(removed.status, 200);
     });
 
     it('編集: 個別設定のマイナスの支出の金額を変えるときは、負担の指定も要る。一緒に送れば、マイナスの負担額に置き換わる', async () => {

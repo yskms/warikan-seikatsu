@@ -11,7 +11,7 @@ import { amountState, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState }
 import { isRealDate, monthIndex, monthOfDate, todayIn } from './calendar.ts';
 import { t } from '../i18n/index.ts';
 import { formatMonthShort } from './dateFormat.ts';
-import { formatMoney } from './money.ts';
+import { formatEnteredMoney, formatMoney } from './money.ts';
 import {
   blankSplitDraft,
   buildSplitRequest,
@@ -325,7 +325,7 @@ export function checkDraft(draft: ExpenseDraft, ctx: ExpenseFormContext): FormCh
   const split = draft.split === null ? null : checkSplit(draft.split, ctx, month, amount);
   const saveLabel =
     amount.kind === 'ok'
-      ? t('form.saveWithAmount', { amount: formatMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
+      ? t('form.saveWithAmount', { amount: formatEnteredMoney(amount.minor, ctx.currencyCode, ctx.minorUnit) })
       : t('form.save');
 
   let blocker: string | null = amountBlocker(amount, ctx);
@@ -367,7 +367,8 @@ function originalSplitMemberIds(draft: ExpenseDraft, ctx: ExpenseFormContext): R
 
 /** 負担の指定（`buildSplitRequest`）。元の負担にいたメンバーは、0%・0円でも行を残す（`originalSplitMemberIds`）。 */
 function buildSplit(draft: ExpenseDraft, ctx: ExpenseFormContext, month: string | null): SplitRequest | null {
-  return buildSplitRequest(draft.split, memberIdsFor(ctx, month), ctx.minorUnit, originalSplitMemberIds(draft, ctx));
+  const options = { allowNegative: true };
+  return buildSplitRequest(draft.split, memberIdsFor(ctx, month), ctx.minorUnit, originalSplitMemberIds(draft, ctx), options);
 }
 
 /** 送る負担に入るメンバーのID（費目の割合・検査に通らない入力は空）。保存が断られたとき、文言を決めるために使う。 */

@@ -375,6 +375,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
               <AmountField
                 label={t('expenseUi.amount')}
                 expression={draft.amount}
+                allowNegative
                 currencyCode={ctx.currencyCode}
                 minorUnit={ctx.minorUnit}
                 active={keypad?.kind === 'amount'}
@@ -499,6 +500,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       minorUnit={ctx.minorUnit}
                       keypadTarget={keypad}
                       disabled={busyNow}
+                      allowNegative
                       onChange={(split) => update((current) => ({ ...current, split }))}
                       onKeypadTarget={openKeypad}
                     />

@@ -34,6 +34,8 @@ interface SplitEditorProps {
   minorUnit: number;
   keypadTarget: KeypadTarget;
   disabled: boolean;
+  /** 金額指定の各行で、マイナスを打てる（支出だけ。`AmountField` の `allowNegative`） */
+  allowNegative?: boolean;
   onChange(split: SplitDraft): void;
   onKeypadTarget(target: KeypadTarget): void;
 }
@@ -45,6 +47,7 @@ export function SplitEditor({
   minorUnit,
   keypadTarget,
   disabled,
+  allowNegative,
   onChange,
   onKeypadTarget,
 }: SplitEditorProps) {
@@ -142,6 +145,7 @@ export function SplitEditor({
                 expression={split.amounts[member.id] ?? ''}
                 currencyCode={currencyCode}
                 minorUnit={minorUnit}
+                allowNegative={allowNegative}
                 active={keypadTarget?.kind === 'member' && keypadTarget.memberId === member.id}
                 onPress={disabled ? undefined : () => onKeypadTarget({ kind: 'member', memberId: member.id })}
               />

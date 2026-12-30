@@ -6,7 +6,7 @@
 // 負担の対象に選べるメンバー（月による）は、呼び出し側が決めて、IDの並びで渡す。
 import { evaluateExpression, expressionFromAmount, MAX_AMOUNT_MINOR, type AmountState } from './amountExpression.ts';
 import { t } from '../i18n/index.ts';
-import { formatMoney, formatSignedMoney } from './money.ts';
+import { formatEnteredMoney, formatSignedMoney } from './money.ts';
 import type { SplitRequest } from '../domain/expense.ts';
 
 const BASIS_POINTS_TOTAL = 10000;
@@ -138,7 +138,7 @@ export function checkSplitDraft(
   amount: AmountState,
   currency: { currencyCode: string; minorUnit: number },
 ): SplitCheck {
-  const money = (value: number) => formatMoney(value, currency.currencyCode, currency.minorUnit);
+  const money = (value: number) => formatEnteredMoney(value, currency.currencyCode, currency.minorUnit);
   switch (split.method) {
     case 'ratio': {
       let total = 0;
@@ -197,12 +197,14 @@ export function checkSplitDraft(
  * 割合・金額指定で、0%・0円のメンバーは送らない（`kept` に入れたメンバーを除く）: 0の行は、負担額が無いのに行が増え、あとで
  * 脱退の確定が、負担に関わっているとみなす（`worker/src/closedMonth.ts` の `markLeftStatement`）。送らなくても、負担は同じ。
  * `kept` は、もともと負担にいたメンバー（変えていない負担を、変えたことにしない）。
+ * 金額指定のマイナスの行は、`allowNegative`（支出）だけが送る。指定しない固定費では `null`（固定費にマイナスを通さない）。
  */
 export function buildSplitRequest(
   split: SplitDraft | null,
   memberIds: readonly string[],
   minorUnit: number,
   kept: ReadonlySet<string> = new Set(),
+  { allowNegative = false }: { allowNegative?: boolean } = {},
 ): SplitRequest | null {
   if (split === null) return { method: 'category' };
   switch (split.method) {
@@ -229,6 +231,7 @@ export function buildSplitRequest(
         const result = evaluateExpression(split.amounts[memberId] ?? '', minorUnit);
         if (result.kind === 'invalid') return null;
         const minor = result.kind === 'value' ? result.minor : 0;
+        if (minor < 0 && !allowNegative) return null;
         if (minor !== 0 || kept.has(memberId)) amounts.push({ memberId, amountMinor: minor });
       }
       return { method: 'fixed', amounts };
@@ -278,7 +281,7 @@ export function withoutZeroRows(split: SplitRequest): SplitRequest {
     case 'ratio':
       return { method: 'ratio', shares: split.shares.filter((share) => share.basisPoints > 0) };
     case 'fixed':
-      return { method: 'fixed', amounts: split.amounts.filter((row) => row.amountMinor !== 0) };
+      return { method: 'fixed', amounts: split.amounts.filter((row) => row.amountMinor > 0) };
     default:
       return split;
   }

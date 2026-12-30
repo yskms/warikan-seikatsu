@@ -829,7 +829,8 @@ describe('マイナスの支出', () => {
     for (const amount of ['-3000', '1000-4000', '-1000-2000']) {
       const d = draft(ctx, { amount });
       assert.equal(buildCreateRequest(d, ctx, ID)?.amountMinor, -3000, amount);
-      assert.match(checkDraft(d, ctx).saveLabel, /-[¥￥]3,000/);
+      // 保存ボタンは、金額欄と同じ並び（`¥−3,000`。`-¥3,000` にしない）
+      assert.ok(checkDraft(d, ctx).saveLabel.includes('¥\u22123,000'), checkDraft(d, ctx).saveLabel);
     }
   });
 

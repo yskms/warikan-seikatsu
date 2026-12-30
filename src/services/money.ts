@@ -41,6 +41,17 @@ export function currencySymbol(currencyCode: string): string {
   return Object.hasOwn(SYMBOLS, currencyCode) ? SYMBOLS[currencyCode]! : `${currencyCode} `;
 }
 
+/**
+ * 支出のシートの中で、打った金額を見せるときの形。マイナスは、金額欄の打ち方（`¥ −3,000`）にそろえて、記号の後ろに「−」を置く
+ * （`¥−3,000`）。ホームの一覧などは、`formatMoney`（`-¥3,000`）のまま。0以上は `formatMoney` と同じ。
+ */
+export function formatEnteredMoney(amountMinor: number, currencyCode: string, minorUnit: number): string {
+  const text = formatMoney(Math.abs(amountMinor), currencyCode, minorUnit);
+  if (amountMinor >= 0 || text === '-') return text;
+  const symbol = currencySymbol(currencyCode);
+  return `${symbol}\u2212${text.slice(symbol.length)}`;
+}
+
 /** 差額など、向きを見せたい金額（`+¥3,000`、`-¥3,000`。0は符号なし）。 */
 export function formatSignedMoney(amountMinor: number, currencyCode: string, minorUnit: number): string {
   const text = formatMoney(amountMinor, currencyCode, minorUnit);

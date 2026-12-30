@@ -6,6 +6,7 @@ import { describe, it } from 'node:test';
 import type { GroupDetail, GroupMember } from '../domain/group.ts';
 import type { Category, MonthListItem } from '../domain/month.ts';
 import type { RecurringExpense } from '../domain/recurring.ts';
+import { buildSplitRequest } from './splitForm.ts';
 import {
   buildCreateRequest,
   buildRecurringContext,
@@ -287,6 +288,13 @@ describe('checkDraft', () => {
     }
     const request = buildCreateRequest(filled(ctx), ctx);
     assert.ok(request !== null && request.amountMinor > 0);
+    // 検査の手前で呼んでも、固定費と共有する組み立ては、マイナスの行を送らない（支出だけが `allowNegative` を渡す）
+    const rows = { method: 'fixed' as const, percents: {}, equalIds: [], amounts: { m1: '100-300' }, singleId: null };
+    assert.equal(buildSplitRequest(rows, ['m1'], 0), null);
+    assert.deepEqual(buildSplitRequest(rows, ['m1'], 0, new Set(), { allowNegative: true }), {
+      method: 'fixed',
+      amounts: [{ memberId: 'm1', amountMinor: -200 }],
+    });
   });
 
   it('金額・日・カテゴリ・支払う人・内容・終了する月の、保存できない理由', () => {
