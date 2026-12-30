@@ -6,6 +6,7 @@ export const forms: Translation<typeof ja> = {
   'form.month.notRegisterableRedirect': '无法向{from}添加支出，将改为记入{to}。',
   'form.amount.invalid': '无法计算金额。请修改算式。',
   'form.amount.notPositive': '金额必须大于 0。',
+  'form.amount.zero': '金额不能为 0。',
   'form.amount.tooLarge': '金额不能超过 {max}。',
   'form.save': '保存',
   'form.saveWithAmount': '保存 {amount}',
@@ -48,4 +49,6 @@ export const forms: Translation<typeof ja> = {
   'form.split.amountUnreadable': '无法识别金额。请重新输入。',
   'form.split.enterAmountFirst': '请先输入上面的金额。',
   'form.split.fixedTotal': '金额合计必须为 {total}（相差 {diff}）。',
+  'form.split.needMinus': '金额为负数时，各项分摊金额也要加上“-”。',
+  'form.split.noMinus': '分摊金额不能为负数。',
 };

@@ -6,6 +6,7 @@ export const forms: Translation<typeof ja> = {
   'form.month.notRegisterableRedirect': 'Không thể thêm khoản chi vào {from} nên khoản chi sẽ được ghi vào {to}.',
   'form.amount.invalid': 'Không tính được số tiền. Vui lòng sửa lại biểu thức.',
   'form.amount.notPositive': 'Hãy nhập số tiền lớn hơn 0.',
+  'form.amount.zero': 'Hãy nhập số tiền khác 0.',
   'form.amount.tooLarge': 'Số tiền không được vượt quá {max}.',
   'form.save': 'Lưu',
   'form.saveWithAmount': 'Lưu {amount}',
@@ -48,4 +49,6 @@ export const forms: Translation<typeof ja> = {
   'form.split.amountUnreadable': 'Không đọc được số tiền. Vui lòng nhập lại.',
   'form.split.enterAmountFirst': 'Vui lòng nhập số tiền ở trên trước.',
   'form.split.fixedTotal': 'Tổng các số tiền phải bằng {total} (chênh {diff}).',
+  'form.split.needMinus': 'Với số tiền âm, hãy thêm "-" vào từng phần chia.',
+  'form.split.noMinus': 'Các phần chia không được là số âm.',
 };

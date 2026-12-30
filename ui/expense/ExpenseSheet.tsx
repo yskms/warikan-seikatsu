@@ -218,13 +218,15 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
 
   function pressKeypad(key: ExpressionKey) {
     if (keypad === null || ctx.readOnly || lockedSplit) return;
+    // 支出は、マイナス（割引・払い戻し・収入）を打てる
+    const options = { allowNegative: true };
     update((current) => {
-      if (keypad.kind === 'amount') return { ...current, amount: pressKey(current.amount, key, ctx.minorUnit) };
+      if (keypad.kind === 'amount') return { ...current, amount: pressKey(current.amount, key, ctx.minorUnit, options) };
       if (current.split === null) return current;
       const previous = current.split.amounts[keypad.memberId] ?? '';
       return {
         ...current,
-        split: { ...current.split, amounts: { ...current.split.amounts, [keypad.memberId]: pressKey(previous, key, ctx.minorUnit) } },
+        split: { ...current.split, amounts: { ...current.split.amounts, [keypad.memberId]: pressKey(previous, key, ctx.minorUnit, options) } },
       };
     });
   }
@@ -373,7 +375,6 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
               <AmountField
                 label={t('expenseUi.amount')}
                 expression={draft.amount}
-                negative={draft.negative}
                 currencyCode={ctx.currencyCode}
                 minorUnit={ctx.minorUnit}
                 active={keypad?.kind === 'amount'}
@@ -383,33 +384,6 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                     : () => openKeypad({ kind: 'amount' })
                 }
               />
-              {/* マイナス（割引・払い戻し・収入）の切り替え。登録したあとは変えられない（Workerも断る）ので、編集では、
-                  マイナスの支出のときだけ、押せない状態で出す（プラスの支出には出さない）。アプリが変えられない負担の方法の支出
-                  （`lockedSplit`）は、金額ごと変えられないので出さない */}
-              {!lockedSplit && (editing === null || draft.negative) ? (
-                <View style={styles.negativeBlock}>
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityLabel={t('expenseUi.negative')}
-                    accessibilityState={{ checked: draft.negative, disabled: busyNow || editing !== null }}
-                    disabled={busyNow || editing !== null}
-                    onPress={() => update((current) => ({ ...current, negative: !current.negative }))}
-                    style={[styles.checkRow, editing !== null && styles.checkRowLocked]}
-                  >
-                    <MaterialCommunityIcons
-                      name={draft.negative ? 'checkbox-marked' : 'checkbox-blank-outline'}
-                      size={26}
-                      color={draft.negative ? colors.accent : colors.textSecondary}
-                    />
-                    <Text style={[styles.checkLabel, { color: colors.textPrimary }]}>{t('expenseUi.negative')}</Text>
-                  </Pressable>
-                  {draft.negative ? (
-                    <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                      {editing !== null ? t('expenseUi.negative.locked') : t('expenseUi.negative.hint')}
-                    </Text>
-                  ) : null}
-                </View>
-              ) : null}
               {lockedSplit ? (
                 <Text style={[styles.hint, { color: colors.textSecondary }]}>
                   {t('expenseUi.lockedSplit')}
@@ -434,7 +408,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 />
               </Section>
 
-              <Section label={draft.negative ? t('expenseUi.payer.negative') : t('expenseUi.payer')}>
+              <Section label={t('expenseUi.payer')}>
                 <Chips
                   disabled={busyNow}
                   options={payerOptions(ctx, month).map((member) => ({
@@ -525,7 +499,6 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       minorUnit={ctx.minorUnit}
                       keypadTarget={keypad}
                       disabled={busyNow}
-                      negative={draft.negative}
                       onChange={(split) => update((current) => ({ ...current, split }))}
                       onKeypadTarget={openKeypad}
                     />
@@ -620,10 +593,7 @@ const styles = StyleSheet.create({
   input: { height: 48, borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, fontSize: 17 },
   hint: { fontSize: 13, lineHeight: 18 },
   splitBlock: { gap: 12 },
-  negativeBlock: { gap: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  // 編集では、プラスとマイナスを変えられない（押せない状態。説明の文が、すぐ下に出る）
-  checkRowLocked: { opacity: 0.5 },
   checkLabel: { fontSize: 16, fontWeight: '600' },
   remove: { marginTop: 8 },
   bottom: { gap: 10, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth },

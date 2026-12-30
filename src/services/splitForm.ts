@@ -161,14 +161,22 @@ export function checkSplitDraft(
         : { ok: false, message: t('form.split.pickSingle') };
     case 'fixed': {
       let total = 0;
+      let hasPlus = false;
+      let hasMinus = false;
       for (const id of memberIds) {
         const result = evaluateExpression(split.amounts[id] ?? '', currency.minorUnit);
-        if (result.kind === 'invalid' || (result.kind === 'value' && (result.minor < 0 || result.minor > MAX_AMOUNT_MINOR))) {
+        if (result.kind === 'invalid' || (result.kind === 'value' && Math.abs(result.minor) > MAX_AMOUNT_MINOR)) {
           return { ok: false, message: t('form.split.amountUnreadable') };
         }
-        total += result.kind === 'value' ? result.minor : 0;
+        const minor = result.kind === 'value' ? result.minor : 0;
+        hasPlus ||= minor > 0;
+        hasMinus ||= minor < 0;
+        total += minor;
       }
       if (amount.kind !== 'ok') return { ok: false, message: t('form.split.enterAmountFirst') };
+      // 各行は、金額と同じプラス・マイナス（または0。Workerも検べる）
+      if (amount.minor < 0 && hasPlus) return { ok: false, message: t('form.split.needMinus') };
+      if (amount.minor > 0 && hasMinus) return { ok: false, message: t('form.split.noMinus') };
       return total === amount.minor
         ? { ok: true, message: null }
         : {
@@ -221,8 +229,7 @@ export function buildSplitRequest(
         const result = evaluateExpression(split.amounts[memberId] ?? '', minorUnit);
         if (result.kind === 'invalid') return null;
         const minor = result.kind === 'value' ? result.minor : 0;
-        if (minor < 0) return null;
-        if (minor > 0 || kept.has(memberId)) amounts.push({ memberId, amountMinor: minor });
+        if (minor !== 0 || kept.has(memberId)) amounts.push({ memberId, amountMinor: minor });
       }
       return { method: 'fixed', amounts };
     }
@@ -271,7 +278,7 @@ export function withoutZeroRows(split: SplitRequest): SplitRequest {
     case 'ratio':
       return { method: 'ratio', shares: split.shares.filter((share) => share.basisPoints > 0) };
     case 'fixed':
-      return { method: 'fixed', amounts: split.amounts.filter((row) => row.amountMinor > 0) };
+      return { method: 'fixed', amounts: split.amounts.filter((row) => row.amountMinor !== 0) };
     default:
       return split;
   }

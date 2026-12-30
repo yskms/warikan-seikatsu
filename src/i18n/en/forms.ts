@@ -6,6 +6,7 @@ export const forms: Translation<typeof ja> = {
   'form.month.notRegisterableRedirect': "Expenses can't be added to {from}, so this will be recorded under {to}.",
   'form.amount.invalid': "Can't calculate the amount. Please fix the expression.",
   'form.amount.notPositive': 'Enter an amount greater than 0.',
+  'form.amount.zero': 'Enter an amount other than 0.',
   'form.amount.tooLarge': 'The amount must be {max} or less.',
   'form.save': 'Save',
   'form.saveWithAmount': 'Save {amount}',
@@ -54,4 +55,6 @@ export const forms: Translation<typeof ja> = {
   'form.split.amountUnreadable': "Can't read the amount. Please enter it again.",
   'form.split.enterAmountFirst': 'Please enter the amount above first.',
   'form.split.fixedTotal': 'The amounts must add up to {total} (difference {diff}).',
+  'form.split.needMinus': 'For a negative amount, add "-" to each split amount too.',
+  'form.split.noMinus': 'Split amounts can\'t be negative.',
 };

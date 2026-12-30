@@ -1226,7 +1226,7 @@ describe('支出のAPI', () => {
       const id = await register(f);
       // 項目を特定できない不備には、field を付けない。
       assert.deepEqual(await update(f.alice, id, {}), { status: 400, body: { error: 'invalid_request' } });
-      assert.equal((await update(f.alice, id, { amountMinor: -5 })).status, 400);
+      assert.equal((await update(f.alice, id, { amountMinor: 0 })).status, 400);
       assert.equal((await update(f.alice, id, { id: 'other' })).status, 400);
     });
 
@@ -1387,26 +1387,54 @@ describe('支出のAPI', () => {
       assert.equal((await expenseRow(id))!.amount_minor, -5000);
     });
 
-    it('編集: 金額の符号は変えられない（マイナス → プラス、プラス → マイナス）。400で、何も変わらない', async () => {
+    it('編集: 金額のプラスとマイナスは、打ち直して変えられる', async () => {
       const f = await createFixture();
-      const negative = await register(f, { amountMinor: -3000 });
-      const positive = await register(f, { amountMinor: 3000 });
-      const before = await dataVersion(f.groupId);
-      // 古い版のアプリは、マイナスの支出を開くと金額欄が空になり、打ち直した正の金額を送ってくる。黙って符号が反転しないこと
-      for (const [id, amountMinor] of [
-        [negative, 3000],
-        [negative, 1],
-        [positive, -3000],
-        [positive, -1],
-      ] as const) {
+      const id = await register(f, { amountMinor: -3000 });
+      for (const amountMinor of [3000, -1200]) {
         const result = await update(f.alice, id, { amountMinor });
-        assert.deepEqual([result.status, result.body], [400, { error: 'invalid_request', field: 'amountMinor' }]);
+        assert.equal(result.status, 200);
+        assert.equal((await expenseRow(id))!.amount_minor, amountMinor);
       }
-      assert.equal((await expenseRow(negative))!.amount_minor, -3000);
-      assert.equal((await expenseRow(positive))!.amount_minor, 3000);
-      assert.equal(await dataVersion(f.groupId), before);
-      // 内容だけの編集は、通る
-      assert.equal((await update(f.alice, negative, { description: '内容だけ' })).status, 200);
+    });
+
+    it('編集: 個別設定の支出のプラス・マイナスを変えると、負担額も同じ向きに置き換わる', async () => {
+      const f = await createFixture();
+      const id = await register(f, {
+        amountMinor: 1000,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      const result = await update(f.alice, id, {
+        amountMinor: -1000,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      assert.equal(result.status, 200);
+      assert.deepEqual((await allocationRows(id)).map((row) => row.burden_minor), [-500, -500]);
+    });
+
+    it('編集: 削除したメンバーが入った支出は、プラス・マイナスを変えられない（絶対値が同じでも、払う向きが逆になる）', async () => {
+      const f = await createFixture();
+      const byCategory = await register(f, { amountMinor: -1000, payerMemberId: f.bob.memberId });
+      const custom = await register(f, {
+        amountMinor: -1000,
+        split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+      });
+      await db
+        .prepare(`UPDATE group_members SET status = 'deleted', user_id = NULL, expense_end_month = '2026-10' WHERE id = ?`)
+        .bind(f.bob.memberId)
+        .run();
+      assert.deepEqual(await update(f.alice, byCategory, { amountMinor: 1000 }), {
+        status: 409,
+        body: { error: 'member_not_available', memberId: f.bob.memberId },
+      });
+      assert.deepEqual(
+        await update(f.alice, custom, {
+          amountMinor: 1000,
+          split: { method: 'equal', memberIds: [f.alice.memberId, f.bob.memberId] },
+        }),
+        { status: 409, body: { error: 'member_not_available', memberId: f.bob.memberId } },
+      );
+      assert.equal((await expenseRow(byCategory))!.amount_minor, -1000);
+      assert.equal((await expenseRow(custom))!.amount_minor, -1000);
     });
 
     it('編集: 個別設定のマイナスの支出の金額を変えるときは、負担の指定も要る。一緒に送れば、マイナスの負担額に置き換わる', async () => {

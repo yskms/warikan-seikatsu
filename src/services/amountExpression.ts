@@ -4,7 +4,9 @@
 // - 式は、ASCIIの文字列で持つ（`1200+800`、`3000/3`）。演算子は `+ - * /`。画面に出すときだけ `− × ÷` に直す（`formatExpression`）。
 // - 計算は、有理数（BigInt）で行い、最後に最小単位へ四捨五入する（`×`・`÷` で最小単位より細かくなったとき。screens.md 4章）。
 //   途中で丸めない（`1000÷3×3` は 1000。浮動小数点は使わない。CLAUDE.md の「金額は整数」）。
-// - 先頭に演算子は置けない（マイナスの金額は登録できない）。末尾の演算子と `.` は、評価のときに無いものとして扱う。
+// - 末尾の演算子と `.` は、評価のときに無いものとして扱う。
+// - マイナスの金額（割引・払い戻し・収入）を打てるのは、支出の欄だけ（`allowNegative`）。そこでは、先頭に「-」を置け、計算の結果が
+//   マイナスでもそのまま登録できる。固定費・上限額の欄は、1以上だけ（先頭に演算子は置けない）。
 
 export type ExpressionKey = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '00' | '.' | 'back' | '+' | '-' | '*' | '/';
 
@@ -53,9 +55,11 @@ function pressDot(expression: string, minorUnit: number): string {
   return operand === '' ? `${expression}0.` : `${expression}.`;
 }
 
-function pressOperator(expression: string, operator: Operator): string {
-  // 先頭には置けない
-  if (expression === '') return expression;
+function pressOperator(expression: string, operator: Operator, allowNegative: boolean): string {
+  // 先頭には置けない。マイナスを打てる欄だけは、符号の「-」を置ける
+  if (expression === '') return allowNegative && operator === '-' ? '-' : expression;
+  // 符号だけのあとに、演算子は続けない（`+` に置き換わらない）
+  if (expression === '-') return expression;
   const last = expression[expression.length - 1];
   if (isOperator(last)) return `${expression.slice(0, -1)}${operator}`;
   // `12.` の `.` は、演算子の前に落とす
@@ -64,7 +68,12 @@ function pressOperator(expression: string, operator: Operator): string {
 }
 
 /** キーを1つ押したあとの式。受け付けないキー（桁あふれ、小数のない通貨の `.` など）は、式をそのまま返す。 */
-export function pressKey(expression: string, key: ExpressionKey, minorUnit: number): string {
+export function pressKey(
+  expression: string,
+  key: ExpressionKey,
+  minorUnit: number,
+  { allowNegative = false }: { allowNegative?: boolean } = {},
+): string {
   switch (key) {
     case 'back':
       return expression.slice(0, -1);
@@ -74,7 +83,7 @@ export function pressKey(expression: string, key: ExpressionKey, minorUnit: numb
     case '-':
     case '*':
     case '/':
-      return pressOperator(expression, key);
+      return pressOperator(expression, key, allowNegative);
     case '00':
       // 0 を2回押したのと同じ（先頭の 0 は重ならない）
       return pressDigit(pressDigit(expression, '0', minorUnit), '0', minorUnit);
@@ -85,7 +94,8 @@ export function pressKey(expression: string, key: ExpressionKey, minorUnit: numb
 
 /** 通貨の最小単位の整数から、式なしの入力文字列にする（編集で開くとき）。末尾の 0 の小数は落とす。 */
 export function expressionFromAmount(amountMinor: number, minorUnit: number): string {
-  if (!Number.isSafeInteger(amountMinor) || amountMinor <= 0) return '';
+  if (!Number.isSafeInteger(amountMinor) || amountMinor === 0) return '';
+  if (amountMinor < 0) return `-${expressionFromAmount(-amountMinor, minorUnit)}`;
   if (minorUnit <= 0) return String(amountMinor);
   const unit = 10 ** minorUnit;
   const integer = Math.floor(amountMinor / unit);
@@ -157,12 +167,15 @@ export type ExpressionResult =
   /** 通貨の最小単位の整数。式に演算子があれば `calculation`（式と結果を並べて出す） */
   | { kind: 'value'; minor: number; calculation: boolean };
 
-/** 式を評価して、通貨の最小単位の整数にする（四捨五入。0以下・上限の検査は、呼び出し側）。 */
+/** 式を評価して、通貨の最小単位の整数にする（四捨五入。符号・0・上限の検査は、呼び出し側）。 */
 export function evaluateExpression(expression: string, minorUnit: number): ExpressionResult {
   // 末尾の演算子と `.` は、無いものとして扱う
   let text = expression;
   while (text.endsWith('.') || isOperator(text[text.length - 1])) text = text.slice(0, -1);
   if (text === '') return { kind: 'empty' };
+  // 先頭の「-」は、最初の数の符号（`-3000+500` は -2500）
+  const signed = text.startsWith('-');
+  if (signed) text = text.slice(1);
 
   const numbers: Rational[] = [];
   const operators: Operator[] = [];
@@ -177,6 +190,8 @@ export function evaluateExpression(expression: string, minorUnit: number): Expre
       start = index + 1;
     }
   }
+
+  if (signed) numbers[0] = { numerator: -numbers[0]!.numerator, denominator: numbers[0]!.denominator };
 
   // `*` `/` を先に、左から。そのあと `+` `-` を左から
   const terms: Rational[] = [numbers[0]!];
@@ -200,7 +215,7 @@ export function evaluateExpression(expression: string, minorUnit: number): Expre
     total = result;
   }
 
-  // 最小単位へ。四捨五入（0から遠いほうへ。負の値は、登録できないので、向きは問わない）
+  // 最小単位へ。四捨五入（0から遠いほうへ。マイナスも、絶対値がプラスと同じになる）
   const scaled = total.numerator * 10n ** BigInt(Math.max(0, minorUnit));
   const negative = scaled < 0n;
   const absolute = negative ? -scaled : scaled;
@@ -213,17 +228,30 @@ export function evaluateExpression(expression: string, minorUnit: number): Expre
 export type AmountState =
   | { kind: 'empty' }
   | { kind: 'invalid' }
-  /** 0以下 */
+  /** 0以下（1以上しか打てない欄） */
   | { kind: 'not-positive'; calculation: boolean }
+  /** 0（マイナスも打てる欄） */
+  | { kind: 'zero'; calculation: boolean }
   /** 1件の上限（10^12）を超える */
   | { kind: 'too-large'; calculation: boolean }
   | { kind: 'ok'; minor: number; calculation: boolean };
 
-/** 式の評価に、保存できる金額か（1以上、10^12以下）の判定を足したもの。 */
-export function amountState(expression: string, minorUnit: number): AmountState {
+/**
+ * 式の評価に、保存できる金額か（1以上、10^12以下）の判定を足したもの。`allowNegative`（支出の欄）は、0以外で、絶対値が
+ * 10^12以下。
+ */
+export function amountState(
+  expression: string,
+  minorUnit: number,
+  { allowNegative = false }: { allowNegative?: boolean } = {},
+): AmountState {
   const result = evaluateExpression(expression, minorUnit);
   if (result.kind !== 'value') return result;
-  if (result.minor <= 0) return { kind: 'not-positive', calculation: result.calculation };
-  if (result.minor > MAX_AMOUNT_MINOR) return { kind: 'too-large', calculation: result.calculation };
+  if (allowNegative) {
+    if (result.minor === 0) return { kind: 'zero', calculation: result.calculation };
+  } else if (result.minor <= 0) {
+    return { kind: 'not-positive', calculation: result.calculation };
+  }
+  if (Math.abs(result.minor) > MAX_AMOUNT_MINOR) return { kind: 'too-large', calculation: result.calculation };
   return { kind: 'ok', minor: result.minor, calculation: result.calculation };
 }

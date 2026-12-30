@@ -34,8 +34,6 @@ interface SplitEditorProps {
   minorUnit: number;
   keypadTarget: KeypadTarget;
   disabled: boolean;
-  /** マイナスの支出（金額指定の各行の先頭に「-」を出す。入力は絶対値のまま。固定費は、マイナスにしないので渡さない） */
-  negative?: boolean;
   onChange(split: SplitDraft): void;
   onKeypadTarget(target: KeypadTarget): void;
 }
@@ -47,7 +45,6 @@ export function SplitEditor({
   minorUnit,
   keypadTarget,
   disabled,
-  negative = false,
   onChange,
   onKeypadTarget,
 }: SplitEditorProps) {
@@ -146,7 +143,6 @@ export function SplitEditor({
                 currencyCode={currencyCode}
                 minorUnit={minorUnit}
                 active={keypadTarget?.kind === 'member' && keypadTarget.memberId === member.id}
-                negative={negative}
                 onPress={disabled ? undefined : () => onKeypadTarget({ kind: 'member', memberId: member.id })}
               />
             </View>

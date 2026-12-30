@@ -560,12 +560,6 @@ export async function handleUpdateExpense(
       split_method: patch.split?.method ?? current.split_method,
       updated_at: now,
     };
-    // 編集で、金額の符号は変えられない（プラス↔マイナス）。マイナスの支出を知らない古い版のアプリは、マイナスの支出を
-    // 編集で開くと金額欄が空になり、打ち直した正の金額を送ってくる。それを受けると、黙って符号が反転する。版を見ずに塞ぐため、
-    // 新しい版でも符号は変えられない（間違えたら、削除して登録し直す。docs/backend-design.md 9章「支出API」）。
-    if (patch.amountMinor !== undefined && Math.sign(patch.amountMinor) !== Math.sign(current.amount_minor)) {
-      return { reject: invalidRequest('amountMinor') };
-    }
     const monthChanged = next.target_month !== current.target_month;
     const amountChanged = next.amount_minor !== current.amount_minor;
     // 個別設定の負担額は金額に結びついている。金額が変わるなら、負担の指定もやり直してもらう
@@ -600,16 +594,19 @@ export async function handleUpdateExpense(
 
     // 支払者・負担の対象の検証。脱退・削除したメンバーが入った既存の支出でも、内容や日付は直せるように、
     // その月に使えるかは「新しく選んだ・負担が増える」メンバーだけ見る（負担を増やせる＝選べる、と同じ扱い。
-    // 本人が異議を出せない相手に、負担を寄せ直せないようにする）。登録する月を変えるときは、全員分見直す。
+    // 本人が異議を出せない相手に、負担を寄せ直せないようにする）。登録する月を変えるときと、金額のプラス・マイナスを
+    // 変えるとき（払うと受け取るの向きが逆になる。絶対値が同じでも、相手の払う額が変わる）は、全員分見直す。
     // 「増える」は、**絶対値**で比べる（マイナスの支出では、負担額が0以下。符号つきで比べると、使えなくなったメンバーを
     // 割引から外す（-1500 から 0）のが「増える」になって断られ、割引を増やす（-1500 から -2000）のが素通りする）。
     // グループに居るかは、どのメンバーも必ず見る（他のグループのIDで外部キーに落ちないように）。
+    const signChanged = Math.sign(next.amount_minor) !== Math.sign(current.amount_minor);
+    const recheckAll = monthChanged || signChanged;
     const storedBurden = new Map(stored.map((allocation) => [allocation.memberId, allocation.burdenMinor]));
     const refs: MemberRef[] = [
       {
         id: next.payer_member_id,
         field: 'payerMemberId',
-        checkAvailable: monthChanged || next.payer_member_id !== current.payer_member_id,
+        checkAvailable: recheckAll || next.payer_member_id !== current.payer_member_id,
       },
     ];
     if (patch.split !== undefined) {
@@ -618,10 +615,10 @@ export async function handleUpdateExpense(
         const before = storedBurden.get(ref.id);
         refs.push({
           ...ref,
-          checkAvailable: monthChanged || before === undefined || Math.abs(newBurden.get(ref.id) ?? 0) > Math.abs(before),
+          checkAvailable: recheckAll || before === undefined || Math.abs(newBurden.get(ref.id) ?? 0) > Math.abs(before),
         });
       }
-    } else if (monthChanged) {
+    } else if (recheckAll) {
       for (const memberId of storedBurden.keys()) refs.push({ id: memberId, field: 'split', checkAvailable: true });
     }
     const memberProblem = checkMembers(members, refs, next.target_month);

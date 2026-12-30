@@ -142,13 +142,58 @@ describe('expressionFromAmount', () => {
     assert.equal(expressionFromAmount(1200, 2), '12');
     assert.equal(expressionFromAmount(5, 2), '0.05');
     assert.equal(expressionFromAmount(0, 0), '');
-    assert.equal(expressionFromAmount(-1, 0), '');
+    assert.equal(expressionFromAmount(-1, 0), '-1');
+    assert.equal(expressionFromAmount(-1250, 2), '-12.5');
   });
 
   it('入れ直した式は、同じ金額に評価される', () => {
     for (const [amount, unit] of [[1200, 0], [1250, 2], [5, 2], [123456789, 2], [1005, 3]] as const) {
       assert.equal((evaluateExpression(expressionFromAmount(amount, unit), unit) as { minor: number }).minor, amount);
     }
+  });
+});
+
+describe('マイナスの金額（支出の欄だけ。allowNegative）', () => {
+  const signed = { allowNegative: true };
+  const typeSigned = (keys: ExpressionKey[], minorUnit = 0) =>
+    keys.reduce((expression, key) => pressKey(expression, key, minorUnit, signed), '');
+
+  it('先頭に「-」を打てる。ほかの演算子は置けない', () => {
+    assert.equal(typeSigned(['-', '3', '0', '00']), '-3000');
+    for (const key of ['+', '*', '/'] as const) assert.equal(typeSigned([key]), '', key);
+    // 符号だけのあとの演算子は、受け付けない（「+」に置き換わらない）
+    for (const key of ['+', '-', '*', '/'] as const) assert.equal(typeSigned(['-', key]), '-', key);
+    assert.equal(typeSigned(['-', 'back']), '');
+    assert.equal(typeSigned(['-', '0', '5']), '-5');
+    assert.equal(typeSigned(['-', '.', '5'], 2), '-0.5');
+  });
+
+  it('指定しない欄（固定費・上限額）は、先頭に「-」を打てない', () => {
+    assert.equal(type(['-']), '');
+    assert.equal(type(['-', '5']), '5');
+  });
+
+  it('先頭の「-」は、最初の数の符号として評価する', () => {
+    const minor = (expression: string, unit = 0) => (evaluateExpression(expression, unit) as { minor: number }).minor;
+    assert.equal(minor('-3000'), -3000);
+    assert.equal(minor('-3000+500'), -2500);
+    assert.equal(minor('-2*3'), -6);
+    assert.equal(minor('-1000/3'), -333);
+    assert.equal(minor('-0.5*3', 0), -2);
+    assert.equal(minor('5000-6000'), -1000);
+    assert.equal(evaluateExpression('-', 0).kind, 'empty');
+    assert.equal(formatExpression('-3000'), '−3,000');
+  });
+
+  it('保存できるのは、0以外で、絶対値が上限以内', () => {
+    assert.deepEqual(amountState('-3000', 0, signed), { kind: 'ok', minor: -3000, calculation: false });
+    assert.deepEqual(amountState('5000-6000', 0, signed), { kind: 'ok', minor: -1000, calculation: true });
+    assert.deepEqual(amountState('0', 0, signed), { kind: 'zero', calculation: false });
+    assert.deepEqual(amountState('5-5', 0, signed), { kind: 'zero', calculation: true });
+    assert.equal(amountState(`-${MAX_AMOUNT_MINOR}`, 0, signed).kind, 'ok');
+    assert.equal(amountState(`-${MAX_AMOUNT_MINOR}-1`, 0, signed).kind, 'too-large');
+    // 指定しないと、これまでどおり1以上だけ
+    assert.equal(amountState('-3000', 0).kind, 'not-positive');
   });
 });
 

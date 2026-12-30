@@ -223,7 +223,6 @@ describe('initialDraft', () => {
     const first = initialDraft(ctx, null);
     assert.deepEqual(first, {
       amount: '',
-      negative: false,
       categoryId: 'c1',
       payerMemberId: 'm1',
       date: '2026-11-19',
@@ -376,10 +375,10 @@ describe('checkDraft', () => {
     assert.equal(ok.saveLabel, '保存 ¥2,000');
   });
 
-  it('金額の理由: 0以下・上限超え・計算できない', () => {
+  it('金額の理由: 0・上限超え・計算できない（マイナスは、保存できる）', () => {
     const ctx = context();
-    assert.equal(checkDraft(draft(ctx, { amount: '0' }), ctx).blocker, '金額は、1以上にしてください。');
-    assert.equal(checkDraft(draft(ctx, { amount: '100-300' }), ctx).blocker, '金額は、1以上にしてください。');
+    assert.equal(checkDraft(draft(ctx, { amount: '0' }), ctx).blocker, '金額は、0以外にしてください。');
+    assert.equal(checkDraft(draft(ctx, { amount: '100-300' }), ctx).canSave, true);
     assert.equal(checkDraft(draft(ctx, { amount: '1000000000001' }), ctx).blocker, '金額は、¥1,000,000,000,000以下にしてください。');
     assert.equal(checkDraft(draft(ctx, { amount: '5/0' }), ctx).blocker, '金額を計算できません。式を直してください。');
     assert.equal(checkDraft(draft(ctx, { amount: '0' }), ctx).canSave, false);
@@ -442,7 +441,7 @@ describe('checkDraft', () => {
       assert.equal(fixed({ m1: '1000', m2: '100' }).blocker, '合計が¥1,200になるように入力してください（差 -¥100）。');
       assert.equal(fixed({ m1: '1000', m2: '300' }).blocker, '合計が¥1,200になるように入力してください（差 +¥100）。');
       assert.equal(fixed({ m1: '5/0' }).blocker, '金額を読み取れません。入力し直してください。');
-      assert.equal(fixed({ m1: '100-300' }).blocker, '金額を読み取れません。入力し直してください。');
+      assert.equal(fixed({ m1: '100-300' }).blocker, '内訳は、0以上の金額にしてください。');
       assert.equal(fixed({ m1: '1200' }, '').blocker, '先に、上の金額を入力してください。');
     });
   });
@@ -821,140 +820,85 @@ describe('splitMemberIdsOf', () => {
   });
 });
 
-// マイナスの支出（割引・払い戻し・収入。docs/screens.md 4章）。入力（金額の式・金額指定の各行）は絶対値で、符号は `negative` で持ち、
-// 送るときに付ける。式の先頭に「-」は許さない（`5000-6000` の打ち間違いが、マイナスの支出にならないように）。
+// マイナスの支出（割引・払い戻し・収入。docs/screens.md 4章）。金額の式の先頭の「-」か、計算の結果で表す。
 describe('マイナスの支出', () => {
-  const ID = '3f2b9c1e-0a4d-4f6b-9d2e-1c7a8b5e4f30';
+  const ID = '11111111-1111-4111-8111-111111111111';
 
-  it('登録: 金額はマイナスで送る。保存ボタンの文言も、マイナスの金額', () => {
+  it('登録: 「-」を打った金額も、計算の結果がマイナスの金額も、そのまま送る。保存ボタンの文言もマイナス', () => {
     const ctx = context();
-    const d = draft(ctx, { amount: '3000', negative: true });
-    assert.equal(checkDraft(d, ctx).saveLabel, '保存 -¥3,000');
-    assert.equal(buildCreateRequest(d, ctx, ID)?.amountMinor, -3000);
-    // 式も、結果にマイナスを付ける
-    assert.equal(buildCreateRequest(draft(ctx, { amount: '1000+2000', negative: true }), ctx, ID)?.amountMinor, -3000);
-    // プラスは、これまでどおり
-    assert.equal(buildCreateRequest(draft(ctx, { amount: '3000' }), ctx, ID)?.amountMinor, 3000);
-  });
-
-  it('式の結果が0以下なら、マイナスにしても保存できない（打ち間違いを、マイナスの支出にしない）', () => {
-    const ctx = context();
-    for (const negative of [false, true]) {
-      const d = draft(ctx, { amount: '5000-6000', negative });
-      assert.equal(checkDraft(d, ctx).canSave, false);
-      assert.equal(buildCreateRequest(d, ctx, ID), null);
+    for (const amount of ['-3000', '1000-4000', '-1000-2000']) {
+      const d = draft(ctx, { amount });
+      assert.equal(buildCreateRequest(d, ctx, ID)?.amountMinor, -3000, amount);
+      assert.match(checkDraft(d, ctx).saveLabel, /-[¥￥]3,000/);
     }
-    assert.equal(draft(ctx, { amount: '0', negative: true }).amount, '0');
-    assert.equal(buildCreateRequest(draft(ctx, { amount: '0', negative: true }), ctx, ID), null);
   });
 
-  it('金額指定: 入力は絶対値で、送る各行はマイナス。0円の行は送らない', () => {
+  it('0は保存できない', () => {
     const ctx = context();
-    const d = draft(ctx, {
-      amount: '1000',
-      negative: true,
-      split: split({ method: 'fixed', amounts: { m1: '600', m2: '400' } }),
-    });
-    assert.equal(checkDraft(d, ctx).canSave, true);
-    assert.deepEqual(buildCreateRequest(d, ctx, ID)?.split, {
-      method: 'fixed',
-      amounts: [
-        { memberId: 'm1', amountMinor: -600 },
-        { memberId: 'm2', amountMinor: -400 },
-      ],
-    });
-    const zero = draft(ctx, { amount: '1000', negative: true, split: split({ method: 'fixed', amounts: { m1: '1000', m2: '' } }) });
-    assert.deepEqual(buildCreateRequest(zero, ctx, ID)?.split, { method: 'fixed', amounts: [{ memberId: 'm1', amountMinor: -1000 }] });
-    // 合計の検査は、絶対値で行う（金額が1000なら、入力の合計も1000）
-    assert.equal(checkDraft({ ...d, amount: '900' }, ctx).canSave, false);
+    const d = draft(ctx, { amount: '5000-5000' });
+    assert.equal(checkDraft(d, ctx).canSave, false);
+    assert.equal(checkDraft(d, ctx).blocker, '金額は、0以外にしてください。');
+    assert.equal(buildCreateRequest(d, ctx, ID), null);
   });
 
-  it('均等・割合・1人が全額: 送る形は、プラスと同じ（符号は金額だけ。割合・対象のメンバーに符号は無い）', () => {
+  it('金額指定: 各行も「-」を付けて入れる。0円の行は送らない', () => {
     const ctx = context();
-    const negative = (extra: Partial<ExpenseDraft>) => buildCreateRequest(draft(ctx, { negative: true, ...extra }), ctx, ID);
-    assert.deepEqual(negative({ split: split({ method: 'equal', equalIds: ['m1', 'm2'] }) })?.split, { method: 'equal', memberIds: ['m1', 'm2'] });
-    assert.deepEqual(negative({ split: split({ method: 'single', singleId: 'm2' }) })?.split, { method: 'single', memberId: 'm2' });
-    assert.deepEqual(negative({ split: split({ method: 'ratio', percents: { m1: '70', m2: '30' } }) })?.split, {
-      method: 'ratio',
-      shares: [
-        { memberId: 'm1', basisPoints: 7000 },
-        { memberId: 'm2', basisPoints: 3000 },
-      ],
-    });
+    const d = draft(ctx, { amount: '-3000', split: split({ method: 'fixed', amounts: { m1: '-3000', m2: '' } }) });
+    assert.deepEqual(buildCreateRequest(d, ctx, ID)?.split, { method: 'fixed', amounts: [{ memberId: 'm1', amountMinor: -3000 }] });
+  });
+
+  it('金額指定: 合計と違うプラス・マイナスの行があると、保存できない', () => {
+    const ctx = context();
+    const check = (amount: string, m1: string, m2: string) =>
+      checkDraft(draft(ctx, { amount, split: split({ method: 'fixed', amounts: { m1, m2 } }) }), ctx);
+    assert.equal(check('-3000', '1500', '1500').blocker, 'マイナスの金額では、内訳にも「-」を付けてください。');
+    assert.equal(check('-1000', '-4000', '3000').blocker, 'マイナスの金額では、内訳にも「-」を付けてください。');
+    assert.equal(check('1000', '4000', '-3000').blocker, '内訳は、0以上の金額にしてください。');
+    assert.equal(check('-3000', '-1500', '-1500').canSave, true);
   });
 
   const negativeFixed = detail({
-    amountMinor: -1000,
+    amountMinor: -3000,
     splitMethod: 'fixed',
     allocations: [
-      { memberId: 'm1', burdenMinor: -600, shareBasisPoints: null },
-      { memberId: 'm2', burdenMinor: -400, shareBasisPoints: null },
+      { memberId: 'm1', burdenMinor: -2000, shareBasisPoints: null },
+      { memberId: 'm2', burdenMinor: -1000, shareBasisPoints: null },
     ],
   });
 
-  it('編集で開く: 金額と、金額指定の各行を、絶対値で入れ、マイナスの印を立てる', () => {
+  it('編集で開く: 金額と、金額指定の各行を、マイナスのまま入れる。何も変えていなければ unchanged', () => {
     const ctx = context({}, negativeFixed);
     const d = initialDraft(ctx, null);
-    assert.equal(d.amount, '1000');
-    assert.equal(d.negative, true);
-    assert.deepEqual(d.split?.amounts, { m1: '600', m2: '400' });
-    // 割合・均等の支出から「金額を指定する」へ切り替えたときの初期値も、絶対値
-    const equal = context(
+    assert.equal(d.amount, '-3000');
+    assert.deepEqual(d.split?.amounts, { m1: '-2000', m2: '-1000' });
+    assert.deepEqual(buildUpdatePlan(d, ctx), { kind: 'unchanged' });
+  });
+
+  it('編集: マイナスとプラスは、打ち直して変えられる', () => {
+    const negative = context({}, detail({ amountMinor: -3000 }));
+    assert.deepEqual(buildUpdatePlan({ ...initialDraft(negative, null), amount: '3000' }, negative), {
+      kind: 'request',
+      request: { amountMinor: 3000, currencyCode: 'JPY' },
+    });
+    const positive = context({}, detail({ amountMinor: 3000 }));
+    assert.deepEqual(buildUpdatePlan({ ...initialDraft(positive, null), amount: '-3000' }, positive), {
+      kind: 'request',
+      request: { amountMinor: -3000, currencyCode: 'JPY' },
+    });
+  });
+
+  it('編集: 保存された負担額（マイナス）は、「金額を指定する」の初期値にも、マイナスで入る', () => {
+    const ctx = context(
       {},
       detail({
-        amountMinor: -4281,
+        amountMinor: -3000,
         splitMethod: 'equal',
         allocations: [
-          { memberId: 'm1', burdenMinor: -2141, shareBasisPoints: null },
-          { memberId: 'm2', burdenMinor: -2140, shareBasisPoints: null },
+          { memberId: 'm1', burdenMinor: -1500, shareBasisPoints: null },
+          { memberId: 'm2', burdenMinor: -1500, shareBasisPoints: null },
         ],
       }),
     );
-    assert.deepEqual(initialDraft(equal, null).split?.amounts, { m1: '2141', m2: '2140' });
-  });
-
-  it('編集: 何も変えていなければ unchanged（マイナスの支出の金額・金額指定が、変わったことにならない）', () => {
-    const ctx = context({}, negativeFixed);
-    assert.deepEqual(buildUpdatePlan(initialDraft(ctx, null), ctx), { kind: 'unchanged' });
-    const category = context({}, detail({ amountMinor: -3000 }));
-    assert.deepEqual(buildUpdatePlan(initialDraft(category, null), category), { kind: 'unchanged' });
-  });
-
-  it('編集: 金額を変えると、マイナスのまま送る。個別設定なら、各行もマイナスで送る', () => {
-    const category = context({}, detail({ amountMinor: -3000 }));
-    assert.deepEqual(buildUpdatePlan({ ...initialDraft(category, null), amount: '5000' }, category), {
-      kind: 'request',
-      request: { amountMinor: -5000, currencyCode: 'JPY' },
-    });
-    const ctx = context({}, negativeFixed);
-    const plan = buildUpdatePlan({ ...initialDraft(ctx, null), amount: '1500', split: split({ method: 'fixed', amounts: { m1: '1000', m2: '500' } }) }, ctx);
-    assert.deepEqual(plan, {
-      kind: 'request',
-      request: {
-        amountMinor: -1500,
-        currencyCode: 'JPY',
-        split: {
-          method: 'fixed',
-          amounts: [
-            { memberId: 'm1', amountMinor: -1000 },
-            { memberId: 'm2', amountMinor: -500 },
-          ],
-        },
-      },
-    });
-  });
-
-  it('編集: プラスとマイナスは変えられない（Workerも断る）。変えようとした入力は invalid', () => {
-    const negative = context({}, detail({ amountMinor: -3000 }));
-    assert.deepEqual(buildUpdatePlan({ ...initialDraft(negative, null), negative: false }, negative), { kind: 'invalid' });
-    const positive = context({}, detail());
-    assert.deepEqual(buildUpdatePlan({ ...initialDraft(positive, null), negative: true }, positive), { kind: 'invalid' });
-  });
-
-  it('編集: アプリが変えられない負担の方法のマイナスの支出は、金額（符号つき）が同じなら、保存できる', () => {
-    const ctx = context({}, detail({ amountMinor: -3000, splitMethod: 'weighted' }));
-    const d = initialDraft(ctx, null);
-    assert.equal(checkDraft(d, ctx).blocker, null);
-    assert.equal(checkDraft({ ...d, amount: '5000' }, ctx).blocker, 'この支出の負担の方法は、このアプリでは変えられないため、金額は変えられません。');
+    assert.deepEqual(initialDraft(ctx, null).split?.amounts, { m1: '-1500', m2: '-1500' });
   });
 });

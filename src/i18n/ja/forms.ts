@@ -4,6 +4,7 @@ export const forms = {
   'form.month.notRegisterableRedirect': '{from}分は登録できないため、{to}分として登録します。',
   'form.amount.invalid': '金額を計算できません。式を直してください。',
   'form.amount.notPositive': '金額は、1以上にしてください。',
+  'form.amount.zero': '金額は、0以外にしてください。',
   'form.amount.tooLarge': '金額は、{max}以下にしてください。',
   'form.save': '保存',
   'form.saveWithAmount': '保存 {amount}',
@@ -49,4 +50,6 @@ export const forms = {
   'form.split.amountUnreadable': '金額を読み取れません。入力し直してください。',
   'form.split.enterAmountFirst': '先に、上の金額を入力してください。',
   'form.split.fixedTotal': '合計が{total}になるように入力してください（差 {diff}）。',
+  'form.split.needMinus': 'マイナスの金額では、内訳にも「-」を付けてください。',
+  'form.split.noMinus': '内訳は、0以上の金額にしてください。',
 } as const;

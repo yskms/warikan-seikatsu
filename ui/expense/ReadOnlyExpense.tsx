@@ -28,7 +28,7 @@ export function ReadOnlyExpense({ ctx }: { ctx: ExpenseFormContext }) {
   const rows: [string, string][] = [
     [t('expenseUi.amount'), formatMoney(expense.amountMinor, ctx.currencyCode, ctx.minorUnit)],
     [t('expenseUi.category'), category?.name ?? t('expenseUi.readOnly.unknownCategory')],
-    [expense.amountMinor < 0 ? t('expenseUi.payer.negative') : t('expenseUi.payer'), payer?.displayName ?? t('expenseUi.readOnly.unknownMember')],
+    [t('expenseUi.payer'), payer?.displayName ?? t('expenseUi.readOnly.unknownMember')],
     [t('expenseUi.date'), formatExpenseDate(expense.expenseDate)],
     [t('expenseUi.readOnly.registeredMonth'), formatMonth(expense.targetMonth)],
     [t('expenseUi.readOnly.description'), expense.description ?? t('expenseUi.readOnly.none')],
