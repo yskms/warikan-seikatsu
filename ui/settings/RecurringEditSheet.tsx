@@ -225,6 +225,12 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
     setError(null);
   }
 
+  // 電卓と、OSのキーボードは、同時に出さない。電卓を出すときは、キーボードを閉じる
+  function openKeypad(target: KeypadTarget) {
+    if (target !== null) Keyboard.dismiss();
+    setKeypad(target);
+  }
+
   function pressKeypad(key: ExpressionKey) {
     if (keypad === null || lockedSplit) return;
     update((current) => {
@@ -453,10 +459,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
             onPress={
               busyNow || lockedSplit
                 ? undefined
-                : () => {
-                    Keyboard.dismiss();
-                    setKeypad({ kind: 'amount' });
-                  }
+                : () => openKeypad({ kind: 'amount' })
             }
           />
           {lockedSplit ? (
@@ -595,7 +598,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                 disabled={busyNow}
                 onPress={() => {
                   update((current) => toggleCustomSplit(current, ctx));
-                  setKeypad({ kind: 'amount' });
+                  openKeypad({ kind: 'amount' });
                 }}
                 style={styles.checkRow}
               >
@@ -617,7 +620,7 @@ function RecurringEditor({ groupId, ctx }: { groupId: string; ctx: RecurringForm
                   keypadTarget={keypad}
                   disabled={busyNow}
                   onChange={(split) => update((current) => ({ ...current, split }))}
-                  onKeypadTarget={setKeypad}
+                  onKeypadTarget={openKeypad}
                 />
               )}
             </View>

@@ -210,6 +210,12 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
     setError(null);
   }
 
+  // 電卓と、OSのキーボードは、同時に出さない。電卓を出すときは、キーボードを閉じる
+  function openKeypad(target: KeypadTarget) {
+    if (target !== null) Keyboard.dismiss();
+    setKeypad(target);
+  }
+
   function pressKeypad(key: ExpressionKey) {
     if (keypad === null || ctx.readOnly || lockedSplit) return;
     update((current) => {
@@ -374,10 +380,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                 onPress={
                   busyNow || lockedSplit
                     ? undefined
-                    : () => {
-                        Keyboard.dismiss();
-                        setKeypad({ kind: 'amount' });
-                      }
+                    : () => openKeypad({ kind: 'amount' })
                 }
               />
               {/* マイナス（割引・払い戻し・収入）の切り替え。登録したあとは変えられない（Workerも断る）ので、編集では、
@@ -501,7 +504,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                     disabled={busyNow}
                     onPress={() => {
                       update((current) => toggleCustomSplit(current, ctx));
-                      setKeypad({ kind: 'amount' });
+                      openKeypad({ kind: 'amount' });
                     }}
                     style={styles.checkRow}
                   >
@@ -524,7 +527,7 @@ function ExpenseEditor({ groupId, ctx, lastCategoryId }: ExpenseEditorProps) {
                       disabled={busyNow}
                       negative={draft.negative}
                       onChange={(split) => update((current) => ({ ...current, split }))}
-                      onKeypadTarget={setKeypad}
+                      onKeypadTarget={openKeypad}
                     />
                   )}
                 </View>
