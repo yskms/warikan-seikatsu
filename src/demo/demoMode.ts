@@ -12,16 +12,23 @@ export interface DemoMode {
   enter(): void;
   /** デモを出る（ログイン画面へ戻る）。入っていなければ、何もしない。 */
   exit(): void;
+  /**
+   * 入ったときの案内を、まだ出していなければ `true`（出したことにする）。デモに入るたびに、1回だけ `true` になる。画面が作り直されても
+   * （言語を変えると、ルートが作り直す）、案内を出し直さないために、画面ではなくここで覚える。
+   */
+  takeEntryNotice(): boolean;
   /** 入る・出るを受ける。戻り値で解除する。 */
   subscribe(listener: () => void): () => void;
 }
 
 export function createDemoMode(): DemoMode {
   let active = false;
+  let noticePending = false;
   const listeners = new Set<() => void>();
   function set(next: boolean): void {
     if (active === next) return;
     active = next;
+    noticePending = next;
     for (const listener of [...listeners]) {
       try {
         listener();
@@ -34,6 +41,11 @@ export function createDemoMode(): DemoMode {
     isActive: () => active,
     enter: () => set(true),
     exit: () => set(false),
+    takeEntryNotice() {
+      const pending = noticePending;
+      noticePending = false;
+      return pending;
+    },
     subscribe(listener) {
       listeners.add(listener);
       return () => {

@@ -473,7 +473,7 @@ function route(world: World, method: string, url: string): Reply {
 
 /**
  * アプリの `fetch` の代わり。応答は、すぐ返す。データは、作った時点の今日を基準にする（デモに入るたびに、作り直す）。
- * 見本の言語は、画面の言語（`getLocale()`）。デモのあいだに端末の言語が変わったら、次の通信で、その言語で作り直す
+ * 見本の言語は、画面の言語（`getLocale()`）。デモのあいだに画面の言語が変わったら、次の通信で、その言語で作り直す
  * （日付は、作った時点のまま）。`GET` 以外は、断る（上の説明）。
  */
 export function createDemoFetch(options: { now?: () => Date } = {}): ApiFetchLike {

@@ -9,6 +9,7 @@ export const settings: Translation<typeof ja> = {
   'settings.row.members': 'Members and invitations',
   'settings.row.groupSettings': 'Group settings',
   'settings.app.heading': 'App settings (this device only)',
+  'settings.row.language': 'Language',
   'settings.row.keypad': 'Keypad layout',
   'settings.account.heading': 'Account',
   'settings.row.deleteAccount': 'Delete account',
@@ -18,6 +19,11 @@ export const settings: Translation<typeof ja> = {
   'about.openHint': 'Opens in your browser',
   'about.licenses': 'Licenses',
   'about.version': 'Version',
+
+  'languageScreen.lead':
+    "Choose the language of the app. This applies only to this device and doesn't change what other members see. Things you've already entered, such as category names, aren't translated.",
+  'languageScreen.auto': 'Automatic',
+  'languageScreen.autoDescription': "Follows your device's language (currently {language})",
 
   'keypadScreen.lead':
     'Choose how the digits are arranged on the keypad you use to enter amounts. This setting applies to this device only, not to your group or other members.',

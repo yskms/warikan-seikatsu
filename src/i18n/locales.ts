@@ -1,5 +1,5 @@
-// 対応する言語。**画面の言語は、端末の言語（OSの言語設定。iOS・Androidのアプリごとの言語設定を含む）に従う。**
-// アプリの中に、言語を選ぶ画面は無い（`docs/i18n.md`）。
+// 対応する言語。**画面の言語は、設定の「言語」で選んだもの。「自動」（初期値）なら、端末の言語（OSの言語設定。iOS・Androidの
+// アプリごとの言語設定を含む）に従う**（`src/services/languagePreference.ts`・`docs/i18n.md`）。
 // 言語を足す手順は docs/i18n.md。足すときは、ここ・`plural.ts`・`catalog.ts`・`app.json` の
 // `expo-localization` の `supportedLocales` を揃える。
 
@@ -7,6 +7,9 @@
 // しない。将来、繁体字を足すときは `zh-Hant` として別に足す）。
 export const SUPPORTED_LOCALES = ['ja', 'en', 'zh', 'vi'] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
+
+/** 言語の名前（その言語自身の書き方。設定の「言語」の選択肢）。**訳さない**（読めない言語の画面からでも、自分の言語を選び直せるように）。 */
+export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = { ja: '日本語', en: 'English', zh: '简体中文', vi: 'Tiếng Việt' };
 
 /**
  * 端末の言語に、対応する言語が無いときの言語（世界向けの既定）。**ただし、端末の地域が日本なら、日本語**（`pickLocale`）。

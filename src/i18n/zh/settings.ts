@@ -9,6 +9,7 @@ export const settings: Translation<typeof ja> = {
   'settings.row.members': '成员与邀请',
   'settings.row.groupSettings': '群组设置',
   'settings.app.heading': 'App 设置（仅限此设备）',
+  'settings.row.language': '语言（Language）',
   'settings.row.keypad': '键盘排列',
   'settings.account.heading': '账号',
   'settings.row.deleteAccount': '删除账号',
@@ -17,6 +18,10 @@ export const settings: Translation<typeof ja> = {
   'about.openHint': '在浏览器中打开',
   'about.licenses': '许可',
   'about.version': '版本',
+  'languageScreen.lead': '选择 App 界面的语言。此设置仅对这台设备有效，不会改变其他成员看到的语言。类别名称等已填写的内容不会被翻译。',
+  'languageScreen.auto': '自动',
+  'languageScreen.autoDescription': '跟随设备语言（当前为{language}）',
+
   'keypadScreen.lead': '选择输入金额时所用键盘的数字排列。此设置仅对这台设备有效，与群组和其他成员无关。',
   'licenses.intro': '此 App 使用了以下开源软件。点按条目可查看许可证全文。',
   'licenses.googleHeading': 'Google 库',

@@ -9,6 +9,7 @@ export const settings: Translation<typeof ja> = {
   'settings.row.members': 'Thành viên và lời mời',
   'settings.row.groupSettings': 'Cài đặt nhóm',
   'settings.app.heading': 'Cài đặt ứng dụng (chỉ trên thiết bị này)',
+  'settings.row.language': 'Ngôn ngữ (Language)',
   'settings.row.keypad': 'Bố cục bàn phím',
   'settings.account.heading': 'Tài khoản',
   'settings.row.deleteAccount': 'Xóa tài khoản',
@@ -17,6 +18,11 @@ export const settings: Translation<typeof ja> = {
   'about.openHint': 'Mở trong trình duyệt',
   'about.licenses': 'Giấy phép',
   'about.version': 'Phiên bản',
+  'languageScreen.lead':
+    'Chọn ngôn ngữ của ứng dụng. Cài đặt này chỉ áp dụng cho thiết bị này, không thay đổi màn hình của các thành viên khác. Nội dung đã nhập, như tên danh mục, không được dịch.',
+  'languageScreen.auto': 'Tự động',
+  'languageScreen.autoDescription': 'Theo ngôn ngữ của thiết bị (hiện là {language})',
+
   'keypadScreen.lead': 'Chọn cách sắp xếp các chữ số trên bàn phím dùng để nhập số tiền. Cài đặt này chỉ áp dụng cho thiết bị này, không ảnh hưởng đến nhóm hay các thành viên khác.',
   'licenses.intro': 'Ứng dụng này dùng các phần mềm mã nguồn mở sau. Nhấn vào một mục để xem toàn văn giấy phép.',
   'licenses.googleHeading': 'Thư viện của Google',

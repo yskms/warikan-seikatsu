@@ -7,6 +7,7 @@ export const settings = {
   'settings.row.members': 'メンバーと招待',
   'settings.row.groupSettings': 'グループの設定',
   'settings.app.heading': 'アプリの設定（この端末だけ）',
+  'settings.row.language': '言語（Language）',
   'settings.row.keypad': 'キーパッドの並び',
   'settings.account.heading': 'アカウント',
   'settings.row.deleteAccount': 'アカウントを削除',
@@ -16,6 +17,11 @@ export const settings = {
   'about.openHint': 'ブラウザで開きます',
   'about.licenses': 'ライセンス',
   'about.version': 'バージョン',
+
+  'languageScreen.lead':
+    'アプリの画面の言語を選びます。この端末だけの設定で、ほかのメンバーの画面は変わりません。カテゴリ名など、登録済みの内容は翻訳されません。',
+  'languageScreen.auto': '自動',
+  'languageScreen.autoDescription': '端末の言語に合わせます（いまは{language}）',
 
   'keypadScreen.lead': '金額を入力するキーパッドの、数字の並びを選びます。この端末だけの設定で、グループやほかのメンバーには関係しません。',
 

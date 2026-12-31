@@ -1,7 +1,7 @@
 // 文言を引く入口（docs/i18n.md）。`t('home.title')`、`t('home.members', { count: 3 })`。
 //
-// **画面の言語は、端末の言語で決まり、ほとんど変わらない**（変わったときは、ルートが、`key` を変えて、画面を作り直す:
-// `app/_layout.tsx`）。だから `t()` は、いまの言語を、モジュールの変数から読む（React の状態にしない:
+// **画面の言語は、設定の「言語」（「自動」なら端末の言語）で決まり、ほとんど変わらない**（変わったときは、ルートが、`key` を
+// 変えて、画面を作り直す: `app/_layout.tsx`）。だから `t()` は、いまの言語を、モジュールの変数から読む（React の状態にしない:
 // 文言を作る関数は `src/` にあり、Node のテストから直接動かすため）。言語を決める前（と、テスト）は、日本語。
 // **文言を、モジュールの読み込み時に決めない**（`const LABEL = t(...)` を、関数の外に書かない。読み込みは、言語を
 // 決める前かもしれず、決めたあとに言語が変わっても、古いままになる）。関数の中で `t()` を呼ぶ。
@@ -22,7 +22,7 @@ export function getLocale(): Locale {
   return current;
 }
 
-/** 画面の言語を決める。変わったことを、画面に知らせるのは、呼び出し側（`platform/locale.ts` の `useDeviceLocale`）。 */
+/** 画面の言語を決める。変わったことを、画面に知らせるのは、呼び出し側（`platform/locale.ts` の `useAppLocale`）。 */
 export function setLocale(locale: Locale): void {
   current = locale;
 }

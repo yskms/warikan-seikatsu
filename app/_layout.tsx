@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { demoMode } from '../platform/demoMode.ts';
 import { startInviteLinks } from '../platform/inviteLink.ts';
 import { keypadLayoutPreference } from '../platform/keypadLayout.ts';
-import { useDeviceLocale } from '../platform/locale.ts';
+import { useAppLocale } from '../platform/locale.ts';
 import { AuthStateProvider, useAuth } from '../ui/AuthStateProvider.tsx';
 import { useColors } from '../ui/useColors.ts';
 import { useInviteSwapHeld } from '../ui/inviteHold.ts';
@@ -18,10 +18,10 @@ import { useInviteLinksReady, usePendingInvite } from '../ui/usePendingInvite.ts
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  // 画面の言語は、端末の言語に従う。文言は React の状態ではない（`src/i18n/index.ts`）ので、言語が変わったら、`key` を変えて、
-  // 画面を作り直す（開いていた画面は、最初の画面に戻る。言語を変えるのは、まれな操作）。`AuthStateProvider` は、作り直さない
+  // 画面の言語は、設定の「言語」（「自動」なら端末の言語）。文言は React の状態ではない（`src/i18n/index.ts`）ので、言語が変わったら、
+  // `key` を変えて、画面を作り直す（言語を変えるのは、まれな操作）。`AuthStateProvider` は、作り直さない
   // （ログインの確認を、やり直さない）。
-  const locale = useDeviceLocale();
+  const locale = useAppLocale();
   // 招待URLの受け取りを始める。**ルートがマウントされるたび**（依存は `[]`。描画のたびではない）に、起動したときのURLを読み直す
   // （Androidで、新しいActivityが作られ、ルートがマウントし直されたとき、`url` イベントが届かないため。`platform/inviteLink.ts`）。
   useEffect(() => {
@@ -98,6 +98,8 @@ function RootNavigator() {
         {/* グループの設定も、`dangerouslySingular` で、2枚重ねない（入口は、設定の行だけ）。画面ごとに入力と「保存の最中」を持つので、
             重なると、下の画面は、上の画面の保存を知らず、戻ったときに同じ入力を保存し直せてしまう */}
         <Stack.Screen name="group-settings" dangerouslySingular />
+        {/* 言語も、`dangerouslySingular` で、2枚重ねない（入口は、設定の行だけ。キーパッドの並びと同じ理由） */}
+        <Stack.Screen name="language" dangerouslySingular />
         {/* キーパッドの並びも、`dangerouslySingular` で、2枚重ねない（入口は、設定の行だけ）。状態は端末の設定（メモリ）で共有しているので、
             重なっても壊れないが、素早く2回押すと同じ画面が2枚重なり、戻る操作が2回要る */}
         <Stack.Screen name="keypad-layout" dangerouslySingular />

@@ -53,6 +53,27 @@ describe('createDemoMode', () => {
   });
 });
 
+describe('入ったときの案内', () => {
+  it('デモに入るたびに、1回だけ出す（画面が作り直されても、出し直さない）', () => {
+    const demo = createDemoMode();
+    assert.equal(demo.takeEntryNotice(), false);
+    demo.enter();
+    assert.equal(demo.takeEntryNotice(), true);
+    assert.equal(demo.takeEntryNotice(), false);
+    demo.exit();
+    assert.equal(demo.takeEntryNotice(), false);
+    demo.enter();
+    assert.equal(demo.takeEntryNotice(), true);
+  });
+
+  it('出さないまま出たら、残さない', () => {
+    const demo = createDemoMode();
+    demo.enter();
+    demo.exit();
+    assert.equal(demo.takeEntryNotice(), false);
+  });
+});
+
 describe('見せかけのセッション', () => {
   it('Authorization に載せられる形（見える ASCII だけ。`isOpaqueValue`）で、本物のセッション（43字）と同じ長さ', () => {
     assert.equal(DEMO_SESSION.length, 43);
