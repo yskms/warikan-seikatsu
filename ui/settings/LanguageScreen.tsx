@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { formats, t } from '../../src/i18n/index.ts';
-import { LANGUAGE_NAMES } from '../../src/i18n/locales.ts';
+import { LANGUAGE_NAMES, SPEECH_LANGUAGES } from '../../src/i18n/locales.ts';
 import { languagePreference, useDeviceLanguage, useLanguageChoice } from '../../platform/locale.ts';
 import { LANGUAGE_CHOICES, languageChoiceLabel } from '../../src/services/languagePreference.ts';
 import { useColors } from '../useColors.ts';
@@ -48,6 +48,8 @@ export function LanguageScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: selected }}
                 accessibilityLabel={description === null ? label : formats().list([label, description])}
+                // 言語の名前は、その言語の声で読ませる（iOSだけ）。「自動」の行は、画面の言語の文なので、指定しない
+                accessibilityLanguage={choice === 'auto' ? undefined : SPEECH_LANGUAGES[choice]}
                 onPress={() => languagePreference.choose(choice)}
                 style={({ pressed }) => [
                   styles.option,

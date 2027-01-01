@@ -11,6 +11,9 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number];
 /** 言語の名前（その言語自身の書き方。設定の「言語」の選択肢）。**訳さない**（読めない言語の画面からでも、自分の言語を選び直せるように）。 */
 export const LANGUAGE_NAMES: Readonly<Record<Locale, string>> = { ja: '日本語', en: 'English', zh: '简体中文', vi: 'Tiếng Việt' };
 
+/** 言語の名前を画面読み上げに読ませる言語（BCP 47。iOSの `accessibilityLanguage`）。指定しないと、端末の言語の声で読まれる。 */
+export const SPEECH_LANGUAGES: Readonly<Record<Locale, string>> = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', vi: 'vi-VN' };
+
 /**
  * 端末の言語に、対応する言語が無いときの言語（世界向けの既定）。**ただし、端末の地域が日本なら、日本語**（`pickLocale`）。
  * 多言語になる前は、誰でも日本語で、日本のストアにだけ載せているので、日本に住んで中国語・韓国語などの端末を使う人の画面が、
