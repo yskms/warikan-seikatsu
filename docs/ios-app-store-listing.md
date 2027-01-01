@@ -98,13 +98,13 @@ Privacy and trust
 The app does not connect to bank accounts or credit cards, and does not scan receipts. It's not a personal budgeting app; it's designed specifically for managing expenses you share with others.
 ```
 
-### このバージョンの新機能（1.0.9。135/4000）
+### このバージョンの新機能（1.1.0。127/4000）
 
-日本語の新機能（下の「2.」の1.0.9）と同じ内容。
+日本語の新機能（下の「2.」の1.1.0）と同じ内容。
 
 ```text
-To enter a negative amount (discount, refund or income), just press "−" first on the keypad.
-Fixed the keyboard and keypad overlapping.
+You can now choose the app's language under Settings > Language.
+"Automatic" (default) follows your device language, as before.
 ```
 
 ### キーワード（100/100）
@@ -164,13 +164,13 @@ couples,roommates,housemate,partner,household,budget,monthly,tracker,living,spou
 銀行口座やクレジットカードとの連携、レシートの読み取りはありません。個人の家計簿ではなく、共同で使ったお金だけを管理するためのアプリです。
 ```
 
-### このバージョンの新機能（1.0.9。76/4000）
+### このバージョンの新機能（1.1.0。76/4000）
 
-**この欄は、その版で変わったことだけを書く。** この版（マイナスの打ち方の直しと、不具合の修正）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（名前を出さない方針ではない。上の1.0.7までの欄と同じ扱い）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。Workerは、先に本番へ出した（2026-12-30。編集でプラスとマイナスを打ち直せるようにした分）。
+**この欄は、その版で変わったことだけを書く。** この版（アプリの中で言語を選べるようにした）には、機種の組み合わせの話題が無いので、プラットフォーム名を書いていない（名前を出さない方針ではない。上の1.0.7までの欄と同じ扱い）。**料金・広告のことは書かない**（広告・Premiumを入れる予定があるため）。Workerのコードは変えていない（プライバシーポリシーの「端末に保存する情報」に、言語の設定を足しただけ）。
 
 ```text
-マイナスの金額（割引・払い戻し・収入）は、電卓の「−」からそのまま打てるようになりました。
-内容の入力中に、キーボードと電卓が重なる不具合を直しました。
+設定の「言語（Language）」で、アプリの表示言語を選べるようになりました。
+「自動」（初期値）のままなら、これまでどおり端末の言語で表示されます。
 ```
 
 ### キーワード（55/100）
@@ -253,13 +253,13 @@ Quyền riêng tư và sự tin cậy
 Ứng dụng không kết nối với tài khoản ngân hàng hay thẻ tín dụng, và không quét hóa đơn. Đây không phải ứng dụng quản lý chi tiêu cá nhân, mà được thiết kế riêng để quản lý các khoản chi bạn chia sẻ với người khác.
 ```
 
-### このバージョンの新機能（1.0.9。104/4000）
+### このバージョンの新機能（1.1.0。156/4000）
 
-1.0.9 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.9）の、この言語での言い方。
+1.1.0 の文。日本語・英語の新機能（上の「2.」「2E」の1.1.0）の、この言語での言い方。
 
 ```text
-Để nhập số tiền âm, chỉ cần bấm "−" trước trên bàn phím số.
-Đã sửa lỗi hai bàn phím hiện chồng lên nhau.
+Bạn có thể chọn ngôn ngữ của ứng dụng tại Cài đặt > Ngôn ngữ (Language).
+Nếu giữ mặc định "Tự động", ứng dụng hiển thị theo ngôn ngữ của thiết bị như trước.
 ```
 
 ### キーワード（98/100）
@@ -334,13 +334,13 @@ Warikan Life 是一款记录共同生活开销的 App，按你设定的分摊比
 App 不连接银行账户或信用卡，也不扫描收据。它不是个人记账 App，而是专为管理与他人共同承担的开销而设计。
 ```
 
-### このバージョンの新機能（1.0.9。47/4000）
+### このバージョンの新機能（1.1.0。62/4000）
 
-1.0.9 の文。日本語・英語の新機能（上の「2.」「2E」の1.0.9）の、この言語での言い方。
+1.1.0 の文。日本語・英語の新機能（上の「2.」「2E」の1.1.0）の、この言語での言い方。
 
 ```text
-负数金额（折扣、退款、收入）现在可以先按“−”直接输入。
-修复了键盘与金额键盘重叠显示的问题。
+现在可以在“设置”的“语言（Language）”中选择 App 的显示语言。
+保持默认的“自动”时，和以前一样跟随设备语言。
 ```
 
 ### キーワード（49/100）
@@ -513,6 +513,28 @@ Khi có giảm giá, hoàn tiền hoặc thu nhập, hãy bật "Đặt thành s
 ```
 现在可以用负数金额登记支出。
 遇到折扣、退款或收入时，登记时打开“设为负数”即可。
+```
+
+- **1.0.9**（2026-12-30に審査へ提出し、2027-01-01までに公開された。マイナスの金額を電卓からそのまま打てる形に直した版）: 各言語の版のページに入れた文（日本語・英語・ベトナム語・中国語の順）。
+
+```
+マイナスの金額（割引・払い戻し・収入）は、電卓の「−」からそのまま打てるようになりました。
+内容の入力中に、キーボードと電卓が重なる不具合を直しました。
+```
+
+```
+To enter a negative amount (discount, refund or income), just press "−" first on the keypad.
+Fixed the keyboard and keypad overlapping.
+```
+
+```
+Để nhập số tiền âm, chỉ cần bấm "−" trước trên bàn phím số.
+Đã sửa lỗi hai bàn phím hiện chồng lên nhau.
+```
+
+```
+负数金额（折扣、退款、收入）现在可以先按“−”直接输入。
+修复了键盘与金额键盘重叠显示的问题。
 ```
 
 ### 2.3.10の再挑戦（1.0.1・1.0.2）
