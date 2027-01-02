@@ -94,7 +94,7 @@ Play Consoleの「アプリの署名」で、アップロード鍵として、�
 
 **iOSの11回目の実績（1.1.0・build 15、2027-01-01。アプリの中で言語を選べるようにした版）**: 版を `1.1.0` に上げ（ブランチ `chore/release-1.1.0`。始めは1.0.10にしたが、ビルドの途中で1.1.0に変えた。中断したビルドで番号が進んだので、build 14 は欠番）、提出前の自動チェック（アプリの型検査・`npm test` 1297件・`release-check` 9件、Workerの型検査・`npm test` 951件、`generate-licenses.mjs --check` 143件）は、すべて通った。同じコマンド（`nice -n 10`、`--output warikan-seikatsu-1.1.0.ipa`、`--non-interactive`）で通った（`.ipa` は17.9MB〔17,888,733バイト〕。buildNumber は 14 から 15）。`.ipa` の中を確かめた: 版 1.1.0・build 15、`com.yskms.warikanseikatsu`、最低 iOS 16.4、`CFBundleLocalizations` が `ja`・`en`・`zh-Hans`・`vi`、`com.apple.developer.applesignin`・`applinks:warikan-seikatsu.app`、`get-task-allow` は false、JSバンドルに撮影専用の偽のサーバーと `Warikan Seikatsu` は無く、テストモードの偽のサーバー（`demo-group`）と言語の選択（`language.txt`）はある。**`<eas> submit` で、TestFlightへアップロードした**（2027-01-01。ASC App ID `6839769283`）。`.ipa` は、アップロードが済んだので削除した。**利用者が、審査へ提出した**（2027-01-03に報告。build 15。「このバージョンの新機能」は、`ios-app-store-listing.md` の2・2E・2Z・2V）。
 
-**Worker**: コードの変更は無い。プライバシーポリシー（4言語）の「端末に保存する情報」に、画面の言語の設定を足し、施行日を2027年1月1日にした。**本番へのデプロイは、利用者の確認を取ってから**（ポリシーは、情報の扱いを変える前に更新すると書いているので、公開より先に出す）。
+**Worker**: コードの変更は無い。プライバシーポリシー（4言語）の「端末に保存する情報」に、画面の言語の設定を足し、施行日を2027年1月3日にした。**2027-01-03に、本番へデプロイした**（Version `b473db1a-4e97-4452-9120-b0fa1bdbbd9c`。4言語のページがリポジトリと一致することを確かめた。ポリシーは、情報の扱いを変える前に更新すると書いているので、公開より先に出す）。
 
 ## 手順
 
